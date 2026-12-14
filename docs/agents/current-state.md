@@ -30,8 +30,24 @@ Recorded on 2026-12-14 for the initial M0 baseline on Windows x64, PowerShell 7.
 
 [Public repository](https://github.com/gabrielezed/SardiniaGuesser) · [First CI run](https://github.com/gabrielezed/SardiniaGuesser/actions/runs/49259642819)
 
+## Local MSVC verification after Build Tools setup
+
+On 2026-12-14, the owner completed Visual Studio Build Tools 2022 17.14.46 setup. `vswhere` confirmed a complete installation with MSVC linker 14.44.35230.0 and Windows SDK 10.0.26100.0. Checks ran against revision `a4c35e5`.
+
+| Status | Command | Exit and result |
+| --- | --- | --- |
+| PASS | `cargo fmt --all -- --check` | 0 |
+| PASS | `cargo test -p guesser-core --locked` | 0, two unit tests linked and passed under MSVC |
+| PASS | `cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings` | 0 |
+| PASS | `dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked` | 0, PE x86-64 executable confirmed by `objdump -f` |
+| PASS | `dx build -p guesser-app --platform web --no-default-features --features web --locked` | 0, MSVC host |
+| PASS | `pwsh -NoProfile -File tools/Test-WebFixture.ps1 -WebRoot target/dx/guesser-app/debug/web/public -GeckoDriver .local/geckodriver/geckodriver.exe -WebPort 18779 -DriverPort 18780` | 0 on retry, Firefox verified the SVG and count of 3. The first attempt timed out with the other builds still running. |
+
+- `target/dx/guesser-app/debug/windows/app/guesser-app.exe` — SHA-256 `c95a466303168397867bc543de477a4e0999e5a4a3316122ed53cecb0bf7df8c`
+- `target/dx/guesser-app/debug/web/public/wasm/guesser-app_bg.wasm` — SHA-256 `6221e514388de16454f405ccb5ef0c893c671f2858aead99c7e3f39ff8503ed6`
+
 ## Local artifacts
 
-In `.local/gnu-target/dx/guesser-app/debug/web/public/`, `index.html` has SHA-256 `f4e8bc31e3ee7447cbe0fc72c6be6c1eb2f8fac50572b49dd4cbd062709ff693` and `wasm/guesser-app_bg.wasm` has SHA-256 `fb082a56b5303ea3354b0797cd4295b8dc1329dd0b06137a8b3a0188095c4fa2`. Build and smoke logs are in `.local/`. The MSVC executable and Android APK were not produced.
+In `.local/gnu-target/dx/guesser-app/debug/web/public/`, `index.html` has SHA-256 `f4e8bc31e3ee7447cbe0fc72c6be6c1eb2f8fac50572b49dd4cbd062709ff693` and `wasm/guesser-app_bg.wasm` has SHA-256 `fb082a56b5303ea3354b0797cd4295b8dc1329dd0b06137a8b3a0188095c4fa2`. Build and smoke logs are in `.local/`. The Android APK is pending.
 
 The supplemental GNU desktop executable at `.local/gnu-target/debug/guesser-app.exe` has SHA-256 `4c44efcfebb800599846f8754a37d2e036b4abf65c5f2c064fd93adaf949ba10`. Desktop runtime remains untested.

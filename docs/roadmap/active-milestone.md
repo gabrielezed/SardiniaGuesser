@@ -14,10 +14,10 @@ Status: IN PROGRESS. Scope: the experimental SVG and text-submission fixture.
 
 | Gate | Required evidence | Status |
 | --- | --- | --- |
-| M0-01 | Tool versions and native Rust link success | BLOCKED — GNU core linking succeeded. MSVC linker and Windows SDK are missing. |
-| M0-02 | Workspace fmt, clippy, locked tests | PASS in Windows CI. Local fmt and GNU checks passed. Local MSVC checks remain blocked by missing tooling. |
-| M0-03 | Windows application build | PASS in Windows CI. Local GNU Cargo build produced an x64 executable. Local MSVC build remains blocked by missing tooling. |
-| M0-04 | Web build and actual headless input/SVG smoke test | PASS — built with a Windows GNU host. Firefox verified SVG visibility and submission. The MSVC web build is blocked. |
+| M0-01 | Tool versions and native Rust link success | PASS — Build Tools 17.14.46, MSVC 14.44.35230.0 and SDK 10.0.26100.0 verified. Native Rust tests linked and ran. |
+| M0-02 | Workspace fmt, clippy, locked tests | PASS locally with MSVC and in Windows CI. |
+| M0-03 | Windows application build | PASS locally with Dioxus/MSVC and in Windows CI. Local x64 executable identified and hashed. |
+| M0-04 | Web build and actual headless input/SVG smoke test | PASS — build with MSVC host and Firefox headless verified on loopback. |
 | M0-05 | Android debug APK produced, identified and hashed | BLOCKED — Android SDK/NDK installation, owner license review and an existing owner-supplied debug signing setup pending. |
 | M0-06 | Android launch, SVG, focus, software keyboard and submission on isolated emulator or device | BLOCKED — APK and emulator pending; physical device NOT RUN. |
 | M0-07 | Desktop runtime/visual smoke evidence, owner playtest if needed | NOT RUN — owner playtest pending. |
