@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::{env, fs};
 
-use geometry::Map;
+use geometry::{Map, svg_offset};
 use guesser_core::geography::{
     BoundingBox, GeographicDataset, GeographicGroup, GeographicGroupId, GeographicGroupKind,
     GeographicProvenance, Municipality, MunicipalityId, SCHEMA_VERSION,
@@ -84,10 +84,10 @@ fn assemble(
 ) -> Result<GeographicDataset, Box<dyn Error>> {
     let transformation = match profile {
         "general" => {
-            "ISTAT generalized boundaries; Mapshaper 0.8.23 filter; millimetre SVG encoding"
+            "ISTAT generalized boundaries; Mapshaper 0.8.23 filter; kilometre SVG units at millimetre precision"
         }
         "detailed" => {
-            "ISTAT detailed boundaries; Mapshaper 0.8.23 filter and 5 m Douglas–Peucker; millimetre SVG encoding"
+            "ISTAT detailed boundaries; Mapshaper 0.8.23 filter and 5 m Douglas–Peucker; kilometre SVG units at millimetre precision"
         }
         _ => return Err(format!("Unknown profile {profile}").into()),
     };
@@ -104,8 +104,8 @@ fn assemble(
     let render_bounds = BoundingBox {
         min_x: 0.0,
         min_y: 0.0,
-        max_x: (projected_bounds.width() * 1000.0).round(),
-        max_y: (projected_bounds.height() * 1000.0).round(),
+        max_x: svg_offset(projected_bounds.width()),
+        max_y: svg_offset(projected_bounds.height()),
     };
     let mut municipalities = Vec::new();
     let mut groups = BTreeMap::<_, GeographicGroup>::new();

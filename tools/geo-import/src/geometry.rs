@@ -187,13 +187,19 @@ impl Map {
         let mut svg_path = String::new();
         for ring in shape.iter().flatten() {
             let [x, y] = ring[0];
-            write!(svg_path, "M{} {}l", x - origin[0], origin[1] - y).unwrap();
+            write!(
+                svg_path,
+                "M{} {}l",
+                svg_units(x - origin[0]),
+                svg_units(origin[1] - y)
+            )
+            .unwrap();
             for pair in ring.windows(2).take(ring.len() - 2) {
                 write!(
                     svg_path,
                     "{} {} ",
-                    pair[1][0] - pair[0][0],
-                    pair[0][1] - pair[1][1]
+                    svg_units(pair[1][0] - pair[0][0]),
+                    svg_units(pair[0][1] - pair[1][1])
                 )
                 .unwrap();
             }
@@ -203,10 +209,10 @@ impl Map {
         Some(MunicipalityGeometry {
             projected_bounds,
             render_bounds: BoundingBox {
-                min_x: ((projected_bounds.min_x - region.min_x) * 1000.0).round(),
-                min_y: ((region.max_y - projected_bounds.max_y) * 1000.0).round(),
-                max_x: ((projected_bounds.max_x - region.min_x) * 1000.0).round(),
-                max_y: ((region.max_y - projected_bounds.min_y) * 1000.0).round(),
+                min_x: svg_offset(projected_bounds.min_x - region.min_x),
+                min_y: svg_offset(region.max_y - projected_bounds.max_y),
+                max_x: svg_offset(projected_bounds.max_x - region.min_x),
+                max_y: svg_offset(region.max_y - projected_bounds.min_y),
             },
             svg_path,
         })
@@ -226,6 +232,15 @@ impl Map {
             .sum();
         (polygons.len(), rings - polygons.len(), vertices)
     }
+}
+
+// Match the renderer's kilometre-scale viewport while retaining millimetre precision.
+fn svg_units(millimetres: i64) -> f64 {
+    millimetres as f64 / 1_000_000.0
+}
+
+pub fn svg_offset(metres: f64) -> f64 {
+    svg_units((metres * 1000.0).round() as i64)
 }
 
 fn normalize_ring(ring: &[[f64; 2]]) -> Result<Ring, &'static str> {
@@ -292,3 +307,7 @@ fn as_geo(shape: &Shape) -> MultiPolygon<f64> {
             .collect(),
     )
 }
+
+#[cfg(test)]
+#[path = "geometry_tests.rs"]
+mod tests;
