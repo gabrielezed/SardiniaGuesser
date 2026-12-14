@@ -6,7 +6,7 @@ SardiniaGuesser is a municipality memorization game about Sardinia, intended for
 
 Use Git, Rustup, the Visual Studio 2022 C++ Build Tools with MSVC v143 and a Windows SDK, and Microsoft Edge WebView2 Runtime. The workspace pins Rust 1.100.1, rustfmt, Clippy and the wasm target. Install [Dioxus CLI 0.7.10](https://github.com/DioxusLabs/dioxus/releases/tag/v0.7.10) and put the directory containing `dx.exe` on PATH. The app uses Dioxus 0.7.10.
 
-For the Android SDK, JDK and NDK versions and installation procedure, follow the [Windows environment guide](docs/agents/environment.md). Confirm that Gradle points to the existing owner-supplied debug keystore before running the Android build. Gradle can create a debug key when the standard keystore is missing. [Android signing documentation](https://developer.android.com/studio/publish/app-signing#debug-mode)
+For the Android SDK, JDK and NDK versions and installation procedure, follow the [Windows environment guide](docs/agents/environment.md). Gradle uses its standard local debug keystore for the APK and can generate it on the first debug build. [Android signing documentation](https://developer.android.com/studio/publish/app-signing#debug-mode)
 
 ## Build and run
 
@@ -23,7 +23,7 @@ dx serve -p guesser-app --platform desktop --no-default-features --features desk
 dx build -p guesser-app --platform web --no-default-features --features web --locked
 dx serve -p guesser-app --platform web --no-default-features --features web --locked --addr 127.0.0.1 --port 8080
 
-dx build -p guesser-app --platform android --no-default-features --features mobile --locked
+dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target x86_64-linux-android
 ```
 
 Open the web fixture at [loopback port 8080](http://127.0.0.1:8080). For desktop and Android playtests, submit `  à b  ` and expect a trimmed character count of 3. Check keyboard navigation and SVG scaling at narrow and wide sizes.

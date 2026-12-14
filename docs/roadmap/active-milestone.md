@@ -18,8 +18,8 @@ Status: IN PROGRESS. Scope: the experimental SVG and text-submission fixture.
 | M0-02 | Workspace fmt, clippy, locked tests | PASS locally with MSVC and in Windows CI. |
 | M0-03 | Windows application build | PASS locally with Dioxus/MSVC and in Windows CI. Local x64 executable identified and hashed. |
 | M0-04 | Web build and actual headless input/SVG smoke test | PASS — build with MSVC host and Firefox headless verified on loopback. |
-| M0-05 | Android debug APK produced, identified and hashed | BLOCKED — Android SDK/NDK installation, owner license review and an existing owner-supplied debug signing setup pending. |
-| M0-06 | Android launch, SVG, focus, software keyboard and submission on isolated emulator or device | BLOCKED — APK and emulator pending; physical device NOT RUN. |
+| M0-05 | Android debug APK produced, identified and hashed | PASS — x86-64 debug APK assembled locally, signature verified and artifact hashed. |
+| M0-06 | Android launch, SVG, focus, software keyboard and submission on isolated emulator or device | BLOCKED — emulator acceleration unavailable on the host. Physical device NOT RUN. |
 | M0-07 | Desktop runtime/visual smoke evidence, owner playtest if needed | NOT RUN — owner playtest pending. |
 | M0-08 | Git baseline, authorized GitHub remote, push and CI status | PASS — public remote and upstream `main` verified. All three CI jobs passed on the first pushed revision. |
 

@@ -48,6 +48,16 @@ On 2026-12-14, the owner completed Visual Studio Build Tools 2022 17.14.46 setup
 
 ## Local artifacts
 
-In `.local/gnu-target/dx/guesser-app/debug/web/public/`, `index.html` has SHA-256 `f4e8bc31e3ee7447cbe0fc72c6be6c1eb2f8fac50572b49dd4cbd062709ff693` and `wasm/guesser-app_bg.wasm` has SHA-256 `fb082a56b5303ea3354b0797cd4295b8dc1329dd0b06137a8b3a0188095c4fa2`. Build and smoke logs are in `.local/`. The Android APK is pending.
+The local Android build on revision `8811348` used API 35, Build Tools 34.0.0, NDK 27.0.12077973, Gradle 9.1.0 and Temurin JDK 17.0.21.1+2. ADB 37.0.3 listed no devices. A dedicated emulator session was blocked by the acceleration check.
+
+| Status | Command | Exit and result |
+| --- | --- | --- |
+| PASS | `dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target x86_64-linux-android` | 0, assembled the debug APK. Gradle generated the local Android Debug keystore with owner approval. |
+| PASS | `apksigner verify --verbose --print-certs app-debug.apk` and `aapt dump badging app-debug.apk` | 0, APK Signature Scheme v2 verified, package `io.github.gabrielezed.sardiniaguesser`, x86-64 ABI, min API 24 and target API 35. |
+| BLOCKED | `emulator -accel-check` | Emulator reports acceleration status 6 and an unavailable hypervisor driver. Android runtime and keyboard checks remain pending. |
+
+The APK at `target/dx/guesser-app/debug/android/app/app/build/outputs/apk/debug/app-debug.apk` has SHA-256 `3897a584bfdd76ea98554c51a0a758d0c68b10b01943941897a1dde4dc4ac348`.
+
+In `.local/gnu-target/dx/guesser-app/debug/web/public/`, `index.html` has SHA-256 `f4e8bc31e3ee7447cbe0fc72c6be6c1eb2f8fac50572b49dd4cbd062709ff693` and `wasm/guesser-app_bg.wasm` has SHA-256 `fb082a56b5303ea3354b0797cd4295b8dc1329dd0b06137a8b3a0188095c4fa2`. Build and smoke logs are in `.local/`.
 
 The supplemental GNU desktop executable at `.local/gnu-target/debug/guesser-app.exe` has SHA-256 `4c44efcfebb800599846f8754a37d2e036b4abf65c5f2c064fd93adaf949ba10`. Desktop runtime remains untested.
