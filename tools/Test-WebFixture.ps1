@@ -4,6 +4,7 @@ param(
     [int] $WebPort = 18773,
     [int] $DriverPort = 18774,
     [switch] $SyntheticOnly,
+    [switch] $Classic,
     [string] $ScreenshotDirectory,
     [string] $ComparisonAsset
 )
@@ -88,7 +89,8 @@ try {
     }
     $session = "/session/$($start.sessionId)"
     "Firefox $($start.capabilities.browserVersion) (headless)"
-    Invoke-Driver POST "$session/url" @{ url = $web }
+    $entry = if ($Classic) { '?dev=seeded' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
+    Invoke-Driver POST "$session/url" @{ url = "$web/$entry" } | Out-Null
     Invoke-Driver POST "$session/timeouts" @{ implicit = 15000 }
     $elementKey = 'element-6066-11e4-a52e-4f735466cecf'
     function Invoke-Script([string] $Script, [object[]] $Arguments = @()) {
@@ -158,7 +160,7 @@ document.body.append(frame);
         if (!$ScreenshotDirectory) { return }
         $folder = New-Item -ItemType Directory -Force $ScreenshotDirectory
         $size = Invoke-Script 'return window.innerWidth + "x" + window.innerHeight;'
-        if ($Name.StartsWith('phone-')) {
+        if ($Name.StartsWith('phone-') -or $Name.StartsWith('classic-')) {
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
             $frame = Find-Element '#phone-viewport'
             $result = Invoke-Driver GET "$session/element/$frame/screenshot"
@@ -186,6 +188,107 @@ map.setAttribute('viewBox', [currentBounds.x + dx, currentBounds.y + dy, current
         Invoke-Script $comparisonScript @($comparison, $defaultBounds)
     }
 
+    if ($Classic) {
+        $atlas = Get-Content (Join-Path $PSScriptRoot '../data/runtime/sardinia-2026.json') -Raw | ConvertFrom-Json
+        $ready = 'return document.querySelectorAll(".area:not(.area-all)").length === 8 &&
+            document.querySelectorAll("#sardinia-map path").length === 377;'
+        Wait-For $ready 'Classic area selection or atlas did not load'
+        $framed = @'
+const map = document.querySelector("#sardinia-map");
+const target = map.querySelector(".selected");
+if (!target || map.querySelectorAll("path").length !== 377) return false;
+const view = map.viewBox.baseVal;
+const box = target.getBBox();
+return target.getTotalLength() > 0 && box.width > 0 && box.height > 0 &&
+    view.width >= box.width && view.height >= box.height &&
+    Math.abs(view.x + view.width / 2 - box.x - box.width / 2) < 0.001 &&
+    Math.abs(view.y + view.height / 2 - box.y - box.height / 2) < 0.001 &&
+    parseFloat(getComputedStyle(target).strokeWidth) > 2 &&
+    !!document.querySelector(".atlas-overview circle");
+'@
+        function Show-ClassicViewport([int] $Width, [int] $Height) {
+            # An iframe gives exact CSS dimensions independent of the Firefox window chrome.
+            Invoke-Driver POST "$session/window/rect" @{width = $Width + 80; height = $Height + 140} | Out-Null
+            Invoke-Script @'
+document.querySelector("#phone-viewport")?.remove();
+const frame = document.createElement("iframe");
+frame.id = "phone-viewport";
+frame.style.cssText = "position:fixed;inset:0;border:0;background:white;z-index:10";
+frame.width = arguments[0];
+frame.height = arguments[1];
+frame.src = location.href;
+document.body.append(frame);
+'@ @($Width, $Height)
+            Enter-PhoneViewport
+            Wait-For $ready 'Classic menu did not load in the viewport'
+            $fits = Invoke-Script 'return innerWidth === arguments[0] && innerHeight === arguments[1] &&
+                document.documentElement.scrollWidth <= innerWidth;' @($Width, $Height)
+            if (!$fits) { throw "Incorrect or overflowing Classic viewport ${Width}x${Height}" }
+            if (!(Invoke-Script 'return document.querySelector("#start-game").disabled;')) {
+                throw 'An empty scope allowed start'
+            }
+            Click-Element '#all-areas'
+            Wait-For 'return document.querySelectorAll(".area:not(.area-all) input:checked").length === 8;' 'All-Sardinia selection did not choose eight groups'
+            Click-Element '#all-areas'
+            Click-Element '#area-1'
+            Click-Element '#area-7'
+            Click-Element '#start-game'
+            Wait-For $framed 'Target is missing, unpaintable or incorrectly centered'
+            Wait-For 'return document.activeElement.id === "answer" &&
+                document.documentElement.scrollWidth <= innerWidth;' 'Answer focus or horizontal layout is incorrect'
+        }
+
+        Show-ClassicViewport 1440 900
+        Save-Screenshot 'classic-desktop-question'
+        Assert-MapPainted
+        $firstId = Invoke-Script 'return Number(document.querySelector("#sardinia-map .selected").id.split("-")[1]);'
+        $first = $atlas.municipalities | Where-Object id -eq $firstId
+        if ($firstId -ne 4 -or $first.administrative_group -notin @(1, 7)) { throw 'Unexpected first target for the seeded scope' }
+        $hidden = Invoke-Script 'return !document.body.innerText.includes(arguments[0]) &&
+            !document.querySelector("#answer-feedback, #atlas-diagnostics, #synthetic-fixture, #next-question");' @($first.name)
+        if (!$hidden) { throw 'Classic leaked a target name, feedback or diagnostics before submission' }
+        $field = Find-Element '#answer'
+        Invoke-Driver POST "$session/element/$field/value" @{ text = "  $($first.name)  " } | Out-Null
+        Wait-For 'return !document.querySelector("button[type=submit]").disabled;' 'Typed answer did not enable submission'
+        Invoke-Driver POST "$session/element/$field/value" @{ text = [string][char]0xE007 } | Out-Null
+        Wait-For 'return document.querySelector("#answer-feedback")?.textContent.includes("Risposta corretta!") &&
+            document.activeElement.id === "next-question";' 'Enter submission or feedback focus failed'
+        $next = Find-Element '#next-question'
+        Invoke-Driver POST "$session/element/$next/value" @{ text = [string][char]0xE007 } | Out-Null
+        Wait-For 'return document.querySelector(".question-progress")?.textContent.includes("Comune 2 di") &&
+            document.activeElement.id === "answer" && document.activeElement.value === "";' 'Next did not advance to a fresh focused answer'
+        Wait-For $framed 'Second target is missing or incorrectly framed'
+        $secondId = Invoke-Script 'return Number(document.querySelector("#sardinia-map .selected").id.split("-")[1]);'
+        $second = $atlas.municipalities | Where-Object id -eq $secondId
+        if ($secondId -ne 28 -or $second.administrative_group -notin @(1, 7)) {
+            throw 'Unexpected second target for the seeded scope'
+        }
+        $field = Find-Element '#answer'
+        Invoke-Driver POST "$session/element/$field/value" @{ text = 'Roma' } | Out-Null
+        Click-Element 'button[type=submit]'
+        $revealed = Invoke-Script 'return document.querySelector("#answer-feedback strong")?.textContent === arguments[0];' @($second.name)
+        if (!$revealed) { throw 'Incorrect response did not reveal the official name' }
+        Save-Screenshot 'classic-desktop-feedback'
+        Click-Element '#back-to-areas'
+        Wait-For 'return document.querySelector("#area-1")?.checked && document.querySelector("#area-7")?.checked &&
+            !document.querySelector("#sardinia-map .selected, #answer");' 'Return did not preserve the areas or clear the question'
+        Save-Screenshot 'classic-desktop-areas'
+        $external = Invoke-Script 'return performance.getEntriesByType("resource").some(entry => new URL(entry.name).origin !== location.origin);'
+        if ($external) { throw 'Classic fetched a resource from outside the local build' }
+        Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
+
+        foreach ($size in @(@(390, 844, 'portrait'), @(844, 390, 'landscape'))) {
+            Show-ClassicViewport $size[0] $size[1]
+            $id = Invoke-Script 'return Number(document.querySelector("#sardinia-map .selected").id.split("-")[1]);'
+            if ($id -ne $firstId) { throw 'Seeded question differed across viewports' }
+            Save-Screenshot "classic-$($size[2])-question"
+            Assert-MapPainted
+            Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
+        }
+        "PASS: seeded Classic, painted and centered targets, scope union, correct and incorrect feedback, keyboard progression and responsive layout ($firstId, $secondId)"
+        return
+    }
+
     if (!$SyntheticOnly) {
         $comparison = if ($ComparisonAsset) { Get-Content -LiteralPath $ComparisonAsset -Raw }
         $defaultBounds = if ($comparison) {
@@ -202,7 +305,7 @@ map.setAttribute('viewBox', [currentBounds.x + dx, currentBounds.y + dy, current
         if ($ComparisonAsset) {
             Show-Comparison
             Save-Screenshot 'desktop-overview-detailed'
-            Invoke-Driver POST "$session/url" @{ url = $web }
+            Invoke-Driver POST "$session/url" @{ url = "$web/?dev=m1" } | Out-Null
             Wait-For $defaultMap 'The atlas did not reload'
         }
 

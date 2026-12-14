@@ -9,6 +9,7 @@ pub struct SardiniaMapProps {
     pub group: Option<GeographicGroupId>,
     pub selected: Option<MunicipalityId>,
     pub framed: Option<MunicipalityId>,
+    pub classic: bool,
 }
 
 impl PartialEq for SardiniaMapProps {
@@ -17,10 +18,11 @@ impl PartialEq for SardiniaMapProps {
             && self.group == other.group
             && self.selected == other.selected
             && self.framed == other.framed
+            && self.classic == other.classic
     }
 }
 
-/// A label-free SVG shared by the diagnostic preview and future question screens.
+/// A label-free SVG shared by the diagnostic preview and Classic questions.
 #[allow(non_snake_case)]
 pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
     let SardiniaMapProps {
@@ -28,6 +30,7 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
         group,
         selected,
         framed,
+        classic,
     } = props;
     let members: BTreeSet<_> = group
         .into_iter()
@@ -35,17 +38,15 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
         .map(|item| item.id)
         .collect();
     let region = dataset.render_bounds;
-    let view_box = match framed.and_then(|id| dataset.geometry(id)) {
-        Some(geometry) => centered_frame(region, geometry.render_bounds),
+    let target = framed
+        .and_then(|id| dataset.geometry(id))
+        .map(|geometry| geometry.render_bounds);
+    let view_box = match target {
+        Some(bounds) => centered_frame(region, bounds, if classic { 3.2 } else { 9.0 }),
         None => padded(region),
     };
-    let view_box = format!(
-        "{} {} {} {}",
-        view_box.min_x,
-        view_box.min_y,
-        view_box.width(),
-        view_box.height()
-    );
+    let view_box = svg_bounds(view_box);
+    let overview_box = svg_bounds(padded(region));
     // Draw the selected outline last so adjacent strokes cannot cover it.
     let items = dataset
         .municipalities()
@@ -57,24 +58,50 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
             id: "sardinia-map",
             class: "atlas-map",
             role: "img",
-            "aria-label": "Municipal boundaries of Sardinia",
+            "aria-label": if classic { "Confini comunali della Sardegna" } else { "Municipal boundaries of Sardinia" },
             view_box: "{view_box}",
             preserve_aspect_ratio: "xMidYMid meet",
-            for item in items {
-                path {
-                    key: "{item.id.0}",
-                    id: "municipality-{item.id.0}",
-                    "data-municipality": "{item.id.0}",
-                    class: if Some(item.id) == selected { "municipality selected" }
-                        else if members.contains(&item.id) { "municipality group-member" }
-                        else { "municipality" },
-                    d: item.geometry.svg_path.as_str(),
-                    fill_rule: "evenodd",
+            g { id: "municipal-boundaries",
+                for item in items {
+                    path {
+                        key: "{item.id.0}",
+                        id: "municipality-{item.id.0}",
+                        class: if Some(item.id) == selected { "municipality selected" }
+                            else if members.contains(&item.id) { "municipality group-member" }
+                            else { "municipality" },
+                        d: item.geometry.svg_path.as_str(),
+                        fill_rule: "evenodd",
+                        vector_effect: "non-scaling-stroke",
+                    }
+                }
+            }
+        }
+        if let Some(bounds) = target.filter(|_| classic) {
+            svg {
+                class: "atlas-overview",
+                role: "img",
+                "aria-label": "Posizione del comune nella Sardegna",
+                view_box: "{overview_box}",
+                r#use { href: "#municipal-boundaries" }
+                circle {
+                    cx: "{(bounds.min_x + bounds.max_x) / 2.0}",
+                    cy: "{(bounds.min_y + bounds.max_y) / 2.0}",
+                    r: "19",
                     vector_effect: "non-scaling-stroke",
                 }
             }
         }
     }
+}
+
+fn svg_bounds(bounds: BoundingBox) -> String {
+    format!(
+        "{} {} {} {}",
+        bounds.min_x,
+        bounds.min_y,
+        bounds.width(),
+        bounds.height()
+    )
 }
 
 fn padded(region: BoundingBox) -> BoundingBox {
@@ -87,11 +114,11 @@ fn padded(region: BoundingBox) -> BoundingBox {
     }
 }
 
-/// Prototype default. Keep the region's aspect ratio and allow at most 9× zoom.
-fn centered_frame(region: BoundingBox, target: BoundingBox) -> BoundingBox {
+/// Keep the regional aspect ratio and center the complete target extent.
+fn centered_frame(region: BoundingBox, target: BoundingBox, max_zoom: f64) -> BoundingBox {
     let region = padded(region);
     let scale = (1.45 * (target.width() / region.width()).max(target.height() / region.height()))
-        .clamp(1.0 / 9.0, 1.0);
+        .clamp(1.0 / max_zoom, 1.0);
     let x = target.min_x + target.width() / 2.0;
     let y = target.min_y + target.height() / 2.0;
     let half_width = region.width() * scale / 2.0;
@@ -101,5 +128,37 @@ fn centered_frame(region: BoundingBox, target: BoundingBox) -> BoundingBox {
         min_y: y - half_height,
         max_x: x + half_width,
         max_y: y + half_height,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classic_frames_all_official_bounds_and_keeps_more_context_than_the_preview() {
+        let atlas = crate::atlas();
+        let region = padded(atlas.render_bounds);
+        for item in atlas.municipalities() {
+            let target = item.geometry.render_bounds;
+            let frame = centered_frame(atlas.render_bounds, target, 3.2);
+            let preview = centered_frame(atlas.render_bounds, target, 9.0);
+            let close = |a: f64, b: f64| (a - b).abs() < 1e-8;
+            assert!(frame.contains(target), "{}", item.name);
+            assert!(close(
+                frame.min_x + frame.max_x,
+                target.min_x + target.max_x
+            ));
+            assert!(close(
+                frame.min_y + frame.max_y,
+                target.min_y + target.max_y
+            ));
+            assert!(close(
+                frame.width() / frame.height(),
+                region.width() / region.height()
+            ));
+            assert!(frame.height() + 1e-8 >= region.height() / 3.2);
+            assert!(frame.height() + 1e-8 >= preview.height());
+        }
     }
 }
