@@ -1,0 +1,10 @@
+[web.app]
+title = "SardiniaGuesser"
+
+[bundle]
+identifier = "io.github.gabrielezed.sardiniaguesser"
+
+[android]
+min_sdk = 24
+compile_sdk = 35
+target_sdk = 35
