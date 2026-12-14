@@ -14,4 +14,4 @@ The active scope is the offline Sardinian administrative atlas. [M0 evidence and
 | M1-08 | Municipality highlighting and centering | PASS locally — [verification record](../agents/m1-verification.md) |
 | M1-09 | Automatic geographic and headless tests | PASS locally — [verification record](../agents/m1-verification.md) |
 | M1-10 | Windows, web and both Android builds | PASS locally — [verification record](../agents/m1-verification.md) |
-| M1-11 | Documentation and Git continuity | Documentation and branch commits recorded — [handoff](../agents/handoff.md) |
+| M1-11 | Documentation and Git continuity | PASS — [handoff](../agents/handoff.md) and [draft PR #1](https://github.com/gabrielezed/SardiniaGuesser/pull/1) |
