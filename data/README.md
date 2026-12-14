@@ -7,3 +7,24 @@ ISTAT's [legal notice](https://www.istat.it/note-legali/) and [boundary document
 > Source: Istituto nazionale di statistica (Istat), administrative boundaries and territorial codes, 1 January 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted for SardiniaGuesser by extracting Sardinia, joining official codes and names, and encoding the outlines as SVG paths.
 
 Raw archives, spreadsheets and intermediates belong under ignored local storage. The data license covers these geographic assets. Project code licensing remains an owner decision.
+
+## Reproduce the runtime atlas
+
+Use PowerShell 7 from a clean checkout with the pinned Rust toolchain, Node 26.13.0 and npm 11.20.0. Mapshaper 0.8.23 and its dependency tree come from the checked-in npm lockfile. The script pulls the three official archives into `data/raw/`, verifies their SHA-256 before extraction, and puts comparison files in `.local/geography/`.
+
+~~~powershell
+pwsh -NoProfile -File tools/Import-Geography.ps1
+pwsh -NoProfile -File tools/Import-Geography.ps1 -Profile general -Output .local/reproduced-atlas.json
+Get-FileHash data/runtime/sardinia-2026.json,.local/reproduced-atlas.json
+cargo test --locked -p guesser-core -p geo-import
+~~~
+
+Both variants start in metric UTM zone 32N. Mapshaper filters region 20 across the entire municipal mosaic. For the detailed comparison it applies shared-arc Douglas–Peucker simplification at 5 m with intersection repair. The generalized variant uses the official ISTAT generalized layer without another simplification pass. The local GeoJSON-shaped intermediate retains projected coordinates and is outside RFC 7946. Rust compares ring counts and shared-edge adjacency to the unsimplified reference, verifies polygon validity and absence of municipal interior overlaps, checks each code, label and group against the official table, and encodes SVG geometry and bounds in stable ID order.
+
+| Profile | Municipalities | Polygons | Interior rings | Vertices excluding closure | Runtime JSON bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Generalized (embedded) | 377 | 584 | 0 | 47,230 | 953,498 |
+| Detailed (5 m) | 377 | 584 | 0 | 164,925 | 2,853,753 |
+| Unsimplified reference | 377 | 584 | 0 | 506,452 | — |
+
+The generalization comparison retained all 1,062 shared-edge neighbour pairs. A 15 m experiment dropped one component of Cuglieri and was excluded. The [visual verification](../docs/agents/m1-verification.md) describes the two remaining profiles. A comparison build is generated with `-Profile detailed -Output .local/sardinia-detailed.json`; ordinary application builds use the asset already checked in.
