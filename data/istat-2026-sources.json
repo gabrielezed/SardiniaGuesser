@@ -1,0 +1,32 @@
+{
+  "reference_date": "2026-01-01",
+  "download_date": "2026-12-14",
+  "publisher": "Istituto nazionale di statistica (Istat)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "projected_crs": "EPSG:32632",
+  "expected_municipalities": 377,
+  "expected_groups": 8,
+  "sources": [
+    {
+      "filename": "Limiti01012026.zip",
+      "sha256": "a9075f8d839dcb2b409099703da7bdd37cc214f8967fa7372b32305875ad046f",
+      "url": "https://www.istat.it/storage/cartografia/confini_amministrativi/non_generalizzati/2026/Limiti01012026.zip",
+      "role": "Detailed boundaries",
+      "crs": "EPSG:32632"
+    },
+    {
+      "filename": "Limiti01012026_g.zip",
+      "sha256": "b011a590656c3a3ebc297fba80726a376aa843b6f164641cf6a4a990021a81d6",
+      "url": "https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip",
+      "role": "Generalized boundaries",
+      "crs": "EPSG:32632"
+    },
+    {
+      "filename": "Codici-statistici-e-denominazioni-delle-unita-amministrative-della-Sardegna.zip",
+      "sha256": "6fb4b421a165c26ebc855d2793ef95ae1e65eceb9ea067aa51a4c3f613e503ca",
+      "url": "https://www.istat.it/wp-content/uploads/2024/09/Codici-statistici-e-denominazioni-delle-unita-amministrative-della-Sardegna.zip",
+      "role": "Administrative code and name crosswalk",
+      "crs": null
+    }
+  ]
+}

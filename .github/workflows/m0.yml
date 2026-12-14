@@ -1,4 +1,4 @@
-name: M0 checks
+name: Workspace checks
 
 on: [push, pull_request]
 
@@ -14,13 +14,13 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Static checks and core tests
+      - name: Static checks and Rust tests
         run: |
           cargo fmt --all -- --check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo test -p guesser-core --locked
+          cargo test --locked -p guesser-core -p geo-import
 
   build:
     runs-on: windows-2025

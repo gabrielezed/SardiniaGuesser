@@ -1,0 +1,11 @@
+[package]
+name = "geo-import"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+geo = { version = "=0.34.0", default-features = false }
+guesser-core = { path = "../../crates/guesser-core" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

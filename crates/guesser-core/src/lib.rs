@@ -20,3 +20,5 @@ mod tests {
         assert_eq!(fixture_character_count(" \t\n"), 0);
     }
 }
+
+pub mod geography;

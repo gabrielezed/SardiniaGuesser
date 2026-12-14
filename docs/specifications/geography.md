@@ -1,19 +1,17 @@
 # Geographic data contract
 
-Status: proposed implementation contract. No production dataset imported.
+The administrative dataset uses the official ISTAT Sardinia snapshot for 1 January 2026. It joins the municipality boundary layer and the official code crosswalk on the six-digit municipality code and checks the name and three-digit `COD_UTS` membership. That last field carries codes such as 312 and 318 for metropolitan cities. The [data manifest and reproduction steps](../../data/README.md) identify sources, license and resolution profiles.
 
-Use ISTAT official administrative boundaries and municipality metadata from a consistent dated snapshot. Evaluate the 2026 administrative configuration and verify the actual released files before selecting a vintage. The reference date is a data decision, not a hardcoded assumption. See https://www.istat.it/ and locate the official administrative boundaries and municipality codes pages.
+## Identity and groups
 
-## Logical model
+The checked-in [ID registry](../../data/istat-2026-ids.json) binds the 2026 ISTAT codes to opaque positive integers in separate municipality and group namespaces. Initial numbers were allocated once in source-code order. The registry is an input to future imports. Carry an ID forward based on documented administrative continuity, including official recoding crosswalks. Allocate a new unused ID for new entities, record predecessors for splits or mergers during vintage review, and retire IDs without recycling them. Code changes, renames and reordering never trigger automatic ID allocation.
 
-- Municipality: stable internal ID, canonical name, source code and source vintage, optional approved aliases, geometry and bounds.
-- Geographic group: stable ID, display name, kind (province, metropolitan city or historical area), member municipality IDs and provenance.
-- Dataset: schema version, source version, license and transform provenance. Preserve mapping of changing ISTAT codes where needed; never derive persistent identity from a name or list position.
+Each municipality has exactly one administrative group. It may have zero or more historical groups. Group queries return the membership union in dataset order with one occurrence per ID. The runtime dataset has schema and reference versions, provenance, municipal names and vintage-specific codes, attributes of geographic groups, projected and SVG bounds, and a compound SVG path per municipality.
 
-Historical regions may overlap or have contested membership. Use curated sourced definitions, document unresolved memberships and seek owner review. Do not infer membership from names or generate geography with a language model.
+For the required historical geography, see the [source inventory and review proposal](historical-geography.md).
 
-## Proposed offline pipeline
+## Geometry and preview
 
-Download official source, record URL/vintage/license/checksum, filter Sardinia, project in a suitable documented CRS, simplify shared boundaries topologically, export GeoJSON, generate deterministic SVG paths and compact metadata. Mapshaper is a candidate build-time tool; a small Rust importer can validate and generate assets. Preserve multipolygons, islands, holes, relative scale, coordinate orientation and shared edges. Do not require GIS tooling at runtime or for ordinary app builds.
+The projected CRS is WGS 84 / UTM zone 32N (EPSG:32632), supplied in metres by ISTAT. SVG coordinates use the west and north extent as origin, retain the same scale on both axes, invert northing and express positions in kilometres at millimetre precision. Compound paths use even-odd filling to preserve interior rings. ISTAT has no interior rings in these municipality layers for Sardinia. Importer tests exercise a synthetic hole.
 
-Validate counts against the selected authoritative vintage, unique IDs, references, non-empty geometry, finite bounds, polygon topology and deterministic generated output. Inspect samples of coastline, islands and small municipalities visually. Do not assume geographic centroid lies inside a polygon. Document the camera framing algorithm separately.
+The preview highlights an administrative area and scopes the municipality control to that area. Selections keep regional context visible, distinguish the target by fill and stroke weight, and draw it last. The SVG component has no municipality labels. The prototype camera adds a 2.5% region-height margin per side, centers the municipality's complete bounds, and uses a view of 1.45 times its bounds along the limiting axis, capped between 1× and 9× of the full view. The camera can show white space beyond the regional extent. Reset restores the full map and clears selections. The camera remains a reversible preview choice.

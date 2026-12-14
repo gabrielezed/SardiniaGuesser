@@ -1,6 +1,6 @@
 # Current implementation state
 
-M0 adds a pure Rust character-count operation and a Dioxus SVG and form fixture. The workspace lockfile and platform features are checked in. See the [milestone](../roadmap/active-milestone.md) for gate status and the [handoff](handoff.md) for outstanding steps.
+M1 adds the embedded 2026 administrative atlas and geographic preview. See the [M1 verification record](m1-verification.md), [active milestone](../roadmap/active-milestone.md) and [handoff](handoff.md). The M0 results below are retained for continuity. Its synthetic SVG and form remain available in the app.
 
 ## Windows host evidence
 
