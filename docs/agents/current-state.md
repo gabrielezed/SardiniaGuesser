@@ -25,7 +25,10 @@ Recorded on 2026-12-14 for the initial M0 baseline on Windows x64, PowerShell 7.
 | BLOCKED | `adb version`, `adb devices -l`, Android device check | Platform Tools, APK and emulator unavailable |
 | NOT RUN | Desktop visual playtest | Owner session pending |
 | PASS | `gh auth status` and `gh api user --jq .login` | 0, authenticated as `gabrielezed` |
-| NOT FOUND | `gh repo view gabrielezed/SardiniaGuesser` and `gh api repos/gabrielezed/SardiniaGuesser` | 1, repository not found (REST HTTP 404). Owner authorized public visibility. |
+| PASS | `gh repo create gabrielezed/SardiniaGuesser --public --source=. --remote=origin`, `git push -u origin main` | 0. Public visibility and default branch `main` verified. First remote head matched local revision `a2a8324491979bc02c8b9c5577cdb363f56e8591`. |
+| PASS | `gh run watch 49259642819 --repo gabrielezed/SardiniaGuesser --interval 20 --exit-status` | 0. Hosted Windows static/core, desktop build and web build jobs passed on the first pushed revision. Hosted builds ran without an app playtest. |
+
+[Public repository](https://github.com/gabrielezed/SardiniaGuesser) · [First CI run](https://github.com/gabrielezed/SardiniaGuesser/actions/runs/49259642819)
 
 ## Local artifacts
 
