@@ -1,5 +1,5 @@
 [application]
-name = "SardiniaGuesser"
+android_manifest = "AndroidManifest.xml"
 
 [web.app]
 title = "SardiniaGuesser"

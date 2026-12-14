@@ -171,4 +171,5 @@ output { display: block; margin-block-start: .25rem; }
     .playing .classic-map { grid-row: auto; }
     .playing .classic-panel { padding-block-start: 0; }
     .classic .playing .atlas-map { block-size: clamp(8rem, 65dvh, 22rem); }
+    .classic .atlas-overview { inline-size: min(11vw, 18dvh); }
 }

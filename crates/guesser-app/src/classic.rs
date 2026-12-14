@@ -20,6 +20,12 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
     let all_selected = config.read().groups.len() == areas.len();
     let phase = session.read().phase();
     let start = move |_| {
+        if !matches!(
+            session.read().phase(),
+            GamePhase::Configuration | GamePhase::Completed(_)
+        ) {
+            return;
+        }
         let seed = seed.or_else(random_seed);
         error.set(seed.is_none_or(|seed| session.write().start(&config.read(), seed).is_err()));
     };
