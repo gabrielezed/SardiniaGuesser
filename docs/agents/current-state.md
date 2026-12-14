@@ -1,6 +1,6 @@
 # Current implementation state
 
-M1 adds the embedded 2026 administrative atlas and geographic preview. See the [M1 verification record](m1-verification.md), [active milestone](../roadmap/active-milestone.md) and [handoff](handoff.md). The M0 results below are retained for continuity. Its synthetic SVG and form remain available in the app.
+M2 adds the playable Classic mode on the embedded 2026 ISTAT atlas. See the [active gates](../roadmap/active-milestone.md), [handoff](handoff.md), [M2 verification record](m2-verification.md) and [M1 verification record](m1-verification.md). The M0 evidence below remains part of the baseline. Its synthetic form and M1 atlas are retained in development builds.
 
 ## Windows host evidence
 
