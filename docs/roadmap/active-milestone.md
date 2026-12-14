@@ -4,7 +4,7 @@ Status: IN PROGRESS. Scope: the experimental SVG and text-submission fixture.
 
 ## Deliverables
 
-1. Local Git repository and, if authorized/authenticated, private GitHub remote for the owner. Preserve existing files and remote history.
+1. Local Git repository and the owner's authorized GitHub remote. Preserve existing files and remote history.
 2. Verified Windows Rust/MSVC, Dioxus and Android toolchain; record versions and exact commands. Pin Rust and Dioxus after verification. Commit Cargo.lock.
 3. Two-crate workspace: `guesser-core` pure Rust library and `guesser-app` Dioxus application. A tiny deterministic domain operation and test; UI shows an explicitly synthetic SVG and input with a submit action that calls the core and displays a result. No production geography, scoring or new game rules.
 4. `.gitignore`, reproducible PowerShell setup/doctor/check scripts as justified, concise verified README commands, CI for core/static checks and web/Windows builds with correct platform features. Add Android build CI if feasible with verified SDK versions; otherwise record the blocker and exact local build procedure. No signed release or deployment.
@@ -21,7 +21,7 @@ Status: IN PROGRESS. Scope: the experimental SVG and text-submission fixture.
 | M0-05 | Android debug APK produced, identified and hashed | BLOCKED — Android SDK/NDK installation, owner license review and an existing owner-supplied debug signing setup pending. |
 | M0-06 | Android launch, SVG, focus, software keyboard and submission on isolated emulator or device | BLOCKED — APK and emulator pending; physical device NOT RUN. |
 | M0-07 | Desktop runtime/visual smoke evidence, owner playtest if needed | NOT RUN — owner playtest pending. |
-| M0-08 | Git baseline, correct private remote, push and CI status | BLOCKED — GitHub CLI login pending. |
+| M0-08 | Git baseline, authorized GitHub remote, push and CI status | IN PROGRESS — authenticated as `gabrielezed`; public visibility explicitly authorized. |
 
 See [current state](../agents/current-state.md) for versioned command and artifact evidence.
 

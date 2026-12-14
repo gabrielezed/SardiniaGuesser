@@ -4,6 +4,6 @@ The local M0 baseline contains the two Cargo crates, pinned toolchain and depend
 
 1. Complete elevated Visual Studio Build Tools setup with MSVC v143 and Windows SDK 26100. Rerun the MSVC checks and builds in the [README](../../README.md).
 2. Review and accept any applicable Android SDK and package terms, then follow the [environment guide](environment.md). The owner will supply an existing debug signing setup. Verify which keystore Gradle will use and that it exists before assembling the installable APK. Hash the APK and test it on an isolated emulator. Desktop visual acceptance requires the owner playtest.
-3. Authenticate GitHub CLI using `gh auth login --hostname github.com --web` and check `gh api user --jq .login`. Inspect the target repository and local staged/committed contents before an authorized private creation or normal push. Observe the workflow result after pushing.
+3. Use the owner's authorized public visibility for `gabrielezed/SardiniaGuesser`. Check the authenticated account with `gh api user --jq .login`, review the local contents before pushing and observe the workflow result.
 
 The code license and product decisions remain open. M0 remains active.

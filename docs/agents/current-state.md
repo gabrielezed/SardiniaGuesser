@@ -11,6 +11,7 @@ Recorded on 2026-12-14 for the initial M0 baseline on Windows x64, PowerShell 7.
 | PASS | `cargo fmt --all -- --check` | 0 |
 | PASS | `cargo check -p guesser-core --locked` | 0, MSVC metadata and type check |
 | FAIL | `cargo test -p guesser-core --locked` | 101, MSVC `link.exe` missing |
+| FAIL | Same core test with `CARGO_ENCODED_RUSTFLAGS=-Clinker=rust-lld.exe` | 101, the Rust-bundled linker started but could not find `kernel32.lib`, `ntdll.lib` and other Windows SDK import libraries |
 | PASS | `cargo +1.100.1-x86_64-pc-windows-gnu test -p guesser-core --locked` | 0, two unit tests passed |
 | FAIL | `cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings` | 101, MSVC `link.exe` missing |
 | PASS | `cargo clippy --workspace --all-targets --target wasm32-unknown-unknown --locked --features guesser-app/web -- -D warnings` with the GNU host | 0 |
@@ -23,7 +24,8 @@ Recorded on 2026-12-14 for the initial M0 baseline on Windows x64, PowerShell 7.
 | PASS | `dx doctor` | 0; Rust and targets detected. SDK, NDK, ADB and emulator reported missing. |
 | BLOCKED | `adb version`, `adb devices -l`, Android device check | Platform Tools, APK and emulator unavailable |
 | NOT RUN | Desktop visual playtest | Owner session pending |
-| BLOCKED | `gh auth status` | 1, unauthenticated. Remote lookup, push and Actions status pending. |
+| PASS | `gh auth status` and `gh api user --jq .login` | 0, authenticated as `gabrielezed` |
+| NOT FOUND | `gh repo view gabrielezed/SardiniaGuesser` and `gh api repos/gabrielezed/SardiniaGuesser` | 1, repository not found (REST HTTP 404). Owner authorized public visibility. |
 
 ## Local artifacts
 
