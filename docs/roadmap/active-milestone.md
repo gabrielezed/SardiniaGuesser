@@ -8,7 +8,7 @@ This work branches from the [M2 Classic baseline](m2-classic-mode.md) in draft P
 | M2B | PASS — 1,062 shared-boundary pairs, playable Borders, headless state transitions and local binaries for Windows and both Android ABIs. Native acceptance remains open. |
 | M2C | Review atlas available for the candidate Mori vector and contextual Coros classifications. BLOCKED on AS03_A1 acquisition and production rights. |
 | M2D | PASS for fixture-backed Historical and Subregions gameplay. BLOCKED for ordinary availability pending data approval. |
-| M2E | Candidate method and evaluation criteria documented. The general typo experiment and activation remain pending. |
+| M2E | Candidate method and one-edit dictionary ambiguity audit documented. Player typing evaluation and activation remain pending. |
 
 M3 and release work remain downstream of the expansion.
 
