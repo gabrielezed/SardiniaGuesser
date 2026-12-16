@@ -1,20 +1,17 @@
 # Interface specification
 
-Status: visual direction approved; layout details proposed.
+## Owner direction
 
-## Visual direction
+Use a white-dominant vector atlas, strong black boundaries and simple controls. Geographic proportions, legibility, keyboard and touch interactions are first-class. See the [original specification](../../PROJECT_VISION.md).
 
-A minimal vector-atlas aesthetic: white-dominant surface, strong black borders, restrained typography and no unnecessary visual decoration. SVG is the proposed implementation. Preserve geographic proportions and use sufficient contrast. Color must not be the only indication of the target or answer state.
+## M2 layout
 
-## Proposed screens
+Classic opens in Italian on the area selector. Official ISTAT names, checkboxes, a whole-island shortcut and one start action sit beside an overview. In the question view, the detailed map centers the complete municipal bounds. A strong outline and amber fill distinguish the target. An inset marks its location on the whole island using the same SVG geometry. There is no camera animation.
 
-- Scope selection: administrative and historical groupings, multi-selection, clear start action.
-- Classic question: map with distinguishable target municipality, contextual Sardinian geometry, typed-answer field and submission action. Keep input and question context usable when the Android keyboard opens.
+The M1 preview allows up to 9× zoom. Classic uses 3.2× so that nearby coast and municipalities remain visible, especially for small targets. Large or multipart targets can use a wider view to fit their bounds. Narrow portrait places the map above the answer, and landscape places them side by side when width permits. These are provisional choices for owner playtesting.
 
-Scoring, progress indicators, skipping and answer feedback depend on product decisions. Do not add them as established requirements.
+The text field receives focus on a new question. Enter submits, and focus moves to the explicit progression button after evaluation. Repeated Enter keydown is suppressed. Submit and Next have separate hit areas. Standard Tab navigation, visible focus, native checkboxes and 44 CSS pixel controls support keyboard and touch. The correct name is exposed in the result only when needed. The input requests no autocomplete, autocorrection, autocapitalization or spellcheck.
 
-## Interaction and validation
+The Android activity requests keyboard resize. The shared HTML declares Italian, resizable viewport behavior and edge insets. The layout uses dynamic viewport units for the playing map and scrollable content when space is limited. WebView support and keyboard behavior can vary. Third-party Android keyboards may still offer dictionary or learned-text suggestions despite the field attributes. Verify the input, confirm action, visible map and system insets in portrait and landscape on a physical device.
 
-Responsive portrait and desktop layouts; no horizontal page overflow; touch-friendly controls; accessible labels; keyboard navigation and visible focus; Enter submission where appropriate. Avoid clipping under system insets and keyboard, respect text scaling. Preserve readable map geometry without stretching. Camera zoom, extent and animation remain proposals requiring visual review.
-
-M0 may show only an explicitly labeled synthetic SVG fixture and one text-input interaction. No fabricated municipality shapes should be presented as real geography. M0 is not a production screen design approval.
+The M1 atlas preview and M0 synthetic form are available in builds with the explicit development fixture feature. They are outside the ordinary player navigation.

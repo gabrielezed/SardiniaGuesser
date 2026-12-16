@@ -1,3 +1,6 @@
+[application]
+android_manifest = "AndroidManifest.xml"
+
 [web.app]
 title = "SardiniaGuesser"
 

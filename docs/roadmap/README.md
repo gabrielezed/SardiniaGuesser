@@ -1,13 +1,13 @@
 # Roadmap
 
-M1 is active by owner authorization. Later milestones require a separate decision.
+M2 is active by owner authorization. Later milestones require a separate decision.
 
 | Milestone | Objective |
 | --- | --- |
-| M0 | [Technical feasibility and bootstrap](m0-technical-feasibility.md) (runtime gates open) |
-| M1 | [Geographic foundation](active-milestone.md): licensed official data, reproducible conversion, administrative groups and sourced historical research |
-| M2 | Classic mode: scope selection, random question, centered map, typed answer and progression; resolve open gameplay rules first |
-| M3 | Visual refinement, responsive Android and desktop interactions, accessibility and playtesting |
-| M4 | First distributable release, including Android APK and PC build; web if desired; license and distribution approval first |
+| M0 | [Technical feasibility and bootstrap](m0-technical-feasibility.md). Native runtime and desktop visual gates remain open. |
+| M1 | [Geographic foundation](m1-geographic-foundation.md). Merged in PR #1 with the original history and evidence. |
+| M2 | [Classic mode](active-milestone.md). Administrative playtest, historical source review and separate native acceptance. |
+| M3 | Visual refinement, responsive Android and desktop interactions, accessibility and playtesting. |
+| M4 | First distributable release after licensing and distribution approval. |
 
-Learning statistics, adaptive review and additional modes are outside the approved initial gameplay scope unless separately authorized. Historical areas are in the initial product specification; they must not be deferred indefinitely as optional learning features.
+Historical areas remain part of the original Classic specification. Learning statistics, adaptive review and additional modes require separate product direction.

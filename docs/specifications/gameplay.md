@@ -1,23 +1,21 @@
 # Gameplay — Classic mode
 
-Status: owner requirements plus proposed contracts; no implementation.
+## Owner specification
 
-## Required behavior
+The player selects one or more Sardinian provinces or metropolitan cities, or smaller historical areas. The game chooses a municipality at random from the selected geographic scope, centers it in the Sardinian map and asks the player to type its name. Play then progresses to another municipality. See the [original specification](../../PROJECT_VISION.md).
 
-The player selects one or more Sardinian provinces or metropolitan cities, or smaller historical areas. The game chooses a municipality at random from the selected geographic scope, centers it in the Sardinian map and asks the player to type its name. Play then progresses to another municipality.
+## M2 playtest defaults
 
-## Proposed domain contract
+These defaults are experimental and reversible. The administrative scope exposes the eight official ISTAT areas and a shortcut to select all Sardinia. The session pool is the deduplicated union of selected groups. The underlying group contract supports overlapping historical areas, pending [source and owner review](historical-geography.md).
 
-- A selection is a set of grouping identifiers; the eligible municipality set is their union, without duplicate weighting.
-- An empty selection prevents starting a session and yields an actionable message.
-- Core owns session state, eligible IDs, current question and answer evaluation. It accepts a seed or injected randomness for deterministic verification.
-- UI renders a snapshot, accepts input and calls core operations. It does not choose answers or derive game rules independently.
-- The answer field accepts ordinary Unicode text. Case, whitespace, diacritics, punctuation and aliases require an explicit acceptance policy. A prototype may use documented conservative normalization.
+The core uses a seed and an unbiased shuffle over eligible municipality IDs. Each municipality is presented once per session. A player can return to area selection at any time. A completed session shows the number of correct answers and offers a replay with the same scope or a new selection.
 
-## Open decisions
+Players type one answer per question. Blank answers leave the question open. The comparison applies Unicode lowercase and canonical NFC normalization, collapses Unicode whitespace, and treats the right curly apostrophe and modifier-letter apostrophe as equivalent to the straight apostrophe. Other punctuation and diacritics remain significant. Only the official ISTAT name is accepted under these rules. Any additional alias requires explicit sourcing and owner approval.
 
-Session length, repeats, sampling strategy beyond random selection, retries, incorrect-answer behavior, skip, hints, scoring, feedback timing and alias acceptance. Do not treat any prototype implementation as an approved answer to these questions.
+A correct response gets brief positive feedback. An incorrect one reveals the official name. An explicit action advances or ends the session. The correct name stays absent from the interface until evaluation. The session has no timer, hinting, retries within a question, penalties or persistent scores.
 
-## Acceptance (future milestone)
+## Domain contract
 
-Demonstrate scope selection, geographically accurate centered highlighting, text entry on PC and Android, correct evaluation under an approved policy and transition to another eligible municipality. Include deterministic headless tests and separate visual/device evidence.
+The state machine exposes configuration, unanswered question, evaluated answer and completion. Submission and progression require the current question value and appropriate phase. The UI obtains the seed and maps controls to core operations. The core owns eligibility, question order, validation and the session summary.
+
+The fixed seed in the development web build exercises the same core and gameplay interface. Owner playtesting still governs acceptance of these defaults.

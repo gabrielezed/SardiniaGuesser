@@ -65,3 +65,111 @@ output { display: block; margin-block-start: .25rem; }
     .atlas { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: start; }
     .atlas-map { block-size: clamp(26rem, 74svh, 53rem); }
 }
+
+/* Classic */
+.classic {
+    --line: #20201e;
+    --quiet: #51514d;
+    --rule: #c9c9c4;
+    --wash: #f5f4ef;
+    max-inline-size: 76rem;
+    padding-inline: max(clamp(1rem, 3.2vw, 3rem), env(safe-area-inset-left))
+        max(clamp(1rem, 3.2vw, 3rem), env(safe-area-inset-right));
+}
+
+.classic-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    border-block-end: 2px solid var(--line);
+    padding-block: .2rem .75rem;
+    margin-block-end: clamp(1rem, 3vw, 2rem);
+}
+
+.classic-header h1 { margin: 0; border: 0; padding: 0; }
+.classic-header p { margin: 0; color: var(--quiet); font-size: .9rem; }
+.classic-layout { display: grid; gap: 1.25rem; }
+.classic-panel { display: grid; gap: .75rem; align-content: start; min-inline-size: 0; }
+.classic-panel h2 {
+    margin: 0;
+    font: 500 clamp(1.7rem, 3vw, 2.45rem)/1.07 Georgia, serif;
+    letter-spacing: -.025em;
+}
+.classic-panel p { margin: 0; color: var(--quiet); }
+.classic fieldset { margin: .25rem 0 0; padding: 0; border: 0; min-inline-size: 0; }
+.classic .area {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    min-block-size: 2.75rem;
+    padding: .2rem .4rem;
+    box-sizing: border-box;
+    cursor: pointer;
+    border-block-end: 1px solid var(--rule);
+}
+.classic .area-all { background: var(--wash); font-weight: 650; }
+.classic input[type="checkbox"] {
+    flex: none;
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    min-block-size: 0;
+    margin: 0;
+    accent-color: var(--line);
+}
+.classic button { font-weight: 600; }
+.classic button.secondary { color: inherit; background: #fff; }
+.classic button:not(:disabled):hover { filter: brightness(.92); }
+.classic #start-game { margin-block-start: .25rem; }
+.classic .question-progress { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.classic form { padding-block-start: .15rem; }
+.classic form label { font-size: .9rem; }
+.classic form input { font-size: 1rem; inline-size: 100%; }
+.answer-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.answer-actions .submitted { visibility: hidden; }
+#next-question { margin-inline-start: auto; }
+.classic .answer-feedback { background: var(--wash); padding: .7rem .75rem; border-inline-start: 3px solid var(--line); }
+.classic-map { min-inline-size: 0; }
+.classic-map figcaption {
+    padding: .45rem 0;
+    color: var(--quiet);
+    border-color: var(--rule);
+    font-size: .75rem;
+}
+.map-panel { position: relative; }
+.classic .atlas-map { block-size: clamp(14rem, 63svh, 42rem); }
+.classic .municipality { stroke: #20201e; stroke-width: 1.15; }
+.classic .municipality.selected { fill: #eeba46; stroke: #0c0c0b; stroke-width: 3; }
+.atlas-overview {
+    position: absolute;
+    inset: .35rem .35rem auto auto;
+    inline-size: clamp(3.1rem, 11vw, 6.5rem);
+    block-size: auto;
+    padding: .25rem;
+    background: #fff;
+    border: 1px solid var(--rule);
+}
+.atlas-overview use { opacity: .42; }
+.atlas-overview circle { fill: #eeba46; stroke: #141414; stroke-width: 1.4; }
+
+@media (min-width: 44rem) {
+    .classic-layout { grid-template-columns: minmax(16rem, 23rem) minmax(0, 1fr); align-items: start; }
+    .playing .classic-panel { padding-block-start: clamp(1rem, 8svh, 4.5rem); }
+}
+
+@media (max-width: 43.99rem) {
+    .playing .classic-map { grid-row: 1; }
+    .classic .playing .atlas-map { block-size: clamp(8rem, 38dvh, 23rem); }
+    .classic-layout.playing { gap: .75rem; }
+    .classic-layout:not(.playing) .atlas-map { block-size: clamp(12rem, 45svh, 30rem); }
+}
+
+@media (orientation: landscape) and (min-width: 34rem) and (max-height: 34rem) {
+    .classic-header { padding-block-end: .35rem; margin-block-end: .65rem; }
+    .classic-layout.playing { grid-template-columns: minmax(13rem, 2fr) minmax(0, 3fr); align-items: start; }
+    .playing .classic-map { grid-row: auto; }
+    .playing .classic-panel { padding-block-start: 0; }
+    .classic .playing .atlas-map { block-size: clamp(8rem, 65dvh, 22rem); }
+    .classic .atlas-overview { inline-size: min(11vw, 18dvh); }
+}

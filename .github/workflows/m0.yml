@@ -21,6 +21,8 @@ jobs:
           cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --locked -p guesser-core -p geo-import
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked -p guesser-app --features desktop
 
   build:
     runs-on: windows-2025
@@ -46,3 +48,21 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $directory
       - name: Build app
         run: dx build -p guesser-app --platform ${{ matrix.platform }} --no-default-features --features ${{ matrix.platform }} --locked
+      - name: Verify the Classic game and retained fixtures in Firefox
+        if: matrix.platform == 'web'
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP geckodriver.zip
+          Invoke-WebRequest https://github.com/mozilla/geckodriver/releases/download/v0.37.1/geckodriver-v0.37.1-win64.zip -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne 'dfed9315abe8d2fbc1b6161a2ee8002452e79cf05ee92fdc653a4e26bc35edd8') {
+            throw 'Unexpected geckodriver checksum'
+          }
+          Expand-Archive $zip (Join-Path $env:RUNNER_TEMP geckodriver)
+          dx build -p guesser-app --platform web --no-default-features --features web,dev-fixtures --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $params = @{
+            WebRoot = 'target/dx/guesser-app/debug/web/public'
+            GeckoDriver = (Join-Path $env:RUNNER_TEMP geckodriver/geckodriver.exe)
+          }
+          ./tools/Test-WebFixture.ps1 @params -Classic
+          ./tools/Test-WebFixture.ps1 @params -WebPort 18775 -DriverPort 18776
+          ./tools/Test-WebFixture.ps1 @params -SyntheticOnly -WebPort 18777 -DriverPort 18778

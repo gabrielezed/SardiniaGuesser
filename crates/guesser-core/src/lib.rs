@@ -21,4 +21,5 @@ mod tests {
     }
 }
 
+pub mod classic;
 pub mod geography;

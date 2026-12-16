@@ -1,7 +1,9 @@
 # Development handoff
 
-The M1 preview embeds the 2026 administrative atlas. See the [active gates](../roadmap/active-milestone.md), [verification record](m1-verification.md) and [import guide](../../data/README.md). Historical taxonomy and contested assignments still require owner approval. The [source inventory](../specifications/historical-geography.md) records the candidate regional layer and review method.
+The active branch is `feat/m2-classic-mode`. It starts at the M1 merge commit `96cf0c6`. See the [active gates](../roadmap/active-milestone.md), [M1 evidence](m1-verification.md), [M2 verification and artifact digests](m2-verification.md) and [geographic import guide](../../data/README.md).
 
-M0 remains open for Android runtime and desktop visual acceptance. Android Emulator acceleration returned status 6 again. A physical ARM64 device and the Windows owner session can exercise both the atlas and the retained synthetic fixture with the [playtest instructions](../../README.md#preview-and-playtest). See the [archived M0 handoff](m0-handoff.md) and [M0 gates](../roadmap/m0-technical-feasibility.md) for the original baseline.
+Classic uses the official administrative dataset and reversible defaults. The core accepts overlapping historical groups, demonstrated with synthetic memberships. See the [owner source review](../specifications/historical-geography.md) for AS03_A1 availability, the missing release metadata and the acceptance gate for actual historical assignments.
 
-Implementation is published on [draft PR #1](https://github.com/gabrielezed/SardiniaGuesser/pull/1), with hosted results in the [PR checks](https://github.com/gabrielezed/SardiniaGuesser/pull/1/checks). Keep M2 pending explicit direction. The code license remains an owner decision.
+Android emulator acceleration still reports status 6 and ADB listed no devices. The Android runtime and Windows visual gates of M0 remain open. M2 needs owner native playtesting before merge. The code license remains an owner decision.
+
+The owner playtest package is in the ignored `.local/playtest/m2/` directory. The code used for those binaries is recorded in its manifest. Keep the M2 pull request open for owner review before merging.

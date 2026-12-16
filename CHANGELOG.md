@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added the offline Classic game with multi-area selection, centered map questions, typed answers, feedback, and a session summary.
+- Added development-only fixtures, seeded gameplay tests, and visual evidence for three viewport sizes.
+- Advanced the sourced review of the PPR historical taxonomy, with vector availability and approval tracked separately.
+
+## M1 and M0
+
 - Imported the 1 January 2026 ISTAT administrative boundaries and codes for all 377 Sardinian municipalities, with versioned provenance, stable identities and a reproducible offline SVG asset.
 - Added the geographic preview with administrative highlighting, municipality selection, bounded centering and regional reset.
 - Added geographic integrity and headless rendering checks, historical source research and separate Android ABI verification.
