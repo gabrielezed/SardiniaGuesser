@@ -21,5 +21,9 @@ mod tests {
     }
 }
 
+pub mod adjacency;
+pub mod borders;
 pub mod classic;
 pub mod geography;
+pub mod historical;
+pub mod subregions;

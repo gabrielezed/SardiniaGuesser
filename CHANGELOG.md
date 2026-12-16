@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- Added the offline Classic game with multi-area selection, centered map questions, typed answers, feedback, and a session summary.
-- Added development-only fixtures, seeded gameplay tests, and visual evidence for three viewport sizes.
-- Advanced the sourced review of the PPR historical taxonomy, with vector availability and approval tracked separately.
+- Made named-target map selection the standard mechanic for all four modes. Removed the typed-answer path and its typo work.
+- Framed the selected geographic scope and distinguished active, inactive, correct, incorrect and revealed polygons.
+- Reworked Borders to present one named neighbour at a time, keeping discoveries visible across the group.
+- Added the four-mode start screen, playable administrative modes, synthetic historical fixtures and the local historical review atlas.
 
 ## M1 and M0
 

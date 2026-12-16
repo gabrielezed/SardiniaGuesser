@@ -1,10 +1,12 @@
 mod geometry;
+mod historical;
 
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::{env, fs};
 
 use geometry::{Map, svg_offset};
+use guesser_core::adjacency::Adjacency;
 use guesser_core::geography::{
     BoundingBox, GeographicDataset, GeographicGroup, GeographicGroupId, GeographicGroupKind,
     GeographicProvenance, Municipality, MunicipalityId, SCHEMA_VERSION,
@@ -49,6 +51,11 @@ struct CodeRow {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args_os().skip(1).collect();
+    if let Some((command, rest)) = args.split_first()
+        && command == "historical"
+    {
+        return historical::import(rest);
+    }
     let [profile, detailed, candidate, codes, output] = args.as_slice() else {
         return Err("Usage: geo-import <general|detailed> <reference.json> <candidate.json> <codes.json> <output.json>".into());
     };
@@ -59,10 +66,28 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (polygons, holes, vertices) = map.stats();
 
     let manifest = serde_json::from_str(SOURCE_MANIFEST)?;
-    let ids = serde_json::from_str(IDS)?;
+    let ids: IdRegistry = serde_json::from_str(IDS)?;
+    let mut edges = Vec::new();
+    for (a, b) in neighbours {
+        let mut edge = [
+            *ids.municipalities.get(a).ok_or("Missing neighbour ID")?,
+            *ids.municipalities.get(b).ok_or("Missing neighbour ID")?,
+        ];
+        edge.sort_unstable();
+        edges.push(edge);
+    }
+    edges.sort_unstable();
+    let neighbours = edges.len();
     let codes = serde_json::from_str(&fs::read_to_string(codes)?)?;
     let profile = profile.to_str().ok_or("Invalid UTF-8 in profile")?;
-    let dataset = assemble(map, codes, manifest, ids, profile)?;
+    let dataset = assemble(
+        map,
+        codes,
+        manifest,
+        ids,
+        profile,
+        Adjacency::from_edges(edges),
+    )?;
     let mut json = serde_json::to_string(&dataset)?;
     json.push('\n');
     fs::write(output, &json)?;
@@ -81,6 +106,7 @@ fn assemble(
     manifest: SourceManifest,
     ids: IdRegistry,
     profile: &str,
+    adjacency: Adjacency,
 ) -> Result<GeographicDataset, Box<dyn Error>> {
     let transformation = match profile {
         "general" => {
@@ -177,6 +203,7 @@ fn assemble(
         render_bounds,
         groups: groups.into_values().collect(),
         municipalities,
+        adjacency: Some(adjacency),
     };
     dataset.validate()?;
     Ok(dataset)

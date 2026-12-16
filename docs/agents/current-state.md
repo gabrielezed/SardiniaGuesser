@@ -1,6 +1,24 @@
 # Current implementation state
 
-M2 adds the playable Classic mode on the embedded 2026 ISTAT atlas. See the [active gates](../roadmap/active-milestone.md), [handoff](handoff.md), [M2 verification record](m2-verification.md) and [M1 verification record](m1-verification.md). The M0 evidence below remains part of the baseline. Its synthetic form and M1 atlas are retained in development builds.
+## Active historical geography iteration
+
+The owner approved an indicative municipal aggregation for historical gameplay on 2026-12-16. Storica and Subregioni now ship in ordinary builds with a shared versioned classification of all 377 municipalities into 42 subregions. Classic and Borders use the same embedded ISTAT municipal atlas and adjacency graph. See the [milestone](../roadmap/active-milestone.md), [handoff](handoff.md) and [geography specification](../specifications/historical-geography.md).
+
+Local evidence on `codex/gameplay-expansion`, starting from `9ff1b97`. Rust 1.100.1, Dioxus 0.7.10, Node 26.13.0, Mapshaper 0.8.23 and Firefox 162.0.1.
+
+| Status | Command | Result |
+| --- | --- | --- |
+| PASS | `pwsh -NoProfile -File tools/Import-Historical.ps1 -Output .local/geography/historical-reproduced.json` | Exit 0. 42 subregions, 377 unique primary memberships, 227 polygon components. SHA-256 of the regenerated asset matches the checked-in asset. |
+| PASS | `cargo test --locked -p guesser-core -p geo-import` and `cargo test --locked -p guesser-app --features desktop,dev-fixtures` | Exit 0. 22 core/importer tests and 2 app tests, including source/runtime IDs, coverage and bounds. |
+| PASS | `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings` | Exit 0. |
+| PASS | `dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked` | Exit 0. Windows playtest bundle copied to `.local/playtest/historical/windows/`. |
+| PASS | `dx build -p guesser-app --platform web --no-default-features --features web --locked` and `tools/Test-WebFixture.ps1 -Expansion` | Exit 0 for each. Firefox headless exercised ordinary navigation, Classic and Borders desktop clicks, Historical scope and touch selection, and Subregions touch selection and feedback at 390 × 844. |
+| PASS | `dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target aarch64-linux-android` | Exit 0 on `efb9880`, Rust 1.100.1 and Dioxus 0.7.10. `apksigner verify --verbose` and `aapt dump badging` passed. Signature v2, ABI arm64-v8a only, min API 24, target API 35. APK SHA-256 `89e22845a1b9d3b96e274a114d99b81f2e03ed673a04a1dd4667d9df0900381e`. |
+| NOT RUN | Native Windows and physical Android playtests | Owner playtests pending. |
+
+The optimized ARM64 playtest APK is 14.91 MB and uses the same debug signer and package ID as the first APK. The [APK size audit](android-apk-size-audit.md) records the release-profile build, packaging overhead, measurements and SHA-256.
+
+The Windows executable SHA-256 is `fc8ea6bed375ea2c5cf3c4a4ac624b153819618a873de64f4a88a65a114e346d`. The earlier map-selection and typed-name evidence is archived in the [expansion verification](gameplay-expansion-verification.md), [M2 verification](m2-verification.md) and [M1 verification](m1-verification.md).
 
 ## Windows host evidence
 

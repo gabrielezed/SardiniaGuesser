@@ -4,7 +4,7 @@ The Sardinian administrative snapshot is dated 2026-01-01. Use the [source manif
 
 ISTAT's [legal notice](https://www.istat.it/note-legali/) and [boundary documentation](https://www.istat.it/wp-content/uploads/2024/04/Descrizione-dati-Confini-unita-amministrative-fini-statistici.pdf) identify CC BY 4.0. ISTAT's [open data terms](https://www.istat.it/dati/open-data/) also cover the codes publication. The license permits redistribution and adaptations, including commercial use, with attribution, a license link, disclosure of changes and no additional restrictions. Preserve the following attribution with the data.
 
-> Source: Istituto nazionale di statistica (Istat), administrative boundaries and territorial codes, 1 January 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted for SardiniaGuesser by extracting Sardinia, joining official codes and names, and encoding the outlines as SVG paths.
+> Source: Istituto nazionale di statistica (Istat), administrative boundaries and territorial codes, 1 January 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted for SardiniaGuesser by extracting Sardinia, joining official codes and names, encoding the outlines as SVG paths, and deriving shared-boundary adjacency from the unsimplified boundaries.
 
 Raw archives, spreadsheets and intermediates belong under ignored local storage. The data license covers these geographic assets. Project code licensing remains an owner decision.
 
@@ -23,8 +23,26 @@ Both variants start in metric UTM zone 32N. Mapshaper filters region 20 across t
 
 | Profile | Municipalities | Polygons | Interior rings | Vertices excluding closure | Runtime JSON bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Generalized (embedded) | 377 | 584 | 0 | 47,230 | 953,498 |
-| Detailed (5 m) | 377 | 584 | 0 | 164,925 | 2,853,753 |
+| Generalized (embedded) | 377 | 584 | 0 | 47,230 | 963,525 |
+| Detailed (5 m) | 377 | 584 | 0 | 164,925 | 2,863,780 |
 | Unsimplified reference | 377 | 584 | 0 | 506,452 | — |
 
-The generalization comparison retained all 1,062 shared-edge neighbour pairs. A 15 m experiment dropped one component of Cuglieri and was excluded. The [visual verification](../docs/agents/m1-verification.md) describes the two remaining profiles. A comparison build is generated with `-Profile detailed -Output .local/sardinia-detailed.json`; ordinary application builds use the asset already checked in.
+Schema 2 includes all 1,062 shared-edge neighbour pairs from the unsimplified reference. Both rendering profiles preserve the same pair set. The generalized JSON SHA-256 is `3396ff9c80dfb76fcbfeeed6005b398ebdab786180908383cb10b768b229fe90`. A 15 m experiment dropped one component of Cuglieri and was excluded. The [visual verification](../docs/agents/m1-verification.md) describes the two remaining profiles. A comparison build is generated with `-Profile detailed -Output .local/sardinia-detailed.json`; ordinary application builds use the asset already checked in.
+
+## Reproduce the historical partition
+
+The [versioned classification](historical-sardinia-1.json) contains the independent region registry and the primary memberships keyed by stable municipality IDs. The [methodology and sources](../docs/specifications/historical-geography.md) document conventional and disputed choices. Edit the classification and rebuild the derived runtime asset whenever membership changes.
+
+Run the regular ISTAT importer once to create `.local/geography/general.json` and install the pinned local npm dependencies. Then regenerate or compare the historical asset:
+
+~~~powershell
+pwsh -NoProfile -File tools/Import-Historical.ps1
+pwsh -NoProfile -File tools/Import-Historical.ps1 -Output .local/geography/historical-reproduced.json
+Get-FileHash data/runtime/historical-sardinia-2026.json,.local/geography/historical-reproduced.json
+~~~
+
+Mapshaper 0.8.23 dissolves by region ID without further simplification. The Rust importer requires the input polygons to reproduce the municipal atlas SVG and the dissolved boundaries to match all uncancelled edges from the assigned municipalities. It encodes the output with the same SVG projection, scale and bounds as the ISTAT atlas.
+
+Version `sardinia-historical-1.0.0` contains 42 regions covering 377 municipalities, represented by 227 polygon components and 22,000 vertices excluding closure. The generated JSON SHA-256 is `c66de46dc3e191444c1d1ff34c2f2b89197976c92a5d0b53b1fe18ed5785b19a`. The classification source SHA-256 is `c16820144048ffd4149cd3fd3d99aeedc86ae9635bc11d551843a6b82a0df3be`.
+
+> Source: Istituto nazionale di statistica (Istat), administrative boundaries, 1 January 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted for SardiniaGuesser by classifying whole municipalities, dissolving internal boundaries and encoding the resulting outlines as SVG paths. No third-party historical vector is distributed.

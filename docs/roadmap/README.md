@@ -1,13 +1,17 @@
 # Roadmap
 
-M2 is active by owner authorization. Later milestones require a separate decision.
+The M2 expansion follows the owner's map-selection direction after the first playtest. Earlier milestone evidence and native acceptance gates carry forward.
 
 | Milestone | Objective |
 | --- | --- |
-| M0 | [Technical feasibility and bootstrap](m0-technical-feasibility.md). Native runtime and desktop visual gates remain open. |
-| M1 | [Geographic foundation](m1-geographic-foundation.md). Merged in PR #1 with the original history and evidence. |
-| M2 | [Classic mode](active-milestone.md). Administrative playtest, historical source review and separate native acceptance. |
-| M3 | Visual refinement, responsive Android and desktop interactions, accessibility and playtesting. |
-| M4 | First distributable release after licensing and distribution approval. |
+| M0 | [Technical feasibility and bootstrap](m0-technical-feasibility.md). |
+| M1 | [Geographic foundation](m1-geographic-foundation.md). Merged in PR #1. |
+| M2 | [Classic baseline](m2-classic-mode.md). Draft PR #2. |
+| M2A | Four-mode entry and ID-based map selection as the standard mechanic. |
+| M2B | Authoritative adjacency and sequential neighbour selection in Borders. |
+| M2C | Versioned conventional historical partition and reproducible municipal dissolve. |
+| M2D | Historical and Subregions map selection in ordinary builds. |
+| M3 | Visual refinement and native UX, led by Windows playtesting. |
+| M4 | First release after licensing and distribution approval. |
 
-Historical areas remain part of the original Classic specification. Learning statistics, adaptive review and additional modes require separate product direction.
+See the [active gates](active-milestone.md).

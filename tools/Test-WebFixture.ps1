@@ -5,6 +5,8 @@ param(
     [int] $DriverPort = 18774,
     [switch] $SyntheticOnly,
     [switch] $Classic,
+    [switch] $Expansion,
+    [switch] $ReviewAtlas,
     [string] $ScreenshotDirectory,
     [string] $ComparisonAsset
 )
@@ -12,8 +14,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $WebRoot).Path
 $driverPath = (Resolve-Path -LiteralPath $GeckoDriver).Path
-if (-not (Test-Path -LiteralPath (Join-Path $root 'index.html') -PathType Leaf)) {
-    throw "Missing index.html in $root"
+$index = if ($ReviewAtlas) { 'atlas.html' } else { 'index.html' }
+if (-not (Test-Path -LiteralPath (Join-Path $root $index) -PathType Leaf)) {
+    throw "Missing $index in $root"
 }
 
 $web = "http://127.0.0.1:$WebPort"
@@ -89,7 +92,7 @@ try {
     }
     $session = "/session/$($start.sessionId)"
     "Firefox $($start.capabilities.browserVersion) (headless)"
-    $entry = if ($Classic) { '?dev=seeded' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
+    $entry = if ($ReviewAtlas) { 'atlas.html' } elseif ($Classic) { '?dev=seeded' } elseif ($Expansion) { '' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
     Invoke-Driver POST "$session/url" @{ url = "$web/$entry" } | Out-Null
     Invoke-Driver POST "$session/timeouts" @{ implicit = 15000 }
     $elementKey = 'element-6066-11e4-a52e-4f735466cecf'
@@ -160,7 +163,7 @@ document.body.append(frame);
         if (!$ScreenshotDirectory) { return }
         $folder = New-Item -ItemType Directory -Force $ScreenshotDirectory
         $size = Invoke-Script 'return window.innerWidth + "x" + window.innerHeight;'
-        if ($Name.StartsWith('phone-') -or $Name.StartsWith('classic-')) {
+        if ($Name.StartsWith('phone-') -or $Name.StartsWith('classic-') -or $Name.StartsWith('borders-')) {
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
             $frame = Find-Element '#phone-viewport'
             $result = Invoke-Driver GET "$session/element/$frame/screenshot"
@@ -188,104 +191,234 @@ map.setAttribute('viewBox', [currentBounds.x + dx, currentBounds.y + dy, current
         Invoke-Script $comparisonScript @($comparison, $defaultBounds)
     }
 
-    if ($Classic) {
-        $atlas = Get-Content (Join-Path $PSScriptRoot '../data/runtime/sardinia-2026.json') -Raw | ConvertFrom-Json
-        $ready = 'return document.querySelectorAll(".area:not(.area-all)").length === 8 &&
-            document.querySelectorAll("#sardinia-map path").length === 377;'
-        Wait-For $ready 'Classic area selection or atlas did not load'
-        $framed = @'
-const map = document.querySelector("#sardinia-map");
-const target = map.querySelector(".selected");
-if (!target || map.querySelectorAll("path").length !== 377) return false;
-const view = map.viewBox.baseVal;
-const box = target.getBBox();
-return target.getTotalLength() > 0 && box.width > 0 && box.height > 0 &&
-    view.width >= box.width && view.height >= box.height &&
-    Math.abs(view.x + view.width / 2 - box.x - box.width / 2) < 0.001 &&
-    Math.abs(view.y + view.height / 2 - box.y - box.height / 2) < 0.001 &&
-    parseFloat(getComputedStyle(target).strokeWidth) > 2 &&
-    !!document.querySelector(".atlas-overview circle");
-'@
-        function Show-ClassicViewport([int] $Width, [int] $Height) {
-            # An iframe gives exact CSS dimensions independent of the Firefox window chrome.
-            Invoke-Driver POST "$session/window/rect" @{width = $Width + 80; height = $Height + 140} | Out-Null
-            Invoke-Script @'
-document.querySelector("#phone-viewport")?.remove();
-const frame = document.createElement("iframe");
-frame.id = "phone-viewport";
-frame.style.cssText = "position:fixed;inset:0;border:0;background:white;z-index:10";
+    if ($ReviewAtlas) {
+        Wait-For 'return document.querySelectorAll("#regions path").length === 35 &&
+            document.querySelectorAll("#municipalities path").length === 377 &&
+            document.querySelectorAll("#results tr").length > 0;' 'Atlas review geometry or evidence table did not load'
+        $map = Find-Element '#map'
+        Invoke-Driver GET "$session/element/$map/screenshot" | Out-Null
+        Invoke-Script 'const select = document.querySelector("#choice"); select.value = "Romangia"; select.dispatchEvent(new Event("change"));'
+        Wait-For 'return document.querySelector("#results")?.textContent.includes("Sorso");' 'Selecting a polygon did not show municipality intersections'
+        Save-Screenshot 'atlas-mori-romangia'
+        Invoke-Script 'const select = document.querySelector("#layer"); select.value = "comparison"; select.dispatchEvent(new Event("change"));'
+        Wait-For 'return document.querySelectorAll("#results tr").length === 12 &&
+            document.querySelectorAll("#municipalities path.active").length === 12;' 'Coros administrative footprint or source list is missing'
+        Save-Screenshot 'atlas-coros-comparison'
+        'PASS: historical review atlas, candidate intersections and documented Coros footprint'
+        return
+    }
+
+    function Open-GameViewport([int] $Width, [int] $Height, [string] $Route) {
+        Invoke-Driver POST "$session/window/rect" @{width = $Width + 80; height = $Height + 140} | Out-Null
+        Invoke-Script @"
+document.querySelector('#phone-viewport')?.remove();
+const frame = document.createElement('iframe');
+frame.id = 'phone-viewport';
+frame.style.cssText = 'position:fixed;inset:0;border:0;background:white;z-index:10';
 frame.width = arguments[0];
 frame.height = arguments[1];
-frame.src = location.href;
+frame.src = location.origin + '/' + arguments[2];
 document.body.append(frame);
-'@ @($Width, $Height)
-            Enter-PhoneViewport
-            Wait-For $ready 'Classic menu did not load in the viewport'
-            $fits = Invoke-Script 'return innerWidth === arguments[0] && innerHeight === arguments[1] &&
-                document.documentElement.scrollWidth <= innerWidth;' @($Width, $Height)
-            if (!$fits) { throw "Incorrect or overflowing Classic viewport ${Width}x${Height}" }
-            if (!(Invoke-Script 'return document.querySelector("#start-game").disabled;')) {
-                throw 'An empty scope allowed start'
-            }
+"@ @($Width, $Height, $Route)
+        Enter-PhoneViewport
+    }
+
+    function Click-MapPath([string] $Id, [string] $PointerType = 'mouse') {
+        # Use an interior pixel hit by the SVG path, including small and multipart municipalities.
+        $point = Invoke-Script @"
+const el = document.getElementById(arguments[0]);
+el.ownerSVGElement.scrollIntoView({block: 'nearest'});
+const box = el.getBoundingClientRect();
+for (const stride of [3, 1]) {
+    for (let y = Math.max(0, Math.ceil(box.top)); y < Math.min(innerHeight, box.bottom); y += stride) {
+        for (let x = Math.max(0, Math.ceil(box.left)); x < Math.min(innerWidth, box.right); x += stride) {
+            if (document.elementFromPoint(x, y) === el) return { x, y };
+        }
+    }
+}
+return null;
+"@ @($Id)
+        if (!$point) { throw "$Id had no selectable interior pixel" }
+        Invoke-Driver POST "$session/actions" @{ actions = @(@{
+            type = 'pointer'; id = "map-$PointerType"; parameters = @{ pointerType = $PointerType }
+            actions = @(
+                @{ type = 'pointerMove'; x = $point.x; y = $point.y; duration = 0; origin = 'viewport' },
+                @{ type = 'pointerDown'; button = 0 },
+                @{ type = 'pointerUp'; button = 0 }
+            )
+        }) } | Out-Null
+    }
+
+    if ($Classic -or $Expansion) {
+        $atlas = Get-Content (Join-Path $PSScriptRoot '../data/runtime/sardinia-2026.json') -Raw | ConvertFrom-Json
+    }
+
+    if ($Expansion) {
+        $menu = 'return document.querySelectorAll(".mode-list button:not(:disabled)").length === 4;'
+        $historicalData = Get-Content (Join-Path $PSScriptRoot '../data/runtime/historical-sardinia-2026.json') -Raw | ConvertFrom-Json
+        Wait-For $menu 'Ordinary mode menu availability is incorrect'
+        Click-Element '#mode-classic'
+        Wait-For 'return !!document.querySelector("#all-areas");' 'Classic navigation failed'
+        Click-Element '#all-areas'
+        Click-Element '#start-game'
+        foreach ($name in @('Baradili', 'La Maddalena')) {
+            $item = $atlas.municipalities | Where-Object name -eq $name
+            Click-MapPath "municipality-$($item.id)"
+            Wait-For "return !!document.querySelector('#municipality-$($item.id):is(.correct,.wrong)');" "$name hit testing selected the wrong polygon"
+            Click-Element '#next-question'
+        }
+        Click-Element '.mode-navigation button'
+        Wait-For $menu 'Failed to return to the mode menu'
+
+        Open-GameViewport 1440 900 ''
+        Click-Element '#mode-borders'
+        Wait-For 'return !!document.querySelector("#borders-start:disabled");' 'Borders allowed an empty scope'
+        Click-Element '#borders-area-1'
+        Click-Element '#borders-start'
+        Wait-For 'return !!document.querySelector("#sardinia-map .origin") &&
+            !!document.querySelector("#borders-prompt") &&
+            !document.querySelector("input[type=text],#borders-feedback");' 'Borders did not show a clean map prompt'
+        Save-Screenshot 'borders-desktop-question'
+        Assert-MapPainted
+        $origin = Invoke-Script 'return Number(document.querySelector("#sardinia-map .origin").id.split("-")[1]);'
+        $neighbors = @($atlas.adjacency | Where-Object { $_ -contains $origin } | ForEach-Object { $_ | Where-Object { $_ -ne $origin } })
+        $choices = @(Invoke-Script 'return [...document.querySelectorAll("#sardinia-map [role=button]")].map(el => Number(el.id.split("-")[1]));')
+        if (@(Compare-Object @($neighbors | Sort-Object) @($choices | Sort-Object)).Count) { throw 'Borders choices differ from the graph' }
+        $wanted = Invoke-Script 'return document.querySelector("#borders-prompt").textContent;'
+        $correct = $atlas.municipalities | Where-Object name -eq $wanted
+        $wrong = $neighbors | Where-Object { $_ -ne $correct.id } | Select-Object -First 1
+        if ($wrong) {
+            Click-MapPath "municipality-$wrong"
+            Wait-For "return !!document.querySelector('#municipality-$wrong.wrong') &&
+                !!document.querySelector('#municipality-$($correct.id).revealed') &&
+                !document.querySelector('#sardinia-map [role=button]');" 'Borders wrong choice did not reveal the solution and lock the map'
+            Click-Element '#borders-continue'
+            Wait-For 'return !document.querySelector("#sardinia-map .revealed") && !!document.querySelector("#sardinia-map [role=button]");' 'Borders retry did not clear feedback'
+        }
+        $picked = @()
+        foreach ($index in 1..$neighbors.Count) {
+            $name = Invoke-Script 'return document.querySelector("#borders-prompt").textContent;'
+            $target = $atlas.municipalities | Where-Object name -eq $name
+            if ($target.id -notin $neighbors -or $target.id -in $picked) { throw 'Borders repeated or left the neighbour pool' }
+            $picked += $target.id
+            Click-MapPath "municipality-$($target.id)"
+            Wait-For "return document.querySelectorAll('#sardinia-map .correct').length === $index &&
+                document.querySelector('#borders-progress').textContent.startsWith('$index di');" 'Borders correct choice did not persist and update progress'
+            Click-Element '#borders-continue'
+        }
+        Wait-For 'return document.querySelector(".question-progress")?.textContent.includes("Partenza 2 di");' 'Borders did not advance to the next origin'
+        Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
+
+        Open-GameViewport 390 844 ''
+        Click-Element '#mode-historical'
+        Wait-For 'return !!document.querySelector("#start-game:disabled") &&
+            !!document.querySelector(".historical-note") && document.documentElement.scrollWidth <= innerWidth;' 'Historical configuration or its note failed on mobile'
+        $scopes = @($historicalData.regions | Where-Object { $_.name -in @('Coros', 'Figulinas') } | ForEach-Object id)
+        if ($scopes.Count -ne 2) { throw 'Coros and Figulinas must be separate scopes' }
+        foreach ($scope in $scopes) { Click-Element "#historical-area-$scope" }
+        $members = @($historicalData.memberships | Where-Object region -in $scopes | ForEach-Object municipality)
+        Click-Element '#start-game'
+        Wait-For "return document.querySelectorAll('#sardinia-map .active[role=button]').length === $($members.Count);" 'Historical pool count is incorrect'
+        $choices = @(Invoke-Script 'return [...document.querySelectorAll("#sardinia-map [role=button]")].map(el => Number(el.id.split("-")[1]));')
+        if (@(Compare-Object @($members | Sort-Object) @($choices | Sort-Object)).Count) { throw 'Historical choices differ from the selected memberships' }
+        $historicalName = Invoke-Script 'return document.querySelector("#classic-heading").textContent;'
+        $historical = $atlas.municipalities | Where-Object name -eq $historicalName
+        if ($historical.id -notin $members) { throw 'Historical target is outside the selected scopes' }
+        Click-MapPath "municipality-$($historical.id)" 'touch'
+        Wait-For 'return document.querySelector("#answer-feedback")?.textContent.includes("Risposta corretta");' 'Historical selection did not reach Classic core'
+        Click-Element '#next-question'
+        Wait-For 'return document.querySelector(".question-progress")?.textContent.startsWith("Comune 2 di");' 'Historical question did not advance'
+
+        Click-Element '.mode-navigation button'
+        Click-Element '#mode-subregions'
+        Click-Element '#region-start'
+        $regionCount = $historicalData.regions.Count
+        Wait-For "return document.querySelectorAll('#historical-map path').length === $regionCount &&
+            document.querySelectorAll('#historical-map .active[role=button]').length === $regionCount &&
+            !!document.querySelector('.historical-note') &&
+            !document.querySelector('#historical-map :is(.correct,.wrong,.revealed)');" 'Regional map did not present only the dissolved choices'
+        $regionFrame = Invoke-Script 'return document.querySelector("#historical-map").getAttribute("viewBox");'
+        $regionName = Invoke-Script 'return document.querySelector("#region-prompt").textContent;'
+        $region = $historicalData.regions | Where-Object name -eq $regionName
+        $wrongRegion = $historicalData.regions | Where-Object { $_.name -in @('Gallura', 'Sulcis') -and $_.id -ne $region.id } | Select-Object -First 1
+        Click-MapPath "region-$($wrongRegion.id)" 'touch'
+        Wait-For "return !!document.querySelector('#region-$($region.id).revealed') &&
+            !!document.querySelector('#region-$($wrongRegion.id).wrong') &&
+            !document.querySelector('#historical-map [role=button]');" 'Subregions did not reveal the correct territory or lock the map'
+        Click-Element '#region-next'
+        Wait-For 'return document.querySelector(".question-progress")?.textContent.startsWith("Subregione 2 di");' 'Subregions did not advance'
+        $regionName = Invoke-Script 'return document.querySelector("#region-prompt").textContent;'
+        $region = $historicalData.regions | Where-Object name -eq $regionName
+        Click-MapPath "region-$($region.id)" 'touch'
+        Wait-For "return !!document.querySelector('#region-$($region.id).correct');" 'Subregions did not score the correct dissolved territory'
+        if ((Invoke-Script 'return document.querySelector("#historical-map").getAttribute("viewBox");') -ne $regionFrame) { throw 'Subregions recentered on the solution' }
+        'PASS: all four ordinary modes, including desktop mouse and mobile touch'
+        return
+    }
+
+    if ($Classic) {
+        $ready = 'return document.querySelectorAll(".area:not(.area-all)").length === 8 &&
+            document.querySelectorAll("#sardinia-map path").length === 377;'
+        $expected = @($atlas.municipalities | Where-Object administrative_group -in @(1,7))
+        $first = $atlas.municipalities | Where-Object id -eq 4
+        $second = $atlas.municipalities | Where-Object id -eq 28
+        foreach ($size in @(@(1440, 900, 'desktop'), @(390, 844, 'portrait'), @(844, 390, 'landscape'))) {
+            Open-GameViewport $size[0] $size[1] '?dev=seeded'
+            Wait-For $ready 'Classic area selection or atlas did not load'
+            if (!(Invoke-Script 'return document.querySelector("#start-game").disabled;')) { throw 'An empty scope allowed start' }
             Click-Element '#all-areas'
             Wait-For 'return document.querySelectorAll(".area:not(.area-all) input:checked").length === 8;' 'All-Sardinia selection did not choose eight groups'
             Click-Element '#all-areas'
             Click-Element '#area-1'
             Click-Element '#area-7'
             Click-Element '#start-game'
-            Wait-For $framed 'Target is missing, unpaintable or incorrectly centered'
-            Wait-For 'return document.activeElement.id === "answer" &&
-                document.documentElement.scrollWidth <= innerWidth;' 'Answer focus or horizontal layout is incorrect'
-        }
-
-        Show-ClassicViewport 1440 900
-        Save-Screenshot 'classic-desktop-question'
-        Assert-MapPainted
-        $firstId = Invoke-Script 'return Number(document.querySelector("#sardinia-map .selected").id.split("-")[1]);'
-        $first = $atlas.municipalities | Where-Object id -eq $firstId
-        if ($firstId -ne 4 -or $first.administrative_group -notin @(1, 7)) { throw 'Unexpected first target for the seeded scope' }
-        $hidden = Invoke-Script 'return !document.body.innerText.includes(arguments[0]) &&
-            !document.querySelector("#answer-feedback, #atlas-diagnostics, #synthetic-fixture, #next-question");' @($first.name)
-        if (!$hidden) { throw 'Classic leaked a target name, feedback or diagnostics before submission' }
-        $field = Find-Element '#answer'
-        Invoke-Driver POST "$session/element/$field/value" @{ text = "  $($first.name)  " } | Out-Null
-        Wait-For 'return !document.querySelector("button[type=submit]").disabled;' 'Typed answer did not enable submission'
-        Invoke-Driver POST "$session/element/$field/value" @{ text = [string][char]0xE007 } | Out-Null
-        Wait-For 'return document.querySelector("#answer-feedback")?.textContent.includes("Risposta corretta!") &&
-            document.activeElement.id === "next-question";' 'Enter submission or feedback focus failed'
-        $next = Find-Element '#next-question'
-        Invoke-Driver POST "$session/element/$next/value" @{ text = [string][char]0xE007 } | Out-Null
-        Wait-For 'return document.querySelector(".question-progress")?.textContent.includes("Comune 2 di") &&
-            document.activeElement.id === "answer" && document.activeElement.value === "";' 'Next did not advance to a fresh focused answer'
-        Wait-For $framed 'Second target is missing or incorrectly framed'
-        $secondId = Invoke-Script 'return Number(document.querySelector("#sardinia-map .selected").id.split("-")[1]);'
-        $second = $atlas.municipalities | Where-Object id -eq $secondId
-        if ($secondId -ne 28 -or $second.administrative_group -notin @(1, 7)) {
-            throw 'Unexpected second target for the seeded scope'
-        }
-        $field = Find-Element '#answer'
-        Invoke-Driver POST "$session/element/$field/value" @{ text = 'Roma' } | Out-Null
-        Click-Element 'button[type=submit]'
-        $revealed = Invoke-Script 'return document.querySelector("#answer-feedback strong")?.textContent === arguments[0];' @($second.name)
-        if (!$revealed) { throw 'Incorrect response did not reveal the official name' }
-        Save-Screenshot 'classic-desktop-feedback'
-        Click-Element '#back-to-areas'
-        Wait-For 'return document.querySelector("#area-1")?.checked && document.querySelector("#area-7")?.checked &&
-            !document.querySelector("#sardinia-map .selected, #answer");' 'Return did not preserve the areas or clear the question'
-        Save-Screenshot 'classic-desktop-areas'
-        $external = Invoke-Script 'return performance.getEntriesByType("resource").some(entry => new URL(entry.name).origin !== location.origin);'
-        if ($external) { throw 'Classic fetched a resource from outside the local build' }
-        Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
-
-        foreach ($size in @(@(390, 844, 'portrait'), @(844, 390, 'landscape'))) {
-            Show-ClassicViewport $size[0] $size[1]
-            $id = Invoke-Script 'return Number(document.querySelector("#sardinia-map .selected").id.split("-")[1]);'
-            if ($id -ne $firstId) { throw 'Seeded question differed across viewports' }
+            Wait-For "return document.querySelectorAll('#sardinia-map .active[role=button]').length === $($expected.Count) &&
+                !document.querySelector('#sardinia-map :is(.correct,.wrong,.revealed,.selected),input[type=text]') &&
+                document.documentElement.scrollWidth <= innerWidth;" 'Classic scope, clean map or viewport is incorrect'
+            $prompt = Invoke-Script 'return document.querySelector("#classic-heading").textContent;'
+            if ($prompt -ne $first.name) { throw 'Unexpected first named municipality' }
+            $frame = Invoke-Script 'return document.querySelector("#sardinia-map").getAttribute("viewBox");'
+            if (!(Invoke-Script @"
+const map = document.querySelector('#sardinia-map');
+const view = map.viewBox.baseVal;
+return [...map.querySelectorAll('.active')].every(path => {
+    const b = path.getBBox();
+    return b.x >= view.x && b.y >= view.y && b.x + b.width <= view.x + view.width && b.y + b.height <= view.y + view.height;
+}) && [...map.querySelectorAll('.inactive')].every(path => !path.hasAttribute('role') && getComputedStyle(path).pointerEvents === 'none');
+"@)) { throw 'The combined scope was clipped or out-of-scope paths were interactive' }
             Save-Screenshot "classic-$($size[2])-question"
-            Assert-MapPainted
+            $pointer = if ($size[2] -eq 'portrait') { 'touch' } else { 'mouse' }
+            Click-MapPath "municipality-$($first.id)" $pointer
+            Wait-For "return !!document.querySelector('#municipality-$($first.id).correct') &&
+                !document.querySelector('#sardinia-map [role=button]') &&
+                document.querySelector('.question-progress').textContent.includes('Comune 1 di');" 'Correct choice did not lock without advancing'
+            if ($size[2] -eq 'desktop') {
+                Assert-MapPainted
+                $next = Find-Element '#next-question'
+                Invoke-Driver POST "$session/element/$next/value" @{ text = [string][char]0xE007 } | Out-Null
+                Wait-For 'return document.querySelector(".question-progress")?.textContent.includes("Comune 2 di") &&
+                    document.activeElement.id === "classic-heading";' 'Explicit keyboard progression failed'
+                if ((Invoke-Script 'return document.querySelector("#sardinia-map").getAttribute("viewBox");') -ne $frame) { throw 'Classic camera followed the question' }
+                if ((Invoke-Script 'return document.querySelector("#classic-heading").textContent;') -ne $second.name) { throw 'Unexpected second target' }
+                Click-Element '.map-zoom'
+                if ((Invoke-Script 'return document.querySelector("#sardinia-map").getAttribute("viewBox");') -eq $frame) { throw 'Whole-island view did not toggle' }
+                $inactive = Invoke-Script 'return document.querySelector("#sardinia-map .inactive").getAttribute("role");'
+                if ($inactive) { throw 'Whole-island view enabled inactive municipalities' }
+                Click-Element '.map-zoom'
+                Click-MapPath "municipality-$($first.id)"
+                Wait-For "return !!document.querySelector('#municipality-$($first.id).wrong') &&
+                    !!document.querySelector('#municipality-$($second.id).revealed');" 'Incorrect choice did not reveal the correct polygon'
+                Save-Screenshot 'classic-desktop-feedback'
+                Click-Element '#back-to-areas'
+                Wait-For 'return document.querySelector("#area-1")?.checked && document.querySelector("#area-7")?.checked &&
+                    !document.querySelector("#sardinia-map :is(.correct,.wrong,.revealed)");' 'Return did not preserve the areas or clear the feedback'
+                Save-Screenshot 'classic-desktop-areas'
+                $external = Invoke-Script 'return performance.getEntriesByType("resource").some(entry => new URL(entry.name).origin !== location.origin);'
+                if ($external) { throw 'Classic fetched a resource from outside the local build' }
+            }
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
         }
-        "PASS: seeded Classic, painted and centered targets, scope union, correct and incorrect feedback, keyboard progression and responsive layout ($firstId, $secondId)"
+        'PASS: seeded Classic, stable multi-area camera, mouse and touch selections, feedback and keyboard progression'
         return
     }
 

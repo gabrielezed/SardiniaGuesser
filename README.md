@@ -1,6 +1,6 @@
 # SardiniaGuesser
 
-SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. Classic opens directly on the area selector. Choose one or more provinces or metropolitan cities, or all Sardinia. Identify the highlighted municipality by typing its name, check the feedback, and continue through the pool or return to selection.
+SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. The home screen offers four modes. Read each name and select its polygon. Classic uses the selected administrative areas. Borders presents neighbours of a starting municipality one at a time. Historical uses the selected historical subregions to choose municipalities. Subregions asks players to locate those conventional territories on the map.
 
 The 377 municipalities use the official ISTAT snapshot for 1 January 2026. The atlas and application assets ship locally. See the [milestone status](docs/roadmap/active-milestone.md), [geographic data and license](data/README.md), and [history research](docs/specifications/historical-geography.md).
 
@@ -18,19 +18,17 @@ cargo test --locked -p guesser-app --features desktop
 
 dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked
 dx build -p guesser-app --platform web --no-default-features --features web --locked
-dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target x86_64-linux-android
-dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target aarch64-linux-android
 ~~~
 
-Copy each APK from the generated Android project's `app/build/outputs/apk/debug/app-debug.apk` after its build. If switching targets in an existing output tree, the CLI can retain the previous `libmain.so` under `app/src/main/jniLibs/<abi>/`. Isolate the Android output trees or move the stale generated library outside the project before switching targets. Confirm the result with `aapt dump badging <apk>`, `apksigner verify --verbose --print-certs <apk>`, and `Get-FileHash <apk>`. Keep the complete Windows `windows/app` directory together.
+Windows is the primary prototype target. Keep the complete Windows `windows/app` directory together. Build an ARM64 Android package when needed for a specific playtest, using the existing Android SDK and an isolated output directory.
 
 ## Playtest
 
-Look for the local playtest bundle in `.local/playtest/m2/`. On Windows, run the executable from its bundled directory with WebView2 installed. On Android ARM64, copy the APK to the phone and open it from Files, or use `adb -s <device-serial> install -r <apk>` with USB debugging enabled and the device connection approved. Open SardiniaGuesser and try selecting multiple areas, answering by keyboard or touch, continuing, and changing areas. Check Android portrait and landscape with the keyboard open. Test offline on both native platforms.
+The current local Windows build is `.local/playtest/map-selection/windows/guesser-app.exe`. Open it from its bundled directory with WebView2 installed. In Classic, select multiple areas, select the named municipality and advance after feedback. In Borders, select each named neighbour and check that earlier discoveries stay highlighted.
 
 ## Development fixtures
 
-Serve the web build on loopback with `dx serve -p guesser-app --platform web --no-default-features --features web --locked --addr 127.0.0.1 --port 8080`. Add `dev-fixtures` to the build features to use `?dev=m1` for the atlas, `?dev=m0` for the synthetic form, or `?dev=seeded` for a reproducible Classic session. For a native development build with the feature, set `SARDINIA_DEV=m0` or `m1` at build time, or in the Windows launch environment. The feature is omitted from the playtest binaries.
+Serve the web build on loopback with `dx serve -p guesser-app --platform web --no-default-features --features web --locked --addr 127.0.0.1 --port 8080`. Add `dev-fixtures` to the build features to use `?dev=m1` for the atlas, `?dev=m0` for the synthetic form, `?dev=seeded` for a reproducible Classic session, `?dev=borders` for seeded Borders, or `?dev=historical` and `?dev=subregions` for synthetic historical geography. For a native development build with the feature, set `SARDINIA_DEV=m0` or `m1` at build time, or in the Windows launch environment. The feature is omitted from the playtest binaries.
 
 For headless checks, first build with `--features web,dev-fixtures`. Use Firefox and [geckodriver](https://github.com/mozilla/geckodriver/releases).
 
@@ -39,7 +37,8 @@ $params = @{
     WebRoot = 'target/dx/guesser-app/debug/web/public'
     GeckoDriver = (Get-Command geckodriver).Source
 }
-./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/m2/screenshots
+./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/map-selection/screenshots
+./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/map-selection/screenshots
 ./tools/Test-WebFixture.ps1 @params
 ./tools/Test-WebFixture.ps1 @params -SyntheticOnly
 ~~~

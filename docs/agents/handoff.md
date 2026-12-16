@@ -1,9 +1,9 @@
 # Development handoff
 
-The active branch is `feat/m2-classic-mode`. It starts at the M1 merge commit `96cf0c6`. See the [active gates](../roadmap/active-milestone.md), [M1 evidence](m1-verification.md), [M2 verification and artifact digests](m2-verification.md) and [geographic import guide](../../data/README.md).
+The current baseline combines the [Classic milestone](https://github.com/gabrielezed/SardiniaGuesser/pull/2) and the [gameplay expansion](https://github.com/gabrielezed/SardiniaGuesser/pull/3).
 
-Classic uses the official administrative dataset and reversible defaults. The core accepts overlapping historical groups, demonstrated with synthetic memberships. See the [owner source review](../specifications/historical-geography.md) for AS03_A1 availability, the missing release metadata and the acceptance gate for actual historical assignments.
+The 2026-12-16 owner decision specifies one conventional primary subregion per municipality and contemporary ISTAT footprints. All four modes run in ordinary builds. To revise a classification, edit [historical-sardinia-1.json](../../data/historical-sardinia-1.json), keep existing IDs stable, then run [the historical importer](../../data/README.md#reproduce-the-historical-partition). See the [geography specification](../specifications/historical-geography.md) for exceptions and evidence.
 
-Android emulator acceleration still reports status 6 and ADB listed no devices. The Android runtime and Windows visual gates of M0 remain open. M2 needs owner native playtesting before merge. The code license remains an owner decision.
+The Windows playtest executable is `.local/playtest/historical/windows/guesser-app.exe`. Run it with the copied app directory intact. The bundle was built and its executable hashed. Interactive native playtest is pending. The signed Android ARM64 playtest APK for `efb9880` is `.local/playtest/historical/android-optimized/sardiniaguesser-arm64-v8a-optimized.apk` (14.91 MB, min API 24). See the [APK size audit](android-apk-size-audit.md) for reproduction and packaging evidence. Physical device playtest is pending.
 
-The owner playtest package is in the ignored `.local/playtest/m2/` directory. The code used for those binaries is recorded in its manifest. Keep the M2 pull request open for owner review before merging.
+See [current state](current-state.md) for the build and headless checks and [expansion verification](gameplay-expansion-verification.md) for earlier prototype evidence.

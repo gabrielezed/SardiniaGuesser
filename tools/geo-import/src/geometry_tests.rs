@@ -56,7 +56,7 @@ fn topology_detects_a_lost_boundary_and_overlapping_municipalities() {
     };
     let adjacent = map(10);
     adjacent.validate_polygons().unwrap();
-    assert_eq!(adjacent.compare_topology(&adjacent), Ok(1));
+    assert_eq!(adjacent.compare_topology(&adjacent).unwrap().len(), 1);
     assert!(map(11).compare_topology(&adjacent).is_err());
     assert!(map(9).validate_polygons().is_err());
 }
@@ -71,4 +71,26 @@ fn rejects_broken_rings() {
         features: BTreeMap::from([feature("a", vec![vec![bow_tie]])]),
     };
     assert!(map.validate_polygons().is_err());
+}
+
+#[test]
+fn shared_edges_include_enclaves_and_exclude_point_contacts() {
+    let mut hole = square(2, 2, 3);
+    hole.reverse();
+    let map = Map {
+        features: BTreeMap::from([
+            feature(
+                "outer",
+                vec![vec![square(0, 0, 10), hole], vec![square(30, 30, 2)]],
+            ),
+            feature("enclave", vec![vec![square(2, 2, 3)]]),
+            feature("corner", vec![vec![square(10, 10, 3)]]),
+            feature("remote", vec![vec![square(40, 40, 4)]]),
+        ]),
+    };
+    map.validate_polygons().unwrap();
+    assert_eq!(
+        map.neighbours().unwrap(),
+        BTreeSet::from([("enclave", "outer")])
+    );
 }

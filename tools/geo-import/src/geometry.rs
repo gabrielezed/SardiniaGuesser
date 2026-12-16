@@ -80,7 +80,10 @@ impl Map {
 
     /// Check that generalization retains each shape's polygon and ring counts
     /// and the exact set of neighbours having a shared line segment.
-    pub fn compare_topology(&self, detailed: &Self) -> Result<usize, String> {
+    pub fn compare_topology<'a>(
+        &self,
+        detailed: &'a Self,
+    ) -> Result<BTreeSet<(&'a str, &'a str)>, String> {
         if self.features.len() != detailed.features.len() {
             return Err("Boundary vintages have different feature counts".into());
         }
@@ -99,10 +102,11 @@ impl Map {
             }
         }
         let neighbours = self.neighbours()?;
-        if neighbours != detailed.neighbours()? {
+        let reference = detailed.neighbours()?;
+        if neighbours != reference {
             return Err("Municipal shared-edge adjacency changed".into());
         }
-        Ok(neighbours.len())
+        Ok(reference)
     }
 
     fn neighbours(&self) -> Result<BTreeSet<(&str, &str)>, String> {
@@ -218,6 +222,24 @@ impl Map {
         })
     }
 
+    /// The exterior and interior rings must contain exactly the municipal
+    /// edges left after cancelling borders shared within this region.
+    pub fn matches_dissolve(&self, key: &str, municipal: &Self, codes: &[&str]) -> bool {
+        let Some((_, shape)) = self.features.get(key) else {
+            return false;
+        };
+        let mut expected = BTreeSet::new();
+        for code in codes {
+            for edge in shape_edges(&municipal.features[*code].1) {
+                if !expected.remove(&edge) {
+                    expected.insert(edge);
+                }
+            }
+        }
+        let actual: BTreeSet<_> = shape_edges(shape).collect();
+        actual == expected && actual.len() == shape_edges(shape).count()
+    }
+
     pub fn stats(&self) -> (usize, usize, usize) {
         let polygons: Vec<_> = self
             .features
@@ -261,6 +283,13 @@ fn normalize_ring(ring: &[[f64; 2]]) -> Result<Ring, &'static str> {
         return Err("Zero-length edge after rounding");
     }
     Ok(ring)
+}
+
+fn shape_edges(shape: &Shape) -> impl Iterator<Item = Edge> + '_ {
+    shape.iter().flatten().flat_map(|ring| {
+        ring.windows(2)
+            .map(|pair| (pair[0].min(pair[1]), pair[0].max(pair[1])))
+    })
 }
 
 fn points(shape: &Shape) -> impl Iterator<Item = Point> + '_ {

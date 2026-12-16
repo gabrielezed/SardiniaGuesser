@@ -1,7 +1,9 @@
+use std::collections::BTreeSet;
+
 use rand::{SeedableRng, rngs::StdRng, seq::SliceRandom};
-use unicode_normalization::UnicodeNormalization;
 
 use crate::geography::{GeographicDataset, GeographicGroupId, MunicipalityId};
+use crate::historical::{HistoricalDataset, HistoricalRegionId};
 
 #[derive(Clone, Debug, Default)]
 pub struct GameConfig {
@@ -16,9 +18,9 @@ pub struct Question {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct AnswerResult<'a> {
+pub struct AnswerResult<T> {
     pub correct: bool,
-    pub official_name: &'a str,
+    pub selected: T,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -28,10 +30,10 @@ pub struct SessionSummary {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum GamePhase<'a> {
+pub enum GamePhase {
     Configuration,
     AwaitingAnswer(Question),
-    AnswerEvaluated(Question, AnswerResult<'a>),
+    AnswerEvaluated(Question, AnswerResult<MunicipalityId>),
     Completed(SessionSummary),
 }
 
@@ -39,14 +41,15 @@ pub enum GamePhase<'a> {
 pub enum GameError {
     EmptyPool,
     UnknownGroup(GeographicGroupId),
-    EmptyAnswer,
+    InvalidSelection,
     InvalidTransition,
 }
 
 pub struct ClassicSession<'a> {
     atlas: &'a GeographicDataset,
-    phase: GamePhase<'a>,
+    phase: GamePhase,
     remaining: Vec<MunicipalityId>,
+    pool: BTreeSet<MunicipalityId>,
     summary: SessionSummary,
 }
 
@@ -56,35 +59,53 @@ impl<'a> ClassicSession<'a> {
             atlas,
             phase: GamePhase::Configuration,
             remaining: Vec::new(),
+            pool: BTreeSet::new(),
             summary: SessionSummary::default(),
         }
     }
 
-    pub fn phase(&self) -> GamePhase<'a> {
+    pub fn phase(&self) -> GamePhase {
         self.phase
     }
 
     pub fn start(&mut self, config: &GameConfig, seed: u64) -> Result<(), GameError> {
+        self.ensure_startable()?;
+        self.start_pool(self.atlas.pool(config)?, seed)
+    }
+
+    pub fn start_historical(
+        &mut self,
+        geography: &HistoricalDataset,
+        regions: &[HistoricalRegionId],
+        seed: u64,
+    ) -> Result<(), GameError> {
+        self.ensure_startable()?;
+        let members = geography.union_members(regions);
+        let pool = self
+            .atlas
+            .municipalities()
+            .iter()
+            .map(|item| item.id)
+            .filter(|id| members.contains(id))
+            .collect();
+        self.start_pool(pool, seed)
+    }
+
+    fn ensure_startable(&self) -> Result<(), GameError> {
         if !matches!(
             self.phase,
             GamePhase::Configuration | GamePhase::Completed(_)
         ) {
             return Err(GameError::InvalidTransition);
         }
-        for id in &config.groups {
-            if self.atlas.group(*id).is_none() {
-                return Err(GameError::UnknownGroup(*id));
-            }
-        }
-        let mut pool: Vec<_> = self
-            .atlas
-            .union_members(&config.groups)
-            .into_iter()
-            .map(|municipality| municipality.id)
-            .collect();
+        Ok(())
+    }
+
+    fn start_pool(&mut self, mut pool: Vec<MunicipalityId>, seed: u64) -> Result<(), GameError> {
         if pool.is_empty() {
             return Err(GameError::EmptyPool);
         }
+        self.pool = pool.iter().copied().collect();
         pool.shuffle(&mut StdRng::seed_from_u64(seed));
         self.remaining = pool;
         self.summary = SessionSummary::default();
@@ -92,29 +113,25 @@ impl<'a> ClassicSession<'a> {
         Ok(())
     }
 
-    pub fn submit(&mut self, question: Question, input: &str) -> Result<(), GameError> {
+    pub fn active_pool(&self) -> &BTreeSet<MunicipalityId> {
+        &self.pool
+    }
+
+    pub fn submit(
+        &mut self,
+        question: Question,
+        selected: MunicipalityId,
+    ) -> Result<(), GameError> {
         if self.phase != GamePhase::AwaitingAnswer(question) {
             return Err(GameError::InvalidTransition);
         }
-        let answer = normalize_answer(input);
-        if answer.is_empty() {
-            return Err(GameError::EmptyAnswer);
+        if !self.pool.contains(&selected) {
+            return Err(GameError::InvalidSelection);
         }
-        let official_name = &self
-            .atlas
-            .municipality(question.municipality)
-            .expect("questions come from the atlas")
-            .name;
-        let correct = answer == normalize_answer(official_name);
+        let correct = question.municipality == selected;
         self.summary.evaluated += 1;
         self.summary.correct += usize::from(correct);
-        self.phase = GamePhase::AnswerEvaluated(
-            question,
-            AnswerResult {
-                correct,
-                official_name,
-            },
-        );
+        self.phase = GamePhase::AnswerEvaluated(question, AnswerResult { selected, correct });
         Ok(())
     }
 
@@ -143,16 +160,17 @@ impl<'a> ClassicSession<'a> {
     }
 }
 
-fn normalize_answer(value: &str) -> String {
-    value
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .chars()
-        .flat_map(|ch| match ch {
-            '\u{2019}' | '\u{02bc}' => '\''.to_lowercase(),
-            ch => ch.to_lowercase(),
-        })
-        .nfc()
-        .collect()
+impl GeographicDataset {
+    pub(crate) fn pool(&self, config: &GameConfig) -> Result<Vec<MunicipalityId>, GameError> {
+        for id in &config.groups {
+            if self.group(*id).is_none() {
+                return Err(GameError::UnknownGroup(*id));
+            }
+        }
+        Ok(self
+            .union_members(&config.groups)
+            .into_iter()
+            .map(|item| item.id)
+            .collect())
+    }
 }
