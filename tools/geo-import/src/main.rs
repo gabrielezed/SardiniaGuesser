@@ -1,4 +1,5 @@
 mod geometry;
+mod historical;
 
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -50,6 +51,11 @@ struct CodeRow {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args_os().skip(1).collect();
+    if let Some((command, rest)) = args.split_first()
+        && command == "historical"
+    {
+        return historical::import(rest);
+    }
     let [profile, detailed, candidate, codes, output] = args.as_slice() else {
         return Err("Usage: geo-import <general|detailed> <reference.json> <candidate.json> <codes.json> <output.json>".into());
     };

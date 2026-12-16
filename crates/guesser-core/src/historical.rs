@@ -54,6 +54,42 @@ pub struct HistoricalDataset {
 }
 
 impl HistoricalDataset {
+    pub fn from_partition_json(
+        json: &str,
+        atlas: &GeographicDataset,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        let dataset: Self = serde_json::from_str(json)?;
+        dataset.validate_partition(atlas)?;
+        Ok(dataset)
+    }
+
+    /// The production map partitions the contemporary atlas. Fixtures and
+    /// historical research can still use the more general validation contract.
+    pub fn validate_partition(&self, atlas: &GeographicDataset) -> Result<(), &'static str> {
+        self.validate(atlas)?;
+        let approved: BTreeSet<_> = self.approved_regions().map(|region| region.id).collect();
+        let mut seen = BTreeSet::new();
+        let mut populated = BTreeSet::new();
+        if self.memberships.iter().any(|row| {
+            populated.insert(row.region);
+            row.review != Review::Approved || !seen.insert(row.municipality)
+        }) || seen.len() != atlas.municipalities().len()
+            || populated != approved
+        {
+            return Err("Historical primary memberships must cover the atlas exactly once");
+        }
+        if approved.len() != self.regions.len()
+            || approved.len() != self.geometries.len()
+            || approved.iter().any(|id| self.geometry(*id).is_none())
+            || self.render_bounds != atlas.render_bounds
+        {
+            return Err(
+                "Historical partition must have geometry for every region in the atlas extent",
+            );
+        }
+        Ok(())
+    }
+
     pub fn region(&self, id: HistoricalRegionId) -> Option<&HistoricalRegion> {
         self.regions.iter().find(|region| region.id == id)
     }

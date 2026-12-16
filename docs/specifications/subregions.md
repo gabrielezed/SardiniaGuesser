@@ -1,5 +1,5 @@
 # Subregions
 
-Read the region name and select its territory. Eligible targets have reviewed standalone render geometry and bounds. Each question uses the full set of eligible historical polygons. The map shows subdued municipal context and can switch between the combined extent of the eligible regions and the whole island. Geometry can overlap and is independent of municipal membership.
+Read the region name and select its territory. Every subregion is eligible and the map uses the full island extent. Playable SVG paths use the union of their member municipalities, with clear region outlines and internal municipal lines removed. Multipart geometry and holes use even-odd filling. Feedback and explicit progression follow the same rules as Classic.
 
-Development builds use explicitly labeled synthetic geography. Production play requires a reviewed historical dataset.
+The ordinary build bundles the [shared historical classification](historical-geography.md) and shows its methodological note below the map.

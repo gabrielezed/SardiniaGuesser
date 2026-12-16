@@ -14,10 +14,10 @@ Owner-authorized administrative Classic implementation and playtest. [M1](m1-geo
 | M2-08 | Responsive desktop and Android-oriented interface | PASS for web viewport layout. Native keyboard and insets remain open in M2-15 |
 | M2-09 | Core and headless gameplay tests | PASS locally |
 | M2-10 | Windows, web and Android builds | PASS — Windows, web and separate signed debug packages for both Android ABIs |
-| M2-11 | Historical group compatibility and sourced review proposal | PASS for synthetic overlap compatibility and a sourced taxonomy review. Quantitative overlay is BLOCKED pending the AS03_A1 vector and metadata |
+| M2-11 | Historical group compatibility and sourced review proposal | PASS for synthetic overlap compatibility and sourced taxonomy research. The owner later adopted a conventional partition in the active expansion. |
 | M2-12 | Local owner playtest package | PASS — complete Windows output, both APKs, reviewed screenshots, instructions and verified manifest |
 | M2-13 | Documentation and Git continuity | PASS — archived M1, updated contracts, verification evidence and focused commits |
-| M2-14 | Approved historical groups integrated into gameplay | BLOCKED — source layer and owner approval pending |
+| M2-14 | Conventional historical groups integrated into gameplay | PASS in the [active expansion](active-milestone.md) with municipal aggregation |
 | M2-15 | Native owner playtest and visual acceptance | NOT RUN — Windows owner session and physical Android pending. Android emulator acceleration BLOCKED |
 
 See the [M2 verification record](../agents/m2-verification.md) and [handoff](../agents/handoff.md).

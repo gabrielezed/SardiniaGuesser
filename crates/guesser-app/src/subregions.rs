@@ -3,6 +3,7 @@ use guesser_core::subregions::{RegionPhase, SubregionsSession};
 
 use crate::{
     classic::{AtlasCredit, random_seed},
+    modes::{HistoricalNote, HistoricalSource},
     sardinia_map::{
         MapViewButton, choice_class, padded, presses_map_option, stop_repeated_activation,
         svg_bounds,
@@ -10,9 +11,9 @@ use crate::{
 };
 
 #[component]
-pub fn SubregionsGame(geography: crate::modes::HistoricalSource, seed: Option<u64>) -> Element {
-    let geography = geography.0;
-    let dataset = crate::atlas();
+pub fn SubregionsGame(geography: HistoricalSource, seed: Option<u64>) -> Element {
+    let demo = geography.demo;
+    let geography = geography.dataset;
     let mut session = use_signal(|| SubregionsSession::new(geography));
     let whole_island = use_signal(|| false);
     let mut error = use_signal(|| false);
@@ -26,7 +27,7 @@ pub fn SubregionsGame(geography: crate::modes::HistoricalSource, seed: Option<u6
         .approved_regions()
         .filter_map(|region| Some((region, geography.geometry(region.id)?)))
         .collect();
-    let frame = if question.is_some() && !whole_island() {
+    let frame = if demo && question.is_some() && !whole_island() {
         choices
             .iter()
             .map(|(_, geometry)| geometry.render_bounds)
@@ -43,7 +44,10 @@ pub fn SubregionsGame(geography: crate::modes::HistoricalSource, seed: Option<u6
 
     rsx! {
         main { class: "classic",
-            header { class: "classic-header", h1 { "SardiniaGuesser" } p { "Subregioni · dati dimostrativi" } }
+            header { class: "classic-header",
+                h1 { "SardiniaGuesser" }
+                p { if demo { "Subregioni · dati dimostrativi" } else { "Modalità Subregioni" } }
+            }
             div { class: if question.is_some() { "classic-layout playing" } else { "classic-layout" },
                 section { class: "classic-panel",
                     if let Some(question) = question {
@@ -78,11 +82,13 @@ pub fn SubregionsGame(geography: crate::modes::HistoricalSource, seed: Option<u6
                 figure { class: "classic-map",
                     div { class: "map-panel",
                         svg { id: "historical-map", class: "atlas-map quiz-map", role: if awaiting.is_some() { "group" } else { "img" },
-                            "aria-label": "Mappa delle subregioni dimostrative", view_box: "{view_box}",
-                            g { "aria-hidden": "true",
-                                for item in dataset.municipalities() {
-                                    path { key: "{item.id.0}", class: "municipality inactive", d: item.geometry.svg_path.as_str(),
-                                        fill_rule: "evenodd", vector_effect: "non-scaling-stroke" }
+                            "aria-label": if demo { "Mappa delle subregioni dimostrative" } else { "Mappa delle subregioni" }, view_box: "{view_box}",
+                            if demo {
+                                g { "aria-hidden": "true",
+                                    for item in crate::atlas().municipalities() {
+                                        path { key: "{item.id.0}", class: "municipality inactive", d: item.geometry.svg_path.as_str(),
+                                            fill_rule: "evenodd", vector_effect: "non-scaling-stroke" }
+                                    }
                                 }
                             }
                             for (region, geometry) in choices {
@@ -109,7 +115,8 @@ pub fn SubregionsGame(geography: crate::modes::HistoricalSource, seed: Option<u6
                             }
                         }
                     }
-                    if question.is_some() { MapViewButton { whole_island, local_label: "Inquadra le subregioni" } }
+                    if demo && question.is_some() { MapViewButton { whole_island, local_label: "Inquadra le subregioni" } }
+                    if !demo { HistoricalNote {} }
                     AtlasCredit {}
                 }
             }

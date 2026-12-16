@@ -8,7 +8,7 @@ use guesser_core::{
 };
 
 use crate::{
-    modes::HistoricalSource,
+    modes::{HistoricalNote, HistoricalSource},
     sardinia_map::{MapInteraction, MapViewButton, SardiniaMap, stop_repeated_activation},
 };
 
@@ -30,7 +30,7 @@ pub fn ClassicGame(seed: Option<u64>, historical: Option<HistoricalSource>) -> E
         session.read().active_pool().clone()
     } else {
         match historical {
-            Some(data) => data.0.union_members(&regions.read()),
+            Some(data) => data.dataset.union_members(&regions.read()),
             None => dataset
                 .union_members(&config.read().groups)
                 .iter()
@@ -56,7 +56,7 @@ pub fn ClassicGame(seed: Option<u64>, historical: Option<HistoricalSource>) -> E
             .is_none_or(|seed| match historical {
                 Some(data) => session
                     .write()
-                    .start_historical(data.0, &regions.read(), seed)
+                    .start_historical(data.dataset, &regions.read(), seed)
                     .is_err(),
                 None => session.write().start(&config.read(), seed).is_err(),
             });
@@ -76,7 +76,11 @@ pub fn ClassicGame(seed: Option<u64>, historical: Option<HistoricalSource>) -> E
         main { class: "classic",
             header { class: "classic-header",
                 h1 { "SardiniaGuesser" }
-                p { if historical.is_some() { "Storica · dati dimostrativi" } else { "Modalità Classica" } }
+                p {
+                    if historical.is_some_and(|source| source.demo) { "Storica · dati dimostrativi" }
+                    else if historical.is_some() { "Modalità Storica" }
+                    else { "Modalità Classica" }
+                }
             }
             div { class: if question.is_some() { "classic-layout playing" } else { "classic-layout" },
                 section { class: "classic-panel", aria_labelledby: "classic-heading",
@@ -85,8 +89,8 @@ pub fn ClassicGame(seed: Option<u64>, historical: Option<HistoricalSource>) -> E
                             h2 { id: "classic-heading", "Scegli le aree" }
                             if let Some(historical) = historical {
                                 p { "Seleziona le subregioni storiche da ripassare." }
-                                fieldset { aria_labelledby: "classic-heading",
-                                    for area in historical.0.membership_groups() {
+                                fieldset { class: "historical-areas", aria_labelledby: "classic-heading",
+                                    for area in historical.dataset.membership_groups() {
                                         label { class: "area", key: "{area.id.0}",
                                             input { id: "historical-area-{area.id.0}", r#type: "checkbox",
                                                 checked: regions.read().contains(&area.id),
@@ -138,6 +142,7 @@ pub fn ClassicGame(seed: Option<u64>, historical: Option<HistoricalSource>) -> E
                         }
                     }
                     if !no_scope { MapViewButton { whole_island, local_label: "Inquadra le aree" } }
+                    if historical.is_some_and(|source| !source.demo) { HistoricalNote {} }
                     AtlasCredit {}
                 }
             }

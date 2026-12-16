@@ -1,6 +1,6 @@
 # SardiniaGuesser
 
-SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. The home screen offers four modes. Read each name and select its polygon. Classic uses the selected administrative areas. Borders presents neighbours of a starting municipality one at a time. Historical and Subregions are available as synthetic development fixtures while production data is under review.
+SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. The home screen offers four modes. Read each name and select its polygon. Classic uses the selected administrative areas. Borders presents neighbours of a starting municipality one at a time. Historical uses the selected historical subregions to choose municipalities. Subregions asks players to locate those conventional territories on the map.
 
 The 377 municipalities use the official ISTAT snapshot for 1 January 2026. The atlas and application assets ship locally. See the [milestone status](docs/roadmap/active-milestone.md), [geographic data and license](data/README.md), and [history research](docs/specifications/historical-geography.md).
 

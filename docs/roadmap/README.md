@@ -9,8 +9,8 @@ The M2 expansion follows the owner's map-selection direction after the first pla
 | M2 | [Classic baseline](m2-classic-mode.md). Draft PR #2. |
 | M2A | Four-mode entry and ID-based map selection as the standard mechanic. |
 | M2B | Authoritative adjacency and sequential neighbour selection in Borders. |
-| M2C | Production historical dataset review when a usable source is available. The comparison atlas remains available locally. |
-| M2D | Historical and Subregions map selection using isolated fixtures until data approval. |
+| M2C | Versioned conventional historical partition and reproducible municipal dissolve. |
+| M2D | Historical and Subregions map selection in ordinary builds. |
 | M3 | Visual refinement and native UX, led by Windows playtesting. |
 | M4 | First release after licensing and distribution approval. |
 

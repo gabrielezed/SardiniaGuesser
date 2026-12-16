@@ -109,6 +109,12 @@ output { display: block; margin-block-start: .25rem; }
     cursor: pointer;
     border-block-end: 1px solid var(--rule);
 }
+.classic .historical-areas {
+    max-block-size: clamp(9rem, 34svh, 22rem);
+    overflow-y: auto;
+    border-block-start: 1px solid var(--rule);
+}
+.classic .historical-areas input:focus-visible { outline-offset: 2px; }
 .classic .area-all { background: var(--wash); font-weight: 650; }
 .classic input[type="checkbox"] {
     flex: none;
@@ -125,6 +131,11 @@ output { display: block; margin-block-start: .25rem; }
 .classic .question-progress { font-size: .875rem; font-variant-numeric: tabular-nums; }
 .classic .answer-feedback { background: var(--wash); padding: .7rem .75rem; border-inline-start: 3px solid var(--line); }
 .classic-map { min-inline-size: 0; }
+.classic-map .historical-note {
+    margin: .45rem 0 0;
+    color: var(--quiet);
+    font-size: .8rem;
+}
 .classic-map figcaption {
     padding: .45rem 0;
     color: var(--quiet);

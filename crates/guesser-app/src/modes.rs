@@ -17,8 +17,8 @@ pub fn ModeMenu(on_choose: EventHandler<Mode>) -> Element {
             ul { class: "mode-list",
                 for (id, name, description, mode, available) in [
                     ("classic", "Classica", "Trova sulla mappa i comuni delle aree selezionate.", Mode::Classic, true),
-                    ("historical", "Storica", "Trova i comuni delle subregioni storiche selezionate.", Mode::Historical, false),
-                    ("subregions", "Subregioni", "Trova sulla mappa la subregione indicata.", Mode::Subregions, false),
+                    ("historical", "Storica", "Trova i comuni delle subregioni storiche selezionate.", Mode::Historical, true),
+                    ("subregions", "Subregioni", "Trova sulla mappa la subregione indicata.", Mode::Subregions, true),
                     ("borders", "Confini", "Trova uno alla volta i comuni confinanti indicati.", Mode::Borders, crate::atlas().adjacency.is_some()),
                 ] {
                     li { key: "{id}",
@@ -36,10 +36,22 @@ pub fn ModeMenu(on_choose: EventHandler<Mode>) -> Element {
 }
 
 #[derive(Clone, Copy)]
-pub struct HistoricalSource(pub &'static guesser_core::historical::HistoricalDataset);
+pub struct HistoricalSource {
+    pub dataset: &'static guesser_core::historical::HistoricalDataset,
+    pub demo: bool,
+}
+
+#[component]
+pub fn HistoricalNote() -> Element {
+    rsx! {
+        p { class: "historical-note",
+            "Le subregioni storiche sono rappresentazioni indicative, ricostruite aggregando i territori comunali contemporanei. Non costituiscono una ricostruzione esatta dei confini storici."
+        }
+    }
+}
 
 impl PartialEq for HistoricalSource {
     fn eq(&self, other: &Self) -> bool {
-        std::ptr::eq(self.0, other.0)
+        std::ptr::eq(self.dataset, other.dataset) && self.demo == other.demo
     }
 }

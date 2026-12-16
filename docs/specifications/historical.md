@@ -1,5 +1,5 @@
 # Historical
 
-Choose one or more historical subregions, read the requested municipality name, and select its polygon. Historical shares the Classic session and renderer. Approved membership assertions determine the active union. Multiple memberships contribute one entry per municipality. The whole scope sets the camera.
+Choose one or more historical subregions, read the requested municipality name, and select its polygon. Storica shares the Classic session and renderer. The selection defines a union of primary municipal memberships and the frame uses the full extent of that union.
 
-Development builds exercise the flow using explicitly labeled fixtures. Production play requires a reviewed historical dataset.
+The ordinary build bundles the [shared historical classification](historical-geography.md) and shows its methodological note below the map.

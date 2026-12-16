@@ -17,6 +17,59 @@ fn atlas() -> GeographicDataset {
 }
 
 #[test]
+fn embedded_historical_partition_matches_its_source() {
+    #[derive(serde::Deserialize)]
+    struct Source {
+        version: String,
+        atlas_reference_date: String,
+        regions: Vec<SourceRegion>,
+        memberships: Vec<SourceMembership>,
+    }
+    #[derive(serde::Deserialize)]
+    struct SourceRegion {
+        id: HistoricalRegionId,
+        name: String,
+    }
+    #[derive(serde::Deserialize)]
+    struct SourceMembership {
+        municipality: MunicipalityId,
+        region: HistoricalRegionId,
+    }
+
+    let atlas = atlas();
+    let source: Source =
+        serde_json::from_str(include_str!("../../../data/historical-sardinia-1.json")).unwrap();
+    let mut historical = HistoricalDataset::from_partition_json(
+        include_str!("../../../data/runtime/historical-sardinia-2026.json"),
+        &atlas,
+    )
+    .unwrap();
+    assert_eq!(source.version, historical.version);
+    assert_eq!(source.atlas_reference_date, atlas.provenance.reference_date);
+    assert_eq!(source.regions.len(), historical.regions.len());
+    assert_eq!(source.memberships.len(), historical.memberships.len());
+    for (expected, actual) in source.regions.iter().zip(&historical.regions) {
+        assert_eq!((expected.id, &expected.name), (actual.id, &actual.name));
+        let geometry = historical.geometry(actual.id).unwrap();
+        let bounds = historical
+            .union_members(&[actual.id])
+            .into_iter()
+            .map(|id| atlas.geometry(id).unwrap().render_bounds)
+            .reduce(guesser_core::geography::BoundingBox::union)
+            .unwrap();
+        assert_eq!(geometry.render_bounds, bounds);
+    }
+    for (expected, actual) in source.memberships.iter().zip(&historical.memberships) {
+        assert_eq!(
+            (expected.municipality, expected.region),
+            (actual.municipality, actual.region)
+        );
+    }
+    historical.memberships[0].municipality = historical.memberships[1].municipality;
+    assert!(historical.validate_partition(&atlas).is_err());
+}
+
+#[test]
 fn atlas_names_are_unambiguous_and_legacy_schema_still_loads() {
     let mut atlas = atlas();
     let names: BTreeSet<_> = atlas

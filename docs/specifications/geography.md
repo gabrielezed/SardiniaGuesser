@@ -6,9 +6,9 @@ The administrative dataset uses the official ISTAT Sardinia snapshot for 1 Janua
 
 The checked-in [ID registry](../../data/istat-2026-ids.json) binds the 2026 ISTAT codes to opaque positive integers in separate municipality and group namespaces. Initial numbers were allocated once in source-code order. The registry is an input to future imports. Carry an ID forward based on documented administrative continuity, including official recoding crosswalks. Allocate a new unused ID for new entities, record predecessors for splits or mergers during vintage review, and retire IDs without recycling them. Code changes, renames and reordering never trigger automatic ID allocation.
 
-Each municipality has exactly one administrative group. It may have zero or more historical groups. Group queries return the membership union in dataset order with one occurrence per ID. The runtime dataset has schema and reference versions, provenance, municipal names and vintage-specific codes, attributes of geographic groups, projected and SVG bounds, and a compound SVG path per municipality.
+Each municipality has exactly one administrative group. Historical gameplay has a separate versioned partition with one primary subregion per municipality. Group queries return selected memberships without repetitions. The runtime dataset has schema and reference versions, provenance, municipal names and vintage-specific codes, attributes of geographic groups, projected and SVG bounds, and a compound SVG path per municipality.
 
-For the required historical geography, see the [source inventory and review proposal](historical-geography.md).
+See the [historical geography specification](historical-geography.md) for the partition, source references and dissolve method.
 
 ## Geometry and preview
 

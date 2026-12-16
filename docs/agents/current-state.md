@@ -1,16 +1,21 @@
 # Current implementation state
 
-## Active map-selection iteration
+## Active historical geography iteration
 
-The owner switched the standard game to named-target map selection after the first playtest. Classic and Borders use the embedded 2026 ISTAT atlas and existing adjacency graph. Historical and Subregions are labeled development fixtures. Historical source acquisition was outside this iteration. See the [milestone](../roadmap/active-milestone.md) and [handoff](handoff.md).
+The owner approved an indicative municipal aggregation for historical gameplay on 2026-12-16. Storica and Subregioni now ship in ordinary builds with a shared versioned classification of all 377 municipalities into 42 subregions. Classic and Borders use the same embedded ISTAT municipal atlas and adjacency graph. See the [milestone](../roadmap/active-milestone.md), [handoff](handoff.md) and [geography specification](../specifications/historical-geography.md).
 
-- **PASS** — formatting, Clippy on the desktop workspace crates, and 19 core and app tests locally. Windows desktop and web fixture builds completed with Rust 1.100.1 and Dioxus 0.7.10.
-- **PASS** — Firefox headless verified the four modes, including mouse and simulated touch, scope framing at desktop and phone sizes, explicit progression, small and multipart paths, and the retained M0 and M1 fixtures.
-- **PASS** — BlueStacks and LDPlayer were removed through their registered Windows uninstallers. Uninstall registrations are absent. Android SDK, NDK, JDK, ADB and the official emulator remain installed.
-- **BLOCKED** — official Android emulator acceleration check reports status 6. Production historical data remains unavailable.
-- **NOT RUN** — latest Windows native playtest, Android device checks and APK builds. The next Windows build is at `.local/playtest/map-selection/windows/guesser-app.exe`.
+Local evidence on `codex/gameplay-expansion`, starting from `9ff1b97`. Rust 1.100.1, Dioxus 0.7.10, Node 26.13.0, Mapshaper 0.8.23 and Firefox 162.0.1.
 
-The earlier typed-name prototype and bootstrap checks are archived in the [expansion verification](gameplay-expansion-verification.md), [M2 verification](m2-verification.md) and [M1 verification](m1-verification.md).
+| Status | Command | Result |
+| --- | --- | --- |
+| PASS | `pwsh -NoProfile -File tools/Import-Historical.ps1 -Output .local/geography/historical-reproduced.json` | Exit 0. 42 subregions, 377 unique primary memberships, 227 polygon components. SHA-256 of the regenerated asset matches the checked-in asset. |
+| PASS | `cargo test --locked -p guesser-core -p geo-import` and `cargo test --locked -p guesser-app --features desktop,dev-fixtures` | Exit 0. 22 core/importer tests and 2 app tests, including source/runtime IDs, coverage and bounds. |
+| PASS | `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings` | Exit 0. |
+| PASS | `dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked` | Exit 0. Windows playtest bundle copied to `.local/playtest/historical/windows/`. |
+| PASS | `dx build -p guesser-app --platform web --no-default-features --features web --locked` and `tools/Test-WebFixture.ps1 -Expansion` | Exit 0 for each. Firefox headless exercised ordinary navigation, Classic and Borders desktop clicks, Historical scope and touch selection, and Subregions touch selection and feedback at 390 × 844. |
+| NOT RUN | Native Windows interactive playtest, Android device checks and APK build | Owner native playtest pending. Android work deferred for this iteration. |
+
+The Windows executable SHA-256 is `fc8ea6bed375ea2c5cf3c4a4ac624b153819618a873de64f4a88a65a114e346d`. The earlier map-selection and typed-name evidence is archived in the [expansion verification](gameplay-expansion-verification.md), [M2 verification](m2-verification.md) and [M1 verification](m1-verification.md).
 
 ## Windows host evidence
 

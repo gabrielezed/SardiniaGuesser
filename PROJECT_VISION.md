@@ -30,6 +30,10 @@ The standard mechanic is to read the name and select the territory on the map. T
 - **Subregions (Subregioni)** asks the player to locate the named historical region itself.
 - **Borders (Confini)** highlights a starting municipality and asks the player to locate its neighbours by name, one at a time. The selected scope determines the starting municipalities. Territorial neighbours from other areas remain eligible.
 
+## Historical geography — APPROVED DIRECTION
+
+Storica and Subregioni use one conventional primary subregion per municipality. Named territories are mnemonic approximations formed by dissolving the contemporary ISTAT municipal polygons. Published geographic and historical sources inform the classifications. The app explains the approximation and records disputed choices in the [historical geography specification](docs/specifications/historical-geography.md).
+
 ## Product identity — APPROVED DIRECTION
 
 SardiniaGuesser is a minimal, offline geography memorization game about the municipalities and historical territories of Sardinia. Geographic accuracy, legibility, and a short path between questions guide the design. The map uses a white background, strong outlines for active territories and a few functional feedback colors. Windows leads development and playtest. Android touch and Windows mouse and keyboard interaction remain supported.
@@ -45,7 +49,7 @@ The initial implementation should be offline and self-contained, with versioned 
 - Exact question progression: finite session or continuous play, repeats, session length, and completion behavior.
 - Wrong answers, retries, skipping, feedback, scoring and hints.
 - Camera framing: centering and zoom limits; which contextual borders remain visible.
-- Administrative reference date and authoritative sources for historical regions and overlaps.
+- Future updates to the administrative reference date and conventional historical classifications.
 - Long-term learning statistics, additional modes, localization, and distribution channels.
 - Project license and public distribution policy.
 
