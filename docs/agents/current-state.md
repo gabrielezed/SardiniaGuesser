@@ -13,7 +13,10 @@ Local evidence on `codex/gameplay-expansion`, starting from `9ff1b97`. Rust 1.10
 | PASS | `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked --features guesser-app/desktop -- -D warnings` | Exit 0. |
 | PASS | `dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked` | Exit 0. Windows playtest bundle copied to `.local/playtest/historical/windows/`. |
 | PASS | `dx build -p guesser-app --platform web --no-default-features --features web --locked` and `tools/Test-WebFixture.ps1 -Expansion` | Exit 0 for each. Firefox headless exercised ordinary navigation, Classic and Borders desktop clicks, Historical scope and touch selection, and Subregions touch selection and feedback at 390 × 844. |
-| NOT RUN | Native Windows interactive playtest, Android device checks and APK build | Owner native playtest pending. Android work deferred for this iteration. |
+| PASS | `dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target aarch64-linux-android` | Exit 0 on `efb9880`, Rust 1.100.1 and Dioxus 0.7.10. `apksigner verify --verbose` and `aapt dump badging` passed. Signature v2, ABI arm64-v8a only, min API 24, target API 35. APK SHA-256 `89e22845a1b9d3b96e274a114d99b81f2e03ed673a04a1dd4667d9df0900381e`. |
+| NOT RUN | Native Windows and physical Android playtests | Owner playtests pending. |
+
+The optimized ARM64 playtest APK is 14.91 MB and uses the same debug signer and package ID as the first APK. The [APK size audit](android-apk-size-audit.md) records the release-profile build, packaging overhead, measurements and SHA-256.
 
 The Windows executable SHA-256 is `fc8ea6bed375ea2c5cf3c4a4ac624b153819618a873de64f4a88a65a114e346d`. The earlier map-selection and typed-name evidence is archived in the [expansion verification](gameplay-expansion-verification.md), [M2 verification](m2-verification.md) and [M1 verification](m1-verification.md).
 
