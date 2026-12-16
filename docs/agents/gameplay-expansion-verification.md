@@ -15,7 +15,7 @@ Windows x64, Rust/Cargo 1.100.1, Dioxus CLI 0.7.10 (57d6794), Firefox 162.0.1, M
 | PASS | `dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target <target>` | Exit 0 for `aarch64-linux-android` and `x86_64-linux-android` in separate target trees. Debug v2 signatures, package ID, API levels and one intended ABI per APK verified. |
 | PASS | `tools/Test-WebFixture.ps1 -ReviewAtlas` | Firefox displayed 35 vector features and 377 municipalities, showed Romangia intersections and marked all 12 Coros footprints. The historical comparison required matching the official 2026 spelling Codrongianos. |
 | PASS | Embedded atlas bytes and local manifest | Exact atlas found in the Windows executable, production Wasm and native libraries of both APKs. Manifest hashes checked for all 13 packaged files. |
-| BLOCKED | AS03_A1 and production historical modes | Exact dataset release and terms unavailable. Candidate review uses a separate Mori vector and contextual sources. |
+| BLOCKED | AS03_A1 and production historical modes | Exact dataset release and terms unavailable from the checked public sources. The owner closed Geoportal outreach. Candidate review uses a separate Mori vector and contextual sources. |
 | BLOCKED | Android emulator | Acceleration status 6, hypervisor driver unavailable. ADB lists no physical device. |
 | NOT RUN | Native Windows and physical Android playtests | Owner acceptance gates are still open. Web viewport screenshots cover 1440 × 900, 390 × 844 and 844 × 390. |
 

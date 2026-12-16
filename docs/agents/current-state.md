@@ -4,7 +4,7 @@ M2 adds the playable Classic mode on the embedded 2026 ISTAT atlas. See the [act
 
 ## M2 expansion
 
-Ordinary builds now open a four-mode menu. Classic and Borders use the embedded ISTAT atlas and shared separator normalization. Borders uses 1,062 shared-edge pairs. Historical and Subregions exercise reviewed identity, membership and geometry contracts through synthetic development fixtures. The historical research found a separate Mori comparison vector and generated a local review atlas. AS03_A1 and historical dataset approval remain pending.
+Ordinary builds now open a four-mode menu. Classic and Borders use the embedded ISTAT atlas and shared separator normalization. Borders uses 1,062 shared-edge pairs. Historical and Subregions exercise reviewed identity, membership and geometry contracts through synthetic development fixtures. The historical research found a separate Mori comparison vector and generated a local review atlas. AS03_A1 is unavailable from the checked public sources. Geoportal outreach is closed by owner decision, and historical dataset approval remains open.
 
 Windows, web and separate Android debug APK builds passed. Headless checks covered Classic, Borders and both historical fixture flows. Native gates stay open. See the [expansion verification](gameplay-expansion-verification.md) and the [historical source record](../specifications/historical-geography.md).
 
