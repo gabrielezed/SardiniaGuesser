@@ -1,7 +1,6 @@
 use rand::{SeedableRng, rngs::StdRng, seq::SliceRandom};
 
 use crate::{
-    answer::normalize_answer,
     classic::{AnswerResult, GameError, SessionSummary},
     historical::{HistoricalDataset, HistoricalRegionId},
 };
@@ -14,16 +13,16 @@ pub struct RegionQuestion {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum RegionPhase<'a> {
+pub enum RegionPhase {
     Configuration,
     AwaitingAnswer(RegionQuestion),
-    Evaluated(RegionQuestion, AnswerResult<'a>),
+    Evaluated(RegionQuestion, AnswerResult<HistoricalRegionId>),
     Completed(SessionSummary),
 }
 
 pub struct SubregionsSession<'a> {
     geography: &'a HistoricalDataset,
-    phase: RegionPhase<'a>,
+    phase: RegionPhase,
     remaining: Vec<HistoricalRegionId>,
     summary: SessionSummary,
 }
@@ -38,7 +37,7 @@ impl<'a> SubregionsSession<'a> {
         }
     }
 
-    pub fn phase(&self) -> RegionPhase<'a> {
+    pub fn phase(&self) -> RegionPhase {
         self.phase
     }
 
@@ -65,30 +64,26 @@ impl<'a> SubregionsSession<'a> {
         Ok(())
     }
 
-    pub fn submit(&mut self, question: RegionQuestion, input: &str) -> Result<(), GameError> {
+    pub fn submit(
+        &mut self,
+        question: RegionQuestion,
+        selected: HistoricalRegionId,
+    ) -> Result<(), GameError> {
         if self.phase != RegionPhase::AwaitingAnswer(question) {
             return Err(GameError::InvalidTransition);
         }
-        let answer = normalize_answer(input);
-        if answer.is_empty() {
-            return Err(GameError::EmptyAnswer);
-        }
-        let region = self
+        if !self
             .geography
-            .region(question.region)
-            .expect("target belongs to the dataset");
-        let correct = std::iter::once(&region.name)
-            .chain(&region.aliases)
-            .any(|name| answer == normalize_answer(name));
+            .approved_regions()
+            .any(|region| region.id == selected)
+            || self.geography.geometry(selected).is_none()
+        {
+            return Err(GameError::InvalidSelection);
+        }
+        let correct = question.region == selected;
         self.summary.evaluated += 1;
         self.summary.correct += usize::from(correct);
-        self.phase = RegionPhase::Evaluated(
-            question,
-            AnswerResult {
-                correct,
-                official_name: &region.name,
-            },
-        );
+        self.phase = RegionPhase::Evaluated(question, AnswerResult { selected, correct });
         Ok(())
     }
 

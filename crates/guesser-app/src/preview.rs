@@ -78,7 +78,7 @@ pub fn AtlasPreview() -> Element {
                     }
                 }
                 figure { class: "atlas-figure",
-                    SardiniaMap { dataset, group: group(), selected: selected(), framed: framed(), classic: false }
+                    SardiniaMap { dataset, group: group(), selected: selected(), framed: framed() }
                     figcaption {
                         "Source: "
                         a {

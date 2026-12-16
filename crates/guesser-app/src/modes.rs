@@ -16,10 +16,10 @@ pub fn ModeMenu(on_choose: EventHandler<Mode>) -> Element {
             h2 { "Scegli una modalità" }
             ul { class: "mode-list",
                 for (id, name, description, mode, available) in [
-                    ("classic", "Classica", "Riconosci i comuni di province e città metropolitane.", Mode::Classic, true),
-                    ("historical", "Storica", "Riconosci i comuni delle subregioni storiche.", Mode::Historical, false),
-                    ("subregions", "Subregioni", "Riconosci le subregioni storiche sulla mappa.", Mode::Subregions, false),
-                    ("borders", "Confini", "Seleziona e nomina i comuni che condividono un confine.", Mode::Borders, crate::atlas().adjacency.is_some()),
+                    ("classic", "Classica", "Trova sulla mappa i comuni delle aree selezionate.", Mode::Classic, true),
+                    ("historical", "Storica", "Trova i comuni delle subregioni storiche selezionate.", Mode::Historical, false),
+                    ("subregions", "Subregioni", "Trova sulla mappa la subregione indicata.", Mode::Subregions, false),
+                    ("borders", "Confini", "Trova uno alla volta i comuni confinanti indicati.", Mode::Borders, crate::atlas().adjacency.is_some()),
                 ] {
                     li { key: "{id}",
                         h3 { "{name}" }

@@ -3,7 +3,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{adjacency::Adjacency, answer::normalize_answer};
+use crate::adjacency::Adjacency;
 
 pub const SCHEMA_VERSION: u32 = 2;
 
@@ -45,6 +45,15 @@ impl BoundingBox {
             && self.height().is_finite()
             && self.width() > 0.0
             && self.height() > 0.0
+    }
+
+    pub fn union(self, other: Self) -> Self {
+        Self {
+            min_x: self.min_x.min(other.min_x),
+            min_y: self.min_y.min(other.min_y),
+            max_x: self.max_x.max(other.max_x),
+            max_y: self.max_y.max(other.max_y),
+        }
     }
 
     pub fn contains(self, other: Self) -> bool {
@@ -210,8 +219,7 @@ impl GeographicDataset {
                 || !is_code(&municipality.istat_code, 6)
                 || !codes.insert(&municipality.istat_code)
                 || !is_name(&municipality.name)
-                || !names.insert(normalize_answer(&municipality.name))
-                || normalize_answer(&municipality.name).is_empty()
+                || !names.insert(&municipality.name)
                 || !geometry.projected_bounds.is_valid()
                 || !geometry.render_bounds.is_valid()
                 || !self.projected_bounds.contains(geometry.projected_bounds)

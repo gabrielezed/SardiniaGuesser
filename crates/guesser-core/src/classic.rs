@@ -1,4 +1,5 @@
-use crate::answer::normalize_answer;
+use std::collections::BTreeSet;
+
 use rand::{SeedableRng, rngs::StdRng, seq::SliceRandom};
 
 use crate::geography::{GeographicDataset, GeographicGroupId, MunicipalityId};
@@ -17,9 +18,9 @@ pub struct Question {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct AnswerResult<'a> {
+pub struct AnswerResult<T> {
     pub correct: bool,
-    pub official_name: &'a str,
+    pub selected: T,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -29,10 +30,10 @@ pub struct SessionSummary {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum GamePhase<'a> {
+pub enum GamePhase {
     Configuration,
     AwaitingAnswer(Question),
-    AnswerEvaluated(Question, AnswerResult<'a>),
+    AnswerEvaluated(Question, AnswerResult<MunicipalityId>),
     Completed(SessionSummary),
 }
 
@@ -40,14 +41,15 @@ pub enum GamePhase<'a> {
 pub enum GameError {
     EmptyPool,
     UnknownGroup(GeographicGroupId),
-    EmptyAnswer,
+    InvalidSelection,
     InvalidTransition,
 }
 
 pub struct ClassicSession<'a> {
     atlas: &'a GeographicDataset,
-    phase: GamePhase<'a>,
+    phase: GamePhase,
     remaining: Vec<MunicipalityId>,
+    pool: BTreeSet<MunicipalityId>,
     summary: SessionSummary,
 }
 
@@ -57,11 +59,12 @@ impl<'a> ClassicSession<'a> {
             atlas,
             phase: GamePhase::Configuration,
             remaining: Vec::new(),
+            pool: BTreeSet::new(),
             summary: SessionSummary::default(),
         }
     }
 
-    pub fn phase(&self) -> GamePhase<'a> {
+    pub fn phase(&self) -> GamePhase {
         self.phase
     }
 
@@ -102,6 +105,7 @@ impl<'a> ClassicSession<'a> {
         if pool.is_empty() {
             return Err(GameError::EmptyPool);
         }
+        self.pool = pool.iter().copied().collect();
         pool.shuffle(&mut StdRng::seed_from_u64(seed));
         self.remaining = pool;
         self.summary = SessionSummary::default();
@@ -109,29 +113,25 @@ impl<'a> ClassicSession<'a> {
         Ok(())
     }
 
-    pub fn submit(&mut self, question: Question, input: &str) -> Result<(), GameError> {
+    pub fn active_pool(&self) -> &BTreeSet<MunicipalityId> {
+        &self.pool
+    }
+
+    pub fn submit(
+        &mut self,
+        question: Question,
+        selected: MunicipalityId,
+    ) -> Result<(), GameError> {
         if self.phase != GamePhase::AwaitingAnswer(question) {
             return Err(GameError::InvalidTransition);
         }
-        let answer = normalize_answer(input);
-        if answer.is_empty() {
-            return Err(GameError::EmptyAnswer);
+        if !self.pool.contains(&selected) {
+            return Err(GameError::InvalidSelection);
         }
-        let official_name = &self
-            .atlas
-            .municipality(question.municipality)
-            .expect("questions come from the atlas")
-            .name;
-        let correct = answer == normalize_answer(official_name);
+        let correct = question.municipality == selected;
         self.summary.evaluated += 1;
         self.summary.correct += usize::from(correct);
-        self.phase = GamePhase::AnswerEvaluated(
-            question,
-            AnswerResult {
-                correct,
-                official_name,
-            },
-        );
+        self.phase = GamePhase::AnswerEvaluated(question, AnswerResult { selected, correct });
         Ok(())
     }
 

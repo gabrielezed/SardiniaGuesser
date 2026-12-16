@@ -123,12 +123,6 @@ output { display: block; margin-block-start: .25rem; }
 .classic button:not(:disabled):hover { filter: brightness(.92); }
 .classic #start-game { margin-block-start: .25rem; }
 .classic .question-progress { font-size: .875rem; font-variant-numeric: tabular-nums; }
-.classic form { padding-block-start: .15rem; }
-.classic form label { font-size: .9rem; }
-.classic form input { font-size: 1rem; inline-size: 100%; }
-.answer-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
-.answer-actions .submitted { visibility: hidden; }
-#next-question { margin-inline-start: auto; }
 .classic .answer-feedback { background: var(--wash); padding: .7rem .75rem; border-inline-start: 3px solid var(--line); }
 .classic-map { min-inline-size: 0; }
 .classic-map figcaption {
@@ -141,26 +135,13 @@ output { display: block; margin-block-start: .25rem; }
 .classic .atlas-map { block-size: clamp(14rem, 63svh, 42rem); }
 .classic .municipality { stroke: #20201e; stroke-width: 1.15; }
 .classic .municipality.selected { fill: #eeba46; stroke: #0c0c0b; stroke-width: 3; }
-.atlas-overview {
-    position: absolute;
-    inset: .35rem .35rem auto auto;
-    inline-size: clamp(3.1rem, 11vw, 6.5rem);
-    block-size: auto;
-    padding: .25rem;
-    background: #fff;
-    border: 1px solid var(--rule);
-}
-.atlas-overview use { opacity: .42; }
-.atlas-overview circle { fill: #eeba46; stroke: #141414; stroke-width: 1.4; }
-
 @media (min-width: 44rem) {
     .classic-layout { grid-template-columns: minmax(16rem, 23rem) minmax(0, 1fr); align-items: start; }
     .playing .classic-panel { padding-block-start: clamp(1rem, 8svh, 4.5rem); }
 }
 
 @media (max-width: 43.99rem) {
-    .playing .classic-map { grid-row: 1; }
-    .classic .playing .atlas-map { block-size: clamp(8rem, 38dvh, 23rem); }
+    .classic .playing .atlas-map { block-size: clamp(13rem, 52dvh, 28rem); }
     .classic-layout.playing { gap: .75rem; }
     .classic-layout:not(.playing) .atlas-map { block-size: clamp(12rem, 45svh, 30rem); }
 }
@@ -168,19 +149,19 @@ output { display: block; margin-block-start: .25rem; }
 @media (orientation: landscape) and (min-width: 34rem) and (max-height: 34rem) {
     .classic-header { padding-block-end: .35rem; margin-block-end: .65rem; }
     .classic-layout.playing { grid-template-columns: minmax(13rem, 2fr) minmax(0, 3fr); align-items: start; }
-    .playing .classic-map { grid-row: auto; }
     .playing .classic-panel { padding-block-start: 0; }
     .classic .playing .atlas-map { block-size: clamp(8rem, 65dvh, 22rem); }
-    .classic .atlas-overview { inline-size: min(11vw, 18dvh); }
 }
 
-.borders .municipality[role="button"] { cursor: pointer; }
-.borders .municipality.origin { fill: #eeba46; stroke-width: 2.5; }
-.borders .municipality.selected { fill: #9dc5e6; }
-.borders .municipality.found { fill: #a4caa2; }
-.borders .municipality.revealed { fill: #ddd1e7; }
-.borders .municipality:focus-visible { outline: none; stroke: #164c79; stroke-width: 3; }
-.borders .atlas-overview { pointer-events: none; }
+.quiz-map .municipality.inactive { fill: #f0f0ee; stroke: #e5e5e2; stroke-width: .6; }
+.quiz-map .municipality { pointer-events: none; }
+.quiz-map .municipality.active { fill: #fff; stroke: #171717; stroke-width: 1.25; }
+.quiz-map .municipality[role="button"] { pointer-events: fill; cursor: pointer; touch-action: manipulation; }
+.quiz-map .municipality[role="button"]:focus-visible { outline: none; fill: #e4edf4; stroke: #174e76; stroke-width: 2; }
+.quiz-map .municipality.origin { fill: #efc343; stroke-width: 2.2; }
+.quiz-map .municipality.correct { fill: #81bc80; stroke-width: 2.2; }
+.quiz-map .municipality.wrong { fill: #e88881; stroke-width: 2.2; }
+.quiz-map .municipality.revealed { fill: #d3b9eb; stroke: #5a3377; stroke-width: 2.2; stroke-dasharray: 4 2; }
 .map-zoom { margin-block: .35rem; }
 
 .mode-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
@@ -188,5 +169,3 @@ output { display: block; margin-block-start: .25rem; }
 .mode-list h3, .mode-list p { margin: 0; }
 .mode-navigation { max-inline-size: 76rem; margin-inline: auto; padding: .5rem max(1rem, 3.2vw) 0; }
 .mode-navigation .secondary { color: #141414; background: #fff; }
-.subregion-context { opacity: .14; }
-.classic .historical-outline { fill: none; stroke-width: 1.5; }

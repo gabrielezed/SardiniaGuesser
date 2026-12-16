@@ -5,10 +5,13 @@ use guesser_core::geography::{BoundingBox, GeographicDataset, GeographicGroupId,
 
 #[derive(Clone, PartialEq)]
 pub struct MapInteraction {
-    pub origin: MunicipalityId,
+    pub active: BTreeSet<MunicipalityId>,
+    pub origin: Option<MunicipalityId>,
     pub found: BTreeSet<MunicipalityId>,
-    pub revealed: BTreeSet<MunicipalityId>,
-    pub on_select: EventHandler<MunicipalityId>,
+    pub wrong: Option<MunicipalityId>,
+    pub revealed: Option<MunicipalityId>,
+    pub on_select: Option<EventHandler<MunicipalityId>>,
+    pub whole_island: bool,
 }
 
 #[derive(Clone, Props)]
@@ -17,7 +20,6 @@ pub struct SardiniaMapProps {
     pub group: Option<GeographicGroupId>,
     pub selected: Option<MunicipalityId>,
     pub framed: Option<MunicipalityId>,
-    pub classic: bool,
     pub interaction: Option<MapInteraction>,
 }
 
@@ -27,12 +29,10 @@ impl PartialEq for SardiniaMapProps {
             && self.group == other.group
             && self.selected == other.selected
             && self.framed == other.framed
-            && self.classic == other.classic
             && self.interaction == other.interaction
     }
 }
 
-/// A label-free SVG shared by the diagnostic preview and Classic questions.
 #[allow(non_snake_case)]
 pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
     let SardiniaMapProps {
@@ -40,7 +40,6 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
         group,
         selected,
         framed,
-        classic,
         interaction,
     } = props;
     let members: BTreeSet<_> = group
@@ -49,44 +48,55 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
         .map(|item| item.id)
         .collect();
     let region = dataset.render_bounds;
-    let target = framed
-        .and_then(|id| dataset.geometry(id))
-        .map(|geometry| geometry.render_bounds);
-    let frame = match target {
-        Some(bounds) => centered_frame(region, bounds, if classic { 3.2 } else { 9.0 }),
-        None => padded(region),
+    let frame = match &interaction {
+        Some(state) => scope_frame(dataset, state),
+        None => framed.and_then(|id| dataset.geometry(id)).map_or_else(
+            || padded(region),
+            |geometry| centered_frame(region, geometry.render_bounds, 9.0),
+        ),
     };
     let view_box = svg_bounds(frame);
-    let on_select = interaction.as_ref().map(|state| state.on_select);
-    let overview_box = svg_bounds(padded(region));
-    // Draw the selected outline last so adjacent strokes cannot cover it.
-    let items = dataset
-        .municipalities()
-        .iter()
-        .filter(|item| Some(item.id) != selected)
-        .chain(selected.and_then(|id| dataset.municipality(id)));
+    let interactive = interaction
+        .as_ref()
+        .is_some_and(|state| state.on_select.is_some());
+    let mut items: Vec<_> = dataset.municipalities().iter().collect();
+    items.sort_by_key(|item| match &interaction {
+        Some(state)
+            if state.origin == Some(item.id)
+                || state.found.contains(&item.id)
+                || state.revealed == Some(item.id)
+                || state.wrong == Some(item.id) =>
+        {
+            2
+        }
+        Some(state) => u8::from(state.active.contains(&item.id)),
+        None => u8::from(Some(item.id) == selected),
+    });
+
     rsx! {
         svg {
             id: "sardinia-map",
-            class: "atlas-map",
-            role: if interaction.is_some() { "group" } else { "img" },
-            "aria-label": if classic { "Confini comunali della Sardegna" } else { "Municipal boundaries of Sardinia" },
+            class: if interaction.is_some() { "atlas-map quiz-map" } else { "atlas-map" },
+            role: if interactive { "group" } else { "img" },
+            "aria-label": if interaction.is_some() { "Confini comunali della Sardegna" } else { "Municipal boundaries of Sardinia" },
             view_box: "{view_box}",
             preserve_aspect_ratio: "xMidYMid meet",
             g { id: "municipal-boundaries",
                 for item in items {
                     {
                         let id = item.id;
-                        let class = if Some(id) == selected { "municipality selected" }
-                            else if interaction.as_ref().is_some_and(|state| state.origin == id) { "municipality origin" }
-                            else if interaction.as_ref().is_some_and(|state| state.found.contains(&id)) { "municipality found" }
-                            else if interaction.as_ref().is_some_and(|state| state.revealed.contains(&id)) { "municipality revealed" }
-                            else if members.contains(&id) { "municipality group-member" }
-                            else { "municipality" };
-                        let select = on_select.filter(|_| interaction.as_ref().is_some_and(|state| state.origin != id));
-                        let bounds = item.geometry.render_bounds;
-                        let visible = bounds.min_x <= frame.max_x && bounds.max_x >= frame.min_x
-                            && bounds.min_y <= frame.max_y && bounds.max_y >= frame.min_y;
+                        let class = match &interaction {
+                            Some(state) => choice_class(
+                                state.active.contains(&id), state.origin == Some(id), state.found.contains(&id),
+                                state.wrong == Some(id), state.revealed == Some(id),
+                            ),
+                            None if Some(id) == selected => "municipality selected",
+                            None if members.contains(&id) => "municipality group-member",
+                            None => "municipality",
+                        };
+                        let select = interaction.as_ref()
+                            .filter(|state| state.active.contains(&id) && !state.found.contains(&id))
+                            .and_then(|state| state.on_select);
                         rsx! {
                             path {
                                 key: "{id.0}",
@@ -96,17 +106,11 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
                                 fill_rule: "evenodd",
                                 vector_effect: "non-scaling-stroke",
                                 role: select.map(|_| "button"),
-                                "aria-label": select.map(|_| "Seleziona comune"),
-                                "aria-pressed": select.map(|_| Some(id) == selected),
-                                tabindex: select.map(|_| if visible { "0" } else { "-1" }),
+                                "aria-label": select.map(|_| "Seleziona territorio"),
+                                tabindex: select.map(|_| "0"),
                                 onclick: move |_| if let Some(select) = select { select.call(id); },
                                 onkeydown: move |event| {
-                                    if let Some(select) = select
-                                        && (event.key() == Key::Enter || event.key() == Key::Character(" ".into()))
-                                    {
-                                        event.prevent_default();
-                                        select.call(id);
-                                    }
+                                    if let Some(select) = select && presses_map_option(event) { select.call(id); }
                                 },
                             }
                         }
@@ -114,20 +118,70 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
                 }
             }
         }
-        if let Some(bounds) = target.filter(|_| classic) {
-            svg {
-                class: "atlas-overview",
-                role: if interaction.is_some() { "group" } else { "img" },
-                "aria-label": "Posizione del comune nella Sardegna",
-                view_box: "{overview_box}",
-                r#use { href: "#municipal-boundaries" }
-                circle {
-                    cx: "{(bounds.min_x + bounds.max_x) / 2.0}",
-                    cy: "{(bounds.min_y + bounds.max_y) / 2.0}",
-                    r: "19",
-                    vector_effect: "non-scaling-stroke",
-                }
-            }
+    }
+}
+
+fn scope_frame(dataset: &GeographicDataset, state: &MapInteraction) -> BoundingBox {
+    let bounds = (!state.whole_island)
+        .then(|| {
+            state
+                .active
+                .iter()
+                .copied()
+                .chain(state.origin)
+                .filter_map(|id| dataset.geometry(id))
+                .map(|geometry| geometry.render_bounds)
+                .reduce(BoundingBox::union)
+        })
+        .flatten()
+        .unwrap_or(dataset.render_bounds);
+    padded(bounds)
+}
+
+pub(crate) fn choice_class(
+    active: bool,
+    origin: bool,
+    correct: bool,
+    wrong: bool,
+    revealed: bool,
+) -> &'static str {
+    if origin {
+        "municipality origin"
+    } else if correct {
+        "municipality correct"
+    } else if wrong {
+        "municipality wrong"
+    } else if revealed {
+        "municipality revealed"
+    } else if active {
+        "municipality active"
+    } else {
+        "municipality inactive"
+    }
+}
+
+pub(crate) fn presses_map_option(event: KeyboardEvent) -> bool {
+    if event.key() == Key::Enter || event.key() == Key::Character(" ".into()) {
+        event.prevent_default();
+        !event.is_auto_repeating()
+    } else {
+        false
+    }
+}
+
+pub(crate) fn stop_repeated_activation(event: KeyboardEvent) {
+    if event.is_auto_repeating()
+        && (event.key() == Key::Enter || event.key() == Key::Character(" ".into()))
+    {
+        event.prevent_default();
+    }
+}
+
+#[component]
+pub fn MapViewButton(mut whole_island: Signal<bool>, local_label: &'static str) -> Element {
+    rsx! {
+        button { class: "secondary map-zoom", onclick: move |_| whole_island.toggle(),
+            if whole_island() { "{local_label}" } else { "Tutta la Sardegna" }
         }
     }
 }
@@ -178,13 +232,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classic_frames_all_official_bounds_and_keeps_more_context_than_the_preview() {
+    fn centered_preview_frames_all_official_bounds() {
         let atlas = crate::atlas();
         let region = padded(atlas.render_bounds);
         for item in atlas.municipalities() {
             let target = item.geometry.render_bounds;
-            let frame = centered_frame(atlas.render_bounds, target, 3.2);
-            let preview = centered_frame(atlas.render_bounds, target, 9.0);
+            let frame = centered_frame(atlas.render_bounds, target, 9.0);
             let close = |a: f64, b: f64| (a - b).abs() < 1e-8;
             assert!(frame.contains(target), "{}", item.name);
             assert!(close(
@@ -199,8 +252,37 @@ mod tests {
                 frame.width() / frame.height(),
                 region.width() / region.height()
             ));
-            assert!(frame.height() + 1e-8 >= region.height() / 3.2);
-            assert!(frame.height() + 1e-8 >= preview.height());
+            assert!(frame.height() + 1e-8 >= region.height() / 9.0);
         }
+    }
+
+    #[test]
+    fn quiz_frame_contains_disconnected_choices_and_origin() {
+        let atlas = crate::atlas();
+        let id = |name| {
+            atlas
+                .municipalities()
+                .iter()
+                .find(|item| item.name == name)
+                .unwrap()
+                .id
+        };
+        let mut state = MapInteraction {
+            active: BTreeSet::from([id("La Maddalena"), id("Baradili")]),
+            origin: Some(id("Carloforte")),
+            found: BTreeSet::new(),
+            wrong: None,
+            revealed: None,
+            on_select: None,
+            whole_island: false,
+        };
+        let local = scope_frame(atlas, &state);
+        for id in state.active.iter().copied().chain(state.origin) {
+            assert!(local.contains(atlas.geometry(id).unwrap().render_bounds));
+        }
+        state.whole_island = true;
+        let island = scope_frame(atlas, &state);
+        assert!(island.contains(atlas.render_bounds));
+        assert!(island.height() > local.height());
     }
 }

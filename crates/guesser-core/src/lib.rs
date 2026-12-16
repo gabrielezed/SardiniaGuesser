@@ -22,7 +22,6 @@ mod tests {
 }
 
 pub mod adjacency;
-pub mod answer;
 pub mod borders;
 pub mod classic;
 pub mod geography;

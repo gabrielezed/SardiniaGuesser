@@ -43,15 +43,14 @@ fn play(atlas: &GeographicDataset, config: &GameConfig, seed: u64) -> Vec<Munici
         order.push(question.municipality);
         assert_eq!(question.number, order.len());
         assert_eq!(question.total, expected.len());
-        let name = &atlas.municipality(question.municipality).unwrap().name;
-        session.submit(question, name).unwrap();
+        session.submit(question, question.municipality).unwrap();
         assert_eq!(
             session.phase(),
             GamePhase::AnswerEvaluated(
                 question,
                 AnswerResult {
                     correct: true,
-                    official_name: name
+                    selected: question.municipality
                 }
             )
         );
@@ -138,29 +137,44 @@ fn submit_and_advance_require_the_current_question_and_phase() {
     );
     assert_eq!(session.advance(first), Err(GameError::InvalidTransition));
     assert_eq!(
-        session.submit(first, " \t\u{a0}"),
-        Err(GameError::EmptyAnswer)
+        session.submit(first, MunicipalityId(u32::MAX)),
+        Err(GameError::InvalidSelection)
     );
     assert_eq!(current(&session), first);
-    session.submit(first, "Roma").unwrap();
+    let wrong = *session
+        .active_pool()
+        .iter()
+        .find(|&&id| id != first.municipality)
+        .unwrap();
+    let outside = ATLAS
+        .municipalities()
+        .iter()
+        .find(|item| !session.active_pool().contains(&item.id))
+        .unwrap()
+        .id;
+    assert_eq!(
+        session.submit(first, outside),
+        Err(GameError::InvalidSelection)
+    );
+    session.submit(first, wrong).unwrap();
     assert_eq!(
         session.phase(),
         GamePhase::AnswerEvaluated(
             first,
             AnswerResult {
                 correct: false,
-                official_name: &ATLAS.municipality(first.municipality).unwrap().name
+                selected: wrong
             }
         )
     );
     assert_eq!(
-        session.submit(first, "Roma"),
+        session.submit(first, wrong),
         Err(GameError::InvalidTransition)
     );
     session.advance(first).unwrap();
     assert_eq!(session.advance(first), Err(GameError::InvalidTransition));
     assert_eq!(
-        session.submit(first, "Roma"),
+        session.submit(first, wrong),
         Err(GameError::InvalidTransition)
     );
     assert_eq!(current(&session).number, 2);
@@ -171,58 +185,67 @@ fn submit_and_advance_require_the_current_question_and_phase() {
 }
 
 #[test]
-fn official_names_accept_canonical_unicode_whitespace_case_and_apostrophes() {
-    for (official, entered, correct) in [
-        (
-            "Trinità d'Agultu e Vignola",
-            " \tTRINITA\u{300} D’Agultu\u{a0}e  VIGNOLA ",
-            true,
-        ),
-        ("Quartu Sant'Elena", "quartu  santʼelena", true),
-        ("Loiri Porto San Paolo", " LOIRI PORTO   SAN PAOLO ", true),
-        ("Nughedu San Nicolò", "nughedu san nicolo\u{300}", true),
-        ("Nughedu San Nicolò", "Nughedu San Nicolo", false),
-        ("Quartu Sant'Elena", "Quartu Sant Elena", true),
-        ("Quartu Sant'Elena", "Quartu Sant'Elenaa", false),
+fn exact_ids_score_independently_of_display_names() {
+    for (name, correct) in [
+        ("Trinità d'Agultu e Vignola", true),
+        ("Quartu Sant'Elena", false),
+        ("Loiri Porto San Paolo", true),
+        ("Nughedu San Nicolò", false),
+        ("Pula", false),
+        ("Ulassai", true),
     ] {
+        let target = ATLAS
+            .municipalities()
+            .iter()
+            .find(|item| item.name == name)
+            .unwrap();
+        let other = ATLAS
+            .municipalities()
+            .iter()
+            .find(|item| {
+                item.id != target.id && item.administrative_group == target.administrative_group
+            })
+            .unwrap();
         let mut atlas = fresh_atlas();
         atlas
             .municipalities
-            .retain(|municipality| municipality.name == official);
+            .retain(|item| [target.id, other.id].contains(&item.id));
         atlas.adjacency = Some(Default::default());
         atlas.validate().unwrap();
         let groups = GameConfig {
-            groups: vec![atlas.municipalities[0].administrative_group],
+            groups: vec![target.administrative_group],
         };
         let mut session = ClassicSession::new(&atlas);
         session.start(&groups, 2026).unwrap();
-        let question = current(&session);
-        assert_eq!(question.total, 1);
-        session.submit(question, entered).unwrap();
-        assert_eq!(
-            session.phase(),
-            GamePhase::AnswerEvaluated(
-                question,
-                AnswerResult {
-                    correct,
-                    official_name: official,
-                }
-            )
-        );
-        session.advance(question).unwrap();
+        let mut expected = 0;
+        while let GamePhase::AwaitingAnswer(question) = session.phase() {
+            let selected = if correct || question.municipality != target.id {
+                question.municipality
+            } else {
+                other.id
+            };
+            let matched = selected == question.municipality;
+            expected += usize::from(matched);
+            session.submit(question, selected).unwrap();
+            assert_eq!(
+                session.phase(),
+                GamePhase::AnswerEvaluated(
+                    question,
+                    AnswerResult {
+                        correct: matched,
+                        selected
+                    }
+                )
+            );
+            session.advance(question).unwrap();
+        }
+        assert_eq!(expected, if correct { 2 } else { 1 });
         assert_eq!(
             session.phase(),
             GamePhase::Completed(SessionSummary {
-                correct: usize::from(correct),
-                evaluated: 1
+                correct: expected,
+                evaluated: 2
             })
         );
-        assert_eq!(
-            session.submit(question, entered),
-            Err(GameError::InvalidTransition)
-        );
-        assert_eq!(session.advance(question), Err(GameError::InvalidTransition));
-        session.start(&groups, 2027).unwrap();
-        assert_eq!(current(&session), question);
     }
 }

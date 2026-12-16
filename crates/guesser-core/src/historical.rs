@@ -2,10 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    answer::normalize_answer,
-    geography::{BoundingBox, GeographicDataset, MunicipalityGeometry, MunicipalityId},
-};
+use crate::geography::{BoundingBox, GeographicDataset, MunicipalityGeometry, MunicipalityId};
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(transparent)]
@@ -106,10 +103,9 @@ impl HistoricalDataset {
                 return Err("Invalid historical region identity");
             }
             for name in std::iter::once(&region.name).chain(&region.aliases) {
-                let normalized = normalize_answer(name);
-                if normalized.is_empty()
+                if name.trim().is_empty()
                     || names
-                        .insert(normalized, region.id)
+                        .insert(name.as_str(), region.id)
                         .is_some_and(|id| id != region.id)
                 {
                     return Err("Ambiguous historical name or alias");

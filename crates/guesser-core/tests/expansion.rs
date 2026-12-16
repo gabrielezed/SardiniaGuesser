@@ -2,8 +2,7 @@ use std::collections::BTreeSet;
 
 use guesser_core::{
     adjacency::Adjacency,
-    answer::normalize_answer,
-    borders::{BorderAnswer, BordersSession},
+    borders::BordersSession,
     classic::{ClassicSession, GameConfig, GameError, GamePhase},
     geography::{GeographicDataset, GeographicGroupId, MunicipalityId},
     historical::{
@@ -23,13 +22,13 @@ fn atlas_names_are_unambiguous_and_legacy_schema_still_loads() {
     let names: BTreeSet<_> = atlas
         .municipalities()
         .iter()
-        .map(|item| normalize_answer(&item.name))
+        .map(|item| &item.name)
         .collect();
     assert_eq!(names.len(), 377);
     atlas.schema_version = 1;
     atlas.adjacency = None;
     GeographicDataset::from_json(&serde_json::to_string(&atlas).unwrap()).unwrap();
-    atlas.municipalities[0].name = "MonteleoneRoccaDoria".into();
+    atlas.municipalities[0].name = atlas.municipalities[1].name.clone();
     assert!(atlas.validate().is_err());
 }
 
@@ -90,37 +89,47 @@ fn borders_excludes_isolated_starts_and_accepts_cross_scope_neighbours() {
     let question = game.question().unwrap();
     assert_eq!(question.origin, a);
     assert_eq!(question.total, 1);
-    assert_eq!(game.target_count(), 2);
+    assert_eq!(game.neighbours(), Some(&BTreeSet::from([b, c])));
     assert_eq!(game.advance(question), Err(GameError::InvalidTransition));
-    assert_eq!(game.select(question, a), Err(GameError::InvalidTransition));
-    game.select(question, isolated).unwrap();
+    let first = game.prompt().unwrap();
     assert_eq!(
-        game.submit(question, &atlas.municipality(isolated).unwrap().name),
-        Ok(BorderAnswer::WrongMunicipality)
+        game.continue_prompt(first),
+        Err(GameError::InvalidTransition)
     );
-    game.select(question, b).unwrap();
-    assert_eq!(game.submit(question, "’ "), Err(GameError::EmptyAnswer));
+    assert_eq!(game.submit(first, a), Err(GameError::InvalidSelection));
     assert_eq!(
-        game.submit(question, &atlas.municipality(c).unwrap().name),
-        Ok(BorderAnswer::WrongName)
+        game.submit(first, isolated),
+        Err(GameError::InvalidSelection)
     );
+    let wrong = if first.municipality == b { c } else { b };
+    game.submit(first, wrong).unwrap();
+    assert!(matches!(game.result(), Some(result) if !result.correct && result.selected == wrong));
     assert_eq!(
-        game.submit(question, &atlas.municipality(b).unwrap().name),
-        Ok(BorderAnswer::Correct)
+        game.submit(first, first.municipality),
+        Err(GameError::InvalidTransition)
     );
-    assert_eq!(game.found().len(), 1);
-    game.select(question, b).unwrap();
+    assert!(game.found().is_empty());
+    game.continue_prompt(first).unwrap();
+    let retry = game.prompt().unwrap();
+    assert_eq!(retry.municipality, first.municipality);
     assert_eq!(
-        game.submit(question, &atlas.municipality(b).unwrap().name),
-        Ok(BorderAnswer::AlreadyFound)
+        game.submit(first, first.municipality),
+        Err(GameError::InvalidTransition)
     );
-    game.select(question, c).unwrap();
+    game.submit(retry, retry.municipality).unwrap();
+    assert_eq!(game.found(), &BTreeSet::from([retry.municipality]));
+    game.continue_prompt(retry).unwrap();
+    let second = game.prompt().unwrap();
+    assert_eq!(second.municipality, wrong);
     assert_eq!(
-        game.submit(question, &atlas.municipality(c).unwrap().name),
-        Ok(BorderAnswer::Correct)
+        game.submit(second, retry.municipality),
+        Err(GameError::InvalidSelection)
     );
-    assert!(game.finished());
-    assert!(game.missing_revealed().is_empty());
+    game.submit(second, wrong).unwrap();
+    assert_eq!(game.advance(question), Err(GameError::InvalidTransition));
+    assert_eq!(game.found(), &BTreeSet::from([b, c]));
+    game.continue_prompt(second).unwrap();
+    assert!(game.prompt().is_none());
     game.advance(question).unwrap();
     assert!(game.question().is_none());
 
@@ -131,13 +140,7 @@ fn borders_excludes_isolated_starts_and_accepts_cross_scope_neighbours() {
         2026,
     )
     .unwrap();
-    let question = game.question().unwrap();
-    assert!(game.missing_revealed().is_empty());
-    game.reveal(question).unwrap();
-    assert_eq!(game.missing_revealed(), [b, c]);
-    assert!(game.finished());
-    game.advance(question).unwrap();
-    assert!(game.question().is_none());
+    assert_eq!(game.prompt().unwrap().municipality, first.municipality);
 }
 
 #[test]
@@ -201,12 +204,7 @@ fn historical_membership_and_subregion_geometry_are_independent() {
     let mut observed = BTreeSet::new();
     while let GamePhase::AwaitingAnswer(question) = classic.phase() {
         assert!(observed.insert(question.municipality));
-        classic
-            .submit(
-                question,
-                &atlas.municipality(question.municipality).unwrap().name,
-            )
-            .unwrap();
+        classic.submit(question, question.municipality).unwrap();
         classic.advance(question).unwrap();
     }
     assert_eq!(observed, BTreeSet::from([a, b]));
@@ -218,11 +216,23 @@ fn historical_membership_and_subregion_geometry_are_independent() {
     };
     assert_eq!(question.region, south);
     assert_eq!(question.total, 1);
-    subregions.submit(question, "CampioneSud").unwrap();
+    assert_eq!(
+        subregions.submit(question, north),
+        Err(GameError::InvalidSelection)
+    );
+    assert_eq!(
+        subregions.submit(question, proposed),
+        Err(GameError::InvalidSelection)
+    );
+    subregions.submit(question, south).unwrap();
+    assert_eq!(
+        subregions.submit(question, south),
+        Err(GameError::InvalidTransition)
+    );
     assert!(matches!(subregions.phase(), RegionPhase::Evaluated(_, result) if result.correct));
     subregions.advance(question).unwrap();
     assert!(matches!(subregions.phase(), RegionPhase::Completed(summary) if summary.correct == 1));
 
-    historical.regions[0].aliases.push("AreaSud".into());
+    historical.regions[0].aliases.push("Area Sud".into());
     assert!(historical.validate(&atlas).is_err());
 }

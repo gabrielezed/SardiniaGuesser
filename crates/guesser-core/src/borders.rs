@@ -3,8 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use rand::{SeedableRng, rngs::StdRng, seq::SliceRandom};
 
 use crate::{
-    answer::normalize_answer,
-    classic::{GameConfig, GameError},
+    classic::{AnswerResult, GameConfig, GameError},
     geography::{GeographicDataset, MunicipalityId},
 };
 
@@ -16,11 +15,10 @@ pub struct BorderQuestion {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum BorderAnswer {
-    Correct,
-    WrongMunicipality,
-    WrongName,
-    AlreadyFound,
+pub struct BorderPrompt {
+    pub question: BorderQuestion,
+    pub municipality: MunicipalityId,
+    attempt: usize,
 }
 
 pub struct BordersSession<'a> {
@@ -28,9 +26,11 @@ pub struct BordersSession<'a> {
     graph: BTreeMap<MunicipalityId, BTreeSet<MunicipalityId>>,
     remaining: Vec<MunicipalityId>,
     question: Option<BorderQuestion>,
-    selected: Option<MunicipalityId>,
+    targets: Vec<MunicipalityId>,
+    attempt: usize,
+    result: Option<AnswerResult<MunicipalityId>>,
     found: BTreeSet<MunicipalityId>,
-    revealed: bool,
+    rng: StdRng,
 }
 
 impl<'a> BordersSession<'a> {
@@ -43,22 +43,30 @@ impl<'a> BordersSession<'a> {
                 .map_or_else(BTreeMap::new, |graph| graph.index()),
             remaining: Vec::new(),
             question: None,
-            selected: None,
+            targets: Vec::new(),
+            attempt: 0,
+            result: None,
             found: BTreeSet::new(),
-            revealed: false,
+            rng: StdRng::seed_from_u64(0),
         }
+    }
+
+    pub fn origin_pool(&self, config: &GameConfig) -> Result<Vec<MunicipalityId>, GameError> {
+        let mut pool = self.atlas.pool(config)?;
+        pool.retain(|id| self.graph.contains_key(id));
+        Ok(pool)
     }
 
     pub fn start(&mut self, config: &GameConfig, seed: u64) -> Result<(), GameError> {
         if self.question.is_some() {
             return Err(GameError::InvalidTransition);
         }
-        let mut pool = self.atlas.pool(config)?;
-        pool.retain(|id| self.graph.contains_key(id));
+        let mut pool = self.origin_pool(config)?;
         if pool.is_empty() {
             return Err(GameError::EmptyPool);
         }
-        pool.shuffle(&mut StdRng::seed_from_u64(seed));
+        self.rng = StdRng::seed_from_u64(seed);
+        pool.shuffle(&mut self.rng);
         let total = pool.len();
         self.remaining = pool;
         self.next(1, total);
@@ -69,91 +77,60 @@ impl<'a> BordersSession<'a> {
         self.question
     }
 
-    pub fn selected(&self) -> Option<MunicipalityId> {
-        self.selected
+    pub fn prompt(&self) -> Option<BorderPrompt> {
+        Some(BorderPrompt {
+            question: self.question?,
+            municipality: *self.targets.last()?,
+            attempt: self.attempt,
+        })
+    }
+
+    pub fn result(&self) -> Option<AnswerResult<MunicipalityId>> {
+        self.result
     }
 
     pub fn found(&self) -> &BTreeSet<MunicipalityId> {
         &self.found
     }
 
-    pub fn target_count(&self) -> usize {
-        self.question
-            .map_or(0, |question| self.graph[&question.origin].len())
-    }
-
-    pub fn finished(&self) -> bool {
-        self.question.is_some() && (self.revealed || self.found.len() == self.target_count())
-    }
-
-    pub fn missing_revealed(&self) -> Vec<MunicipalityId> {
-        match self.question.filter(|_| self.revealed) {
-            Some(question) => self.graph[&question.origin]
-                .difference(&self.found)
-                .copied()
-                .collect(),
-            None => Vec::new(),
-        }
-    }
-
-    pub fn select(
-        &mut self,
-        question: BorderQuestion,
-        id: MunicipalityId,
-    ) -> Result<(), GameError> {
-        if self.question != Some(question)
-            || self.finished()
-            || id == question.origin
-            || self.atlas.municipality(id).is_none()
-        {
-            return Err(GameError::InvalidTransition);
-        }
-        self.selected = Some(id);
-        Ok(())
+    pub fn neighbours(&self) -> Option<&BTreeSet<MunicipalityId>> {
+        self.question.map(|question| &self.graph[&question.origin])
     }
 
     pub fn submit(
         &mut self,
-        question: BorderQuestion,
-        input: &str,
-    ) -> Result<BorderAnswer, GameError> {
-        let id = self
-            .selected
-            .filter(|_| self.question == Some(question) && !self.finished())
-            .ok_or(GameError::InvalidTransition)?;
-        let answer = normalize_answer(input);
-        if answer.is_empty() {
-            return Err(GameError::EmptyAnswer);
-        }
-        if self.found.contains(&id) {
-            return Ok(BorderAnswer::AlreadyFound);
-        }
-        if !self.graph[&question.origin].contains(&id) {
-            return Ok(BorderAnswer::WrongMunicipality);
-        }
-        let municipality = self
-            .atlas
-            .municipality(id)
-            .expect("selection exists in the atlas");
-        if answer != normalize_answer(&municipality.name) {
-            return Ok(BorderAnswer::WrongName);
-        }
-        self.found.insert(id);
-        self.selected = None;
-        Ok(BorderAnswer::Correct)
-    }
-
-    pub fn reveal(&mut self, question: BorderQuestion) -> Result<(), GameError> {
-        if self.question != Some(question) || self.finished() {
+        prompt: BorderPrompt,
+        selected: MunicipalityId,
+    ) -> Result<(), GameError> {
+        if self.prompt() != Some(prompt) || self.result.is_some() {
             return Err(GameError::InvalidTransition);
         }
-        self.revealed = true;
-        self.selected = None;
+        if !self.graph[&prompt.question.origin].contains(&selected)
+            || self.found.contains(&selected)
+        {
+            return Err(GameError::InvalidSelection);
+        }
+        let correct = selected == prompt.municipality;
+        if correct {
+            self.found.insert(selected);
+        }
+        self.result = Some(AnswerResult { selected, correct });
+        Ok(())
+    }
+
+    pub fn continue_prompt(&mut self, prompt: BorderPrompt) -> Result<(), GameError> {
+        if self.prompt() != Some(prompt) || self.result.is_none() {
+            return Err(GameError::InvalidTransition);
+        }
+        if self.result.take().is_some_and(|result| result.correct) {
+            self.targets.pop();
+        }
+        self.attempt += 1;
         Ok(())
     }
 
     pub fn advance(&mut self, question: BorderQuestion) -> Result<(), GameError> {
-        if self.question != Some(question) || !self.finished() {
+        if self.question != Some(question) || !self.targets.is_empty() {
             return Err(GameError::InvalidTransition);
         }
         self.next(question.number + 1, question.total);
@@ -166,8 +143,10 @@ impl<'a> BordersSession<'a> {
             number,
             total,
         });
-        self.selected = None;
+        self.targets = self.neighbours().into_iter().flatten().copied().collect();
+        self.targets.shuffle(&mut self.rng);
         self.found.clear();
-        self.revealed = false;
+        self.result = None;
+        self.attempt += 1;
     }
 }
