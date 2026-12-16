@@ -1,3 +1,5 @@
 # Historical
 
-The player selects historical subregions and identifies municipalities in their deduplicated membership union. Historical reuses Classic question selection, scoring, answer evaluation and the municipality renderer. Only approved membership assertions are eligible. Multiple assertions for the same municipality contribute one entry.
+Choose one or more historical subregions, read the requested municipality name, and select its polygon. Historical shares the Classic session and renderer. Approved membership assertions determine the active union. Multiple memberships contribute one entry per municipality. The whole scope sets the camera.
+
+Development builds exercise the flow using explicitly labeled fixtures. Production play requires a reviewed historical dataset.

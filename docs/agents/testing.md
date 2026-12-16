@@ -1,5 +1,7 @@
 # Verification policy
 
+During prototype iterations, prioritize formatting, core tests, relevant builds and representative desktop and mobile web interactions. Windows is the primary native playtest platform. Build an ARM64 APK only for a specific playtest. Run release packaging checks when preparing a release or investigating a packaging issue.
+
 ## Tiers
 
 1. Static: `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets --locked -- -D warnings` with the documented host feature set.

@@ -1,15 +1,13 @@
-# M2 expansion — Gameplay and historical geography
+# M2 expansion — Map selection
 
-This work branches from the [M2 Classic baseline](m2-classic-mode.md) in draft PR #2. The M0 and M2 native playtest gates remain open.
+The owner switched the standard mechanic to named-target map selection after the first playtest. The expansion remains in draft PR #3 on top of the [M2 Classic baseline](m2-classic-mode.md) in draft PR #2.
 
-| Milestone | Acceptance evidence |
+| Milestone | Current gate |
 | --- | --- |
-| M2A | PASS — four-mode entry, retained Classic behavior, separator variants and atlas-wide collision check. |
-| M2B | PASS — 1,062 shared-boundary pairs, playable Borders, headless state transitions and local binaries for Windows and both Android ABIs. Native acceptance remains open. |
-| M2C | Review atlas available for the candidate Mori vector and contextual Coros classifications. AS03_A1 is unavailable from the checked public sources. The owner closed Geoportal outreach. Production requires a reviewed, redistributable historical dataset. |
-| M2D | PASS for fixture-backed Historical and Subregions gameplay. BLOCKED for ordinary availability pending data approval. |
-| M2E | Candidate method and one-edit dictionary ambiguity audit documented. Player typing evaluation and activation remain pending. |
+| M2A | PASS — Classic selects by stable ID with a scope-based camera and explicit feedback. |
+| M2B | PASS — Borders prompts for neighbouring municipalities one at a time using the existing 1,062-relationship graph. |
+| M2C | BLOCKED — production historical data is unavailable. The comparison atlas remains local. |
+| M2D | PASS for Historical and Subregions development fixtures. Ordinary availability requires reviewed historical data. |
+| Native acceptance | Latest Windows build ready for owner playtest. Android device checks are deferred. |
 
-M3 and release work remain downstream of the expansion.
-
-See the [verification record](../agents/gameplay-expansion-verification.md) for build and headless evidence.
+This iteration uses Windows and representative desktop and mobile web checks. The official Android emulator reports unavailable acceleration. See the [handoff](../agents/handoff.md).

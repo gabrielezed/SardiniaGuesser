@@ -1,7 +1,9 @@
 # Development handoff
 
-The expansion is on `codex/gameplay-expansion`, stacked on `feat/m2-classic-mode` at `5e443a0` (draft PR #2). Retarget the expansion when M2 is integrated after owner acceptance. Earlier M0 and M2 native gates remain open.
+The expansion remains on `codex/gameplay-expansion` in [draft PR #3](https://github.com/gabrielezed/SardiniaGuesser/pull/3), stacked on draft PR #2 at `5e443a0`. Keep both open for owner review.
 
-Classic and Borders are playable in ordinary builds. Historical and Subregions can be tested using `?dev=historical` and `?dev=subregions` in a `web,dev-fixtures` build. Ship approved data only after resolving provenance, rights and membership review. The public source search yielded no AS03_A1 vector. The owner closed the Geoportal outreach path. See the [historical research](../specifications/historical-geography.md).
+The owner switched the game to named-target map selection after the first playtest. Classic and Borders are playable in ordinary builds. Historical and Subregions use the existing labeled fixtures via `?dev=historical` and `?dev=subregions` in a `web,dev-fixtures` build. Production historical data remains a separate gate. The candidate review atlas is still at `.local/geography/historical/review/atlas.html`.
 
-Open the local geographic atlas at `.local/geography/historical/review/atlas.html`. Its Mori geometry, 2026 intersection evidence and contextual Coros review remain candidate material. See the [expansion verification](gameplay-expansion-verification.md) for the new playtest bundle, hashes and native blockers. The previous playtest bundle `.local/playtest/m2/` and [M2 evidence](m2-verification.md) remain available.
+Next Windows playtest executable is `.local/playtest/map-selection/windows/guesser-app.exe`. Run it with the copied app directory intact. The new Windows binary awaits owner playtest. This iteration deferred APK builds and Android device testing. The official emulator reported acceleration status 6. BlueStacks and LDPlayer were removed through their registered vendor uninstallers. Windows uninstall records confirm both are absent and the Android SDK, NDK, JDK, ADB and official emulator remain available.
+
+See [current state](current-state.md) for recent checks and [expansion verification](gameplay-expansion-verification.md) for the earlier typed-answer prototype evidence.

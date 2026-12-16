@@ -1,12 +1,16 @@
 # Current implementation state
 
-M2 adds the playable Classic mode on the embedded 2026 ISTAT atlas. See the [active gates](../roadmap/active-milestone.md), [handoff](handoff.md), [M2 verification record](m2-verification.md) and [M1 verification record](m1-verification.md). The M0 evidence below remains part of the baseline. Its synthetic form and M1 atlas are retained in development builds.
+## Active map-selection iteration
 
-## M2 expansion
+The owner switched the standard game to named-target map selection after the first playtest. Classic and Borders use the embedded 2026 ISTAT atlas and existing adjacency graph. Historical and Subregions are labeled development fixtures. Historical source acquisition was outside this iteration. See the [milestone](../roadmap/active-milestone.md) and [handoff](handoff.md).
 
-Ordinary builds now open a four-mode menu. Classic and Borders use the embedded ISTAT atlas and shared separator normalization. Borders uses 1,062 shared-edge pairs. Historical and Subregions exercise reviewed identity, membership and geometry contracts through synthetic development fixtures. The historical research found a separate Mori comparison vector and generated a local review atlas. AS03_A1 is unavailable from the checked public sources. Geoportal outreach is closed by owner decision, and historical dataset approval remains open.
+- **PASS** — formatting, Clippy on the desktop workspace crates, and 19 core and app tests locally. Windows desktop and web fixture builds completed with Rust 1.100.1 and Dioxus 0.7.10.
+- **PASS** — Firefox headless verified the four modes, including mouse and simulated touch, scope framing at desktop and phone sizes, explicit progression, small and multipart paths, and the retained M0 and M1 fixtures.
+- **PASS** — BlueStacks and LDPlayer were removed through their registered Windows uninstallers. Uninstall registrations are absent. Android SDK, NDK, JDK, ADB and the official emulator remain installed.
+- **BLOCKED** — official Android emulator acceleration check reports status 6. Production historical data remains unavailable.
+- **NOT RUN** — latest Windows native playtest, Android device checks and APK builds. The next Windows build is at `.local/playtest/map-selection/windows/guesser-app.exe`.
 
-Windows, web and separate Android debug APK builds passed. Headless checks covered Classic, Borders and both historical fixture flows. Native gates stay open. See the [expansion verification](gameplay-expansion-verification.md) and the [historical source record](../specifications/historical-geography.md).
+The earlier typed-name prototype and bootstrap checks are archived in the [expansion verification](gameplay-expansion-verification.md), [M2 verification](m2-verification.md) and [M1 verification](m1-verification.md).
 
 ## Windows host evidence
 

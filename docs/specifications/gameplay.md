@@ -1,21 +1,9 @@
-# Gameplay — Classic mode
+# Gameplay
 
-## Owner specification
+The standard mechanic is to read a geographic name and select the corresponding polygon. Each answer is checked against a stable geographic ID. See [Classic](classic.md), [Historical](historical.md), [Subregions](subregions.md) and [Borders](borders.md).
 
-The player selects one or more Sardinian provinces or metropolitan cities. The game chooses a municipality at random from the selected geographic scope, centers it in the Sardinian map and asks the player to type its name. Play then progresses to another municipality. See the [original specification](../../PROJECT_VISION.md).
+Classic and Historical shuffle the deduplicated municipality pool once per session using an injected seed. Each active municipality remains a map choice throughout the session. Subregions shuffles the eligible historical IDs in the same way. These modes evaluate one eligible selection per question. A correct selection is green. An incorrect one is red and reveals the intended polygon. The player explicitly advances and receives a session summary. Classic and Historical also offer replay and area selection.
 
-## M2 playtest defaults
+Borders presents the neighbouring municipalities by name in a seeded order. A mistake reveals the requested polygon and requires an explicit retry. The player continues after a successful selection and completes all neighbours before moving to the next starting municipality. See the [Borders specification](borders.md).
 
-These defaults are experimental and reversible. The administrative scope exposes the eight official ISTAT areas and a shortcut to select all Sardinia. The session pool is the deduplicated union of selected groups. The underlying group contract supports overlapping historical areas, pending [source and owner review](historical-geography.md).
-
-The core uses a seed and an unbiased shuffle over eligible municipality IDs. Each municipality is presented once per session. A player can return to area selection at any time. A completed session shows the number of correct answers and offers a replay with the same scope or a new selection.
-
-Players type one answer per question. Blank answers leave the question open. See [shared answer recognition](answer-recognition.md).
-
-A correct response gets brief positive feedback. An incorrect one reveals the official name. An explicit action advances or ends the session. The correct name stays absent from the interface until evaluation. The session has no timer, hinting, retries within a question, penalties or persistent scores.
-
-## Domain contract
-
-The state machine exposes configuration, unanswered question, evaluated answer and completion. Submission and progression require the current question value and appropriate phase. The UI obtains the seed and maps controls to core operations. The core owns eligibility, question order, validation and the session summary.
-
-The fixed seed in the development web build exercises the same core and gameplay interface. Owner playtesting still governs acceptance of these defaults.
+The core owns eligibility, selection scoring, question order and progression. Stale or duplicate actions leave the current state intact. The UI supplies the seed and maps SVG controls to core operations. Session length, feedback and retry behavior remain playtest defaults.

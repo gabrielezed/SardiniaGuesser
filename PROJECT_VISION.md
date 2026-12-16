@@ -21,22 +21,18 @@ The owner’s original specification below is the primary product source. This c
 
 Additional owner direction: the game must be playable on PC as well as Android; Rust is the preferred language and experimentation is welcome. The project is a recreational side project, with no pressure to ship quickly. Its development workflow must be suitable for Codex and other coding agents.
 
-## Four gameplay modes — APPROVED DIRECTION
+## Four gameplay modes — APPROVED DIRECTION AFTER THE FIRST PLAYTEST
 
-- **Classic (Classica)** lets the player choose provinces and metropolitan cities, then identify a highlighted municipality by typing its name.
-- **Historical (Storica)** lets the player choose historical subregions and identify municipalities drawn from their combined memberships. It shares the Classic rules and engine.
-- **Subregions (Subregioni)** asks the player to name a highlighted historical region itself.
-- **Borders (Confini)** asks the player to select and name the municipalities sharing a territorial boundary with a named starting municipality drawn from the selected scope.
+The standard mechanic is to read the name and select the territory on the map. This decision supersedes the typed-name mechanic recorded in the original specification.
 
-Progression, feedback, retries, scoring and error tolerance remain open to playtest.
+- **Classic (Classica)** lets the player choose provinces and metropolitan cities, then locate the named municipality.
+- **Historical (Storica)** asks the player to locate named municipalities from the selected historical subregions. It shares the Classic session.
+- **Subregions (Subregioni)** asks the player to locate the named historical region itself.
+- **Borders (Confini)** highlights a starting municipality and asks the player to locate its neighbours by name, one at a time. The selected scope determines the starting municipalities. Territorial neighbours from other areas remain eligible.
 
 ## Product identity — APPROVED DIRECTION
 
-SardiniaGuesser is a minimal geography memorization game about the municipalities of Sardinia. Its main activity is recognizing municipalities on a map and recalling their names. Geographic accuracy, legibility, and a short path from one question to the next matter more than visual ornament or feature quantity.
-
-The Classic mode allows selecting one or more administrative areas, presents a randomly chosen municipality centered within a Sardinian map, accepts a typed municipality name, and proceeds to another question. Smaller historical areas must also be available as geographic groupings. Administrative geography and historical geography are distinct concepts.
-
-The visual direction is an understated vector atlas: prominent black outlines, extensive white space, and simple controls. Android touch input and PC keyboard input are first-class. The interface must remain usable with a mobile software keyboard visible.
+SardiniaGuesser is a minimal, offline geography memorization game about the municipalities and historical territories of Sardinia. Geographic accuracy, legibility, and a short path between questions guide the design. The map uses a white background, strong outlines for active territories and a few functional feedback colors. Windows leads development and playtest. Android touch and Windows mouse and keyboard interaction remain supported.
 
 ## Technical direction — PROPOSAL (accepted as the initial implementation path)
 
@@ -48,7 +44,6 @@ The initial implementation should be offline and self-contained, with versioned 
 
 - Exact question progression: finite session or continuous play, repeats, session length, and completion behavior.
 - Wrong answers, retries, skipping, feedback, scoring and hints.
-- Accepted spelling variations and language aliases, including Sardinian names.
 - Camera framing: centering and zoom limits; which contextual borders remain visible.
 - Administrative reference date and authoritative sources for historical regions and overlaps.
 - Long-term learning statistics, additional modes, localization, and distribution channels.

@@ -1,6 +1,6 @@
 # SardiniaGuesser
 
-SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. The home screen offers four modes. Classic identifies municipalities from one or more administrative areas. Borders asks players to locate and name the municipalities that share a boundary with a given starting municipality. Historical and Subregions are available as synthetic development fixtures while production data is under review.
+SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. The home screen offers four modes. Read each name and select its polygon. Classic uses the selected administrative areas. Borders presents neighbours of a starting municipality one at a time. Historical and Subregions are available as synthetic development fixtures while production data is under review.
 
 The 377 municipalities use the official ISTAT snapshot for 1 January 2026. The atlas and application assets ship locally. See the [milestone status](docs/roadmap/active-milestone.md), [geographic data and license](data/README.md), and [history research](docs/specifications/historical-geography.md).
 
@@ -18,15 +18,13 @@ cargo test --locked -p guesser-app --features desktop
 
 dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked
 dx build -p guesser-app --platform web --no-default-features --features web --locked
-dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target x86_64-linux-android
-dx build -p guesser-app --platform android --no-default-features --features mobile --locked --target aarch64-linux-android
 ~~~
 
-Copy each APK from the generated Android project's `app/build/outputs/apk/debug/app-debug.apk` after its build. If switching targets in an existing output tree, the CLI can retain the previous `libmain.so` under `app/src/main/jniLibs/<abi>/`. Isolate the Android output trees or move the stale generated library outside the project before switching targets. Confirm the result with `aapt dump badging <apk>`, `apksigner verify --verbose --print-certs <apk>`, and `Get-FileHash <apk>`. Keep the complete Windows `windows/app` directory together.
+Windows is the primary prototype target. Keep the complete Windows `windows/app` directory together. Build an ARM64 Android package when needed for a specific playtest, using the existing Android SDK and an isolated output directory.
 
 ## Playtest
 
-Look for the local playtest bundle in `.local/playtest/gameplay-expansion/`. On Windows, run the executable from its bundled directory with WebView2 installed. On Android ARM64, copy the APK to the phone and open it from Files, or use `adb -s <device-serial> install -r <apk>` with USB debugging enabled and the device connection approved. Open SardiniaGuesser and try selecting multiple areas, answering by keyboard or touch, continuing, and changing areas. Check Android portrait and landscape with the keyboard open. Test offline on both native platforms.
+The current local Windows build is `.local/playtest/map-selection/windows/guesser-app.exe`. Open it from its bundled directory with WebView2 installed. In Classic, select multiple areas, select the named municipality and advance after feedback. In Borders, select each named neighbour and check that earlier discoveries stay highlighted.
 
 ## Development fixtures
 
@@ -39,8 +37,8 @@ $params = @{
     WebRoot = 'target/dx/guesser-app/debug/web/public'
     GeckoDriver = (Get-Command geckodriver).Source
 }
-./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/gameplay-expansion/screenshots
-./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/gameplay-expansion/screenshots
+./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/map-selection/screenshots
+./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/map-selection/screenshots
 ./tools/Test-WebFixture.ps1 @params
 ./tools/Test-WebFixture.ps1 @params -SyntheticOnly
 ~~~

@@ -1,3 +1,5 @@
 # Subregions
 
-The player identifies a highlighted historical region by typing its name. Eligible targets have reviewed standalone render geometry and bounds. The experimental session follows Classic with one answer per question and explicit progression. The map shows historical outlines, offers island and centered views, and keeps region names out of the question UI. Geometry can overlap and is independent of municipal membership.
+Read the region name and select its territory. Eligible targets have reviewed standalone render geometry and bounds. Each question uses the full set of eligible historical polygons. The map shows subdued municipal context and can switch between the combined extent of the eligible regions and the whole island. Geometry can overlap and is independent of municipal membership.
+
+Development builds use explicitly labeled synthetic geography. Production play requires a reviewed historical dataset.
