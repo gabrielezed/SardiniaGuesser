@@ -21,6 +21,15 @@ The owner’s original specification below is the primary product source. This c
 
 Additional owner direction: the game must be playable on PC as well as Android; Rust is the preferred language and experimentation is welcome. The project is a recreational side project, with no pressure to ship quickly. Its development workflow must be suitable for Codex and other coding agents.
 
+## Four gameplay modes — APPROVED DIRECTION
+
+- **Classic (Classica)** lets the player choose provinces and metropolitan cities, then identify a highlighted municipality by typing its name.
+- **Historical (Storica)** lets the player choose historical subregions and identify municipalities drawn from their combined memberships. It shares the Classic rules and engine.
+- **Subregions (Subregioni)** asks the player to name a highlighted historical region itself.
+- **Borders (Confini)** asks the player to select and name the municipalities sharing a territorial boundary with a named starting municipality drawn from the selected scope.
+
+Progression, feedback, retries, scoring and error tolerance remain open to playtest.
+
 ## Product identity — APPROVED DIRECTION
 
 SardiniaGuesser is a minimal geography memorization game about the municipalities of Sardinia. Its main activity is recognizing municipalities on a map and recalling their names. Geographic accuracy, legibility, and a short path from one question to the next matter more than visual ornament or feature quantity.
