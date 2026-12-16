@@ -2,6 +2,12 @@
 
 M2 adds the playable Classic mode on the embedded 2026 ISTAT atlas. See the [active gates](../roadmap/active-milestone.md), [handoff](handoff.md), [M2 verification record](m2-verification.md) and [M1 verification record](m1-verification.md). The M0 evidence below remains part of the baseline. Its synthetic form and M1 atlas are retained in development builds.
 
+## M2 expansion
+
+Ordinary builds now open a four-mode menu. Classic and Borders use the embedded ISTAT atlas and shared separator normalization. Borders uses 1,062 shared-edge pairs. Historical and Subregions exercise reviewed identity, membership and geometry contracts through synthetic development fixtures. The historical research found a separate Mori comparison vector and generated a local review atlas. AS03_A1 and historical dataset approval remain pending.
+
+Windows, web and separate Android debug APK builds passed. Headless checks covered Classic, Borders and both historical fixture flows. Native gates stay open. See the [expansion verification](gameplay-expansion-verification.md) and the [historical source record](../specifications/historical-geography.md).
+
 ## Windows host evidence
 
 Recorded on 2026-12-14 for the initial M0 baseline on Windows x64, PowerShell 7.7.0. Git 2.56.0.windows.4, WinGet 1.30.320, Rustup 1.29.3, Rust/Cargo 1.100.1, rustfmt 1.11.0, Clippy 0.1.100, Dioxus and CLI 0.7.10 (CLI revision 57d6794), WebView2 158.0.4370.61, GitHub CLI 2.106.1 and Temurin JDK 17.0.21.1+2 were observed. Rustup also detected a pre-existing MSVC nightly and retained it. The 1.100.1 MSVC host, wasm and four Android standard-library targets are installed. A separate GNU toolchain 1.100.1 was installed for supplemental tests.

@@ -19,14 +19,14 @@ const comparisons = [
         source: "Regione Sardegna, P.S.T. Anglona–Coros, p. 6",
         url: "https://www.regione.sardegna.it/documenti/1_73_20180419152514.pdf#page=6",
         note: "Elenco del documento di pianificazione. La geometria mostrata è l'impronta dei comuni ISTAT 2026.",
-        municipalities: ["Cargeghe", "Codrongianus", "Florinas", "Ittiri", "Muros", "Olmedo", "Ossi", "Ploaghe", "Putifigari", "Tissi", "Uri", "Usini"],
+        municipalities: ["Cargeghe", "Codrongianos", "Florinas", "Ittiri", "Muros", "Olmedo", "Ossi", "Ploaghe", "Putifigari", "Tissi", "Uri", "Usini"],
     },
     {
         name: "Coros-Figulinas",
         source: "Comune di Ossi, Coros Figulinas",
         url: "https://www.comune.ossi.ss.it/it/page/coros-figulinas",
         note: "Raggruppamento combinato del Comune di Ossi. La geometria mostrata è l'impronta dei comuni ISTAT 2026.",
-        municipalities: ["Usini", "Uri", "Tissi", "Ossi", "Codrongianus", "Romana", "Osilo", "Putifigari"],
+        municipalities: ["Usini", "Uri", "Tissi", "Ossi", "Codrongianos", "Romana", "Osilo", "Putifigari"],
     },
     {
         name: "Figulinas",
@@ -93,6 +93,12 @@ async function main() {
             (item.geometry.render_bounds.min_y + item.geometry.render_bounds.max_y) / 2,
         ],
     }));
+    const officialNames = new Set(municipalities.map(item => item.name));
+    for (const comparison of comparisons) {
+        for (const name of comparison.municipalities) {
+            if (!officialNames.has(name)) throw new Error("Unresolved comparison municipality: " + name);
+        }
+    }
     const rowsByCode = new Map(municipalities.map(item => [item.code, []]));
     for (const region of regions) {
         for (const row of region.overlaps) {

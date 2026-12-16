@@ -6,6 +6,7 @@ param(
     [switch] $SyntheticOnly,
     [switch] $Classic,
     [switch] $Expansion,
+    [switch] $ReviewAtlas,
     [string] $ScreenshotDirectory,
     [string] $ComparisonAsset
 )
@@ -13,8 +14,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $WebRoot).Path
 $driverPath = (Resolve-Path -LiteralPath $GeckoDriver).Path
-if (-not (Test-Path -LiteralPath (Join-Path $root 'index.html') -PathType Leaf)) {
-    throw "Missing index.html in $root"
+$index = if ($ReviewAtlas) { 'atlas.html' } else { 'index.html' }
+if (-not (Test-Path -LiteralPath (Join-Path $root $index) -PathType Leaf)) {
+    throw "Missing $index in $root"
 }
 
 $web = "http://127.0.0.1:$WebPort"
@@ -90,7 +92,7 @@ try {
     }
     $session = "/session/$($start.sessionId)"
     "Firefox $($start.capabilities.browserVersion) (headless)"
-    $entry = if ($Classic) { '?dev=seeded' } elseif ($Expansion) { '' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
+    $entry = if ($ReviewAtlas) { 'atlas.html' } elseif ($Classic) { '?dev=seeded' } elseif ($Expansion) { '' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
     Invoke-Driver POST "$session/url" @{ url = "$web/$entry" } | Out-Null
     Invoke-Driver POST "$session/timeouts" @{ implicit = 15000 }
     $elementKey = 'element-6066-11e4-a52e-4f735466cecf'
@@ -187,6 +189,23 @@ const dy = (profile.projected_bounds.max_y - general.projected_bounds.max_y) / 1
 map.setAttribute('viewBox', [currentBounds.x + dx, currentBounds.y + dy, currentBounds.width, currentBounds.height].join(' '));
 "@
         Invoke-Script $comparisonScript @($comparison, $defaultBounds)
+    }
+
+    if ($ReviewAtlas) {
+        Wait-For 'return document.querySelectorAll("#regions path").length === 35 &&
+            document.querySelectorAll("#municipalities path").length === 377 &&
+            document.querySelectorAll("#results tr").length > 0;' 'Atlas review geometry or evidence table did not load'
+        $map = Find-Element '#map'
+        Invoke-Driver GET "$session/element/$map/screenshot" | Out-Null
+        Invoke-Script 'const select = document.querySelector("#choice"); select.value = "Romangia"; select.dispatchEvent(new Event("change"));'
+        Wait-For 'return document.querySelector("#results")?.textContent.includes("Sorso");' 'Selecting a polygon did not show municipality intersections'
+        Save-Screenshot 'atlas-mori-romangia'
+        Invoke-Script 'const select = document.querySelector("#layer"); select.value = "comparison"; select.dispatchEvent(new Event("change"));'
+        Wait-For 'return document.querySelectorAll("#results tr").length === 12 &&
+            document.querySelectorAll("#municipalities path.active").length === 12;' 'Coros administrative footprint or source list is missing'
+        Save-Screenshot 'atlas-coros-comparison'
+        'PASS: historical review atlas, candidate intersections and documented Coros footprint'
+        return
     }
 
     if ($Expansion) {

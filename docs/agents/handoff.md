@@ -1,9 +1,7 @@
 # Development handoff
 
-The active branch is `feat/m2-classic-mode`. It starts at the M1 merge commit `96cf0c6`. See the [active gates](../roadmap/active-milestone.md), [M1 evidence](m1-verification.md), [M2 verification and artifact digests](m2-verification.md) and [geographic import guide](../../data/README.md).
+The expansion is on `codex/gameplay-expansion`, stacked on `feat/m2-classic-mode` at `5e443a0` (draft PR #2). Retarget the expansion when M2 is integrated after owner acceptance. Earlier M0 and M2 native gates remain open.
 
-Classic uses the official administrative dataset and reversible defaults. The core accepts overlapping historical groups, demonstrated with synthetic memberships. See the [owner source review](../specifications/historical-geography.md) for AS03_A1 availability, the missing release metadata and the acceptance gate for actual historical assignments.
+Classic and Borders are playable in ordinary builds. Historical and Subregions can be tested using `?dev=historical` and `?dev=subregions` in a `web,dev-fixtures` build. Ship approved data only after resolving provenance, rights and membership review. See the [historical research](../specifications/historical-geography.md) and [request draft](../specifications/geoportal-request-draft.md).
 
-Android emulator acceleration still reports status 6 and ADB listed no devices. The Android runtime and Windows visual gates of M0 remain open. M2 needs owner native playtesting before merge. The code license remains an owner decision.
-
-The owner playtest package is in the ignored `.local/playtest/m2/` directory. The code used for those binaries is recorded in its manifest. Keep the M2 pull request open for owner review before merging.
+Open the local geographic atlas at `.local/geography/historical/review/atlas.html`. Its Mori geometry, 2026 intersection evidence and contextual Coros review remain candidate material. See the [expansion verification](gameplay-expansion-verification.md) for the new playtest bundle, hashes and native blockers. The previous playtest bundle `.local/playtest/m2/` and [M2 evidence](m2-verification.md) remain available.
