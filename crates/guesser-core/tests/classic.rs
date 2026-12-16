@@ -182,13 +182,14 @@ fn official_names_accept_canonical_unicode_whitespace_case_and_apostrophes() {
         ("Loiri Porto San Paolo", " LOIRI PORTO   SAN PAOLO ", true),
         ("Nughedu San Nicolò", "nughedu san nicolo\u{300}", true),
         ("Nughedu San Nicolò", "Nughedu San Nicolo", false),
-        ("Quartu Sant'Elena", "Quartu Sant Elena", false),
+        ("Quartu Sant'Elena", "Quartu Sant Elena", true),
         ("Quartu Sant'Elena", "Quartu Sant'Elenaa", false),
     ] {
         let mut atlas = fresh_atlas();
         atlas
             .municipalities
             .retain(|municipality| municipality.name == official);
+        atlas.adjacency = Some(Default::default());
         atlas.validate().unwrap();
         let groups = GameConfig {
             groups: vec![atlas.municipalities[0].administrative_group],

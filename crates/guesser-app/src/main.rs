@@ -1,9 +1,15 @@
+mod borders;
 mod classic;
 #[cfg(feature = "dev-fixtures")]
 mod fixture;
 #[cfg(feature = "dev-fixtures")]
+mod historical_fixture;
+mod modes;
+#[cfg(feature = "dev-fixtures")]
 mod preview;
 mod sardinia_map;
+#[cfg(feature = "dev-fixtures")]
+mod subregions;
 
 use std::sync::OnceLock;
 
@@ -45,10 +51,36 @@ fn screen() -> Element {
     match development_mode().as_str() {
         "m0" => return rsx! { main { fixture::SyntheticFixture {} } },
         "m1" => return rsx! { preview::AtlasPreview {} },
+        "borders" => return rsx! { borders::BordersGame { seed: Some(2026) } },
+        "historical" => {
+            return rsx! { classic::ClassicGame { seed: Some(2026), historical: Some(modes::HistoricalSource(historical_fixture::geography())) } };
+        }
+        "subregions" => {
+            return rsx! { subregions::SubregionsGame { seed: Some(2026), geography: modes::HistoricalSource(historical_fixture::geography()) } };
+        }
         "seeded" => return rsx! { classic::ClassicGame { seed: Some(2026) } },
         _ => {}
     }
-    rsx! { classic::ClassicGame { seed: None } }
+    rsx! { GameNavigation {} }
+}
+
+#[component]
+fn GameNavigation() -> Element {
+    use modes::Mode;
+    let mut mode = use_signal(|| None);
+    match mode() {
+        Some(Mode::Classic | Mode::Borders) => rsx! {
+            nav { class: "mode-navigation", aria_label: "Modalità",
+                button { class: "secondary", onclick: move |_| mode.set(None), "Torna alle modalità" }
+            }
+            if mode() == Some(Mode::Classic) {
+                classic::ClassicGame { seed: None }
+            } else {
+                borders::BordersGame { seed: None }
+            }
+        },
+        _ => rsx! { modes::ModeMenu { on_choose: move |choice| mode.set(Some(choice)) } },
+    }
 }
 
 #[cfg(all(feature = "dev-fixtures", target_arch = "wasm32"))]

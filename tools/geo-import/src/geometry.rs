@@ -80,7 +80,10 @@ impl Map {
 
     /// Check that generalization retains each shape's polygon and ring counts
     /// and the exact set of neighbours having a shared line segment.
-    pub fn compare_topology(&self, detailed: &Self) -> Result<usize, String> {
+    pub fn compare_topology<'a>(
+        &self,
+        detailed: &'a Self,
+    ) -> Result<BTreeSet<(&'a str, &'a str)>, String> {
         if self.features.len() != detailed.features.len() {
             return Err("Boundary vintages have different feature counts".into());
         }
@@ -99,10 +102,11 @@ impl Map {
             }
         }
         let neighbours = self.neighbours()?;
-        if neighbours != detailed.neighbours()? {
+        let reference = detailed.neighbours()?;
+        if neighbours != reference {
             return Err("Municipal shared-edge adjacency changed".into());
         }
-        Ok(neighbours.len())
+        Ok(reference)
     }
 
     fn neighbours(&self) -> Result<BTreeSet<(&str, &str)>, String> {

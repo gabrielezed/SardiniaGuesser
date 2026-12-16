@@ -3,7 +3,9 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-pub const SCHEMA_VERSION: u32 = 1;
+use crate::{adjacency::Adjacency, answer::normalize_answer};
+
+pub const SCHEMA_VERSION: u32 = 2;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(transparent)]
@@ -100,6 +102,8 @@ pub struct GeographicDataset {
     pub render_bounds: BoundingBox,
     pub groups: Vec<GeographicGroup>,
     pub municipalities: Vec<Municipality>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adjacency: Option<Adjacency>,
 }
 
 #[derive(Debug)]
@@ -159,7 +163,10 @@ impl GeographicDataset {
     }
 
     pub fn validate(&self) -> Result<(), DatasetError> {
-        if self.schema_version != SCHEMA_VERSION {
+        if !matches!(
+            (self.schema_version, &self.adjacency),
+            (1, None) | (SCHEMA_VERSION, Some(_))
+        ) {
             return Err(DatasetError(format!(
                 "Unsupported geography schema {}",
                 self.schema_version
@@ -195,6 +202,7 @@ impl GeographicDataset {
 
         let mut ids = BTreeSet::new();
         let mut codes = BTreeSet::new();
+        let mut names = BTreeSet::new();
         for municipality in &self.municipalities {
             let geometry = &municipality.geometry;
             if municipality.id.0 == 0
@@ -202,6 +210,8 @@ impl GeographicDataset {
                 || !is_code(&municipality.istat_code, 6)
                 || !codes.insert(&municipality.istat_code)
                 || !is_name(&municipality.name)
+                || !names.insert(normalize_answer(&municipality.name))
+                || normalize_answer(&municipality.name).is_empty()
                 || !geometry.projected_bounds.is_valid()
                 || !geometry.render_bounds.is_valid()
                 || !self.projected_bounds.contains(geometry.projected_bounds)
@@ -229,6 +239,13 @@ impl GeographicDataset {
                     municipality.id
                 )));
             }
+        }
+        if self
+            .adjacency
+            .as_ref()
+            .is_some_and(|graph| !graph.is_valid(&ids))
+        {
+            return Err(DatasetError("Invalid municipality adjacency".into()));
         }
         Ok(())
     }

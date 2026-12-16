@@ -2,14 +2,16 @@ use dioxus::prelude::*;
 use guesser_core::{
     classic::{AnswerResult, ClassicSession, GameConfig, GamePhase, Question},
     geography::GeographicGroupKind,
+    historical::HistoricalRegionId,
 };
 
-use crate::sardinia_map::SardiniaMap;
+use crate::{modes::HistoricalSource, sardinia_map::SardiniaMap};
 
 #[component]
-pub fn ClassicGame(seed: Option<u64>) -> Element {
+pub fn ClassicGame(seed: Option<u64>, historical: Option<HistoricalSource>) -> Element {
     let dataset = crate::atlas();
     let mut session = use_signal(|| ClassicSession::new(dataset));
+    let mut regions = use_signal(Vec::<HistoricalRegionId>::new);
     let mut config = use_signal(GameConfig::default);
     let mut error = use_signal(|| false);
     let areas: Vec<_> = dataset
@@ -18,6 +20,12 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
         .filter(|area| area.kind != GeographicGroupKind::HistoricalArea)
         .collect();
     let all_selected = config.read().groups.len() == areas.len();
+    let historical_active = historical.is_some();
+    let empty = if historical_active {
+        regions.read().is_empty()
+    } else {
+        config.read().groups.is_empty()
+    };
     let phase = session.read().phase();
     let start = move |_| {
         if !matches!(
@@ -27,13 +35,22 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
             return;
         }
         let seed = seed.or_else(random_seed);
-        error.set(seed.is_none_or(|seed| session.write().start(&config.read(), seed).is_err()));
+        error.set(seed.is_none_or(|seed| {
+            match historical {
+                Some(data) => session
+                    .write()
+                    .start_historical(data.0, &regions.read(), seed)
+                    .is_err(),
+                None => session.write().start(&config.read(), seed).is_err(),
+            }
+        }));
     };
     let mut configure = move |clear: bool| {
         session.write().configure();
         error.set(false);
         if clear {
             config.set(GameConfig::default());
+            regions.set(Vec::new());
         }
     };
     let target = match phase {
@@ -47,13 +64,30 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
         main { class: "classic",
             header { class: "classic-header",
                 h1 { "SardiniaGuesser" }
-                p { "Modalità classica" }
+                p { if historical_active { "Modalità storica" } else { "Modalità classica" } }
             }
             div { class: if target.is_some() { "classic-layout playing" } else { "classic-layout" },
                 section { class: "classic-panel", aria_labelledby: "classic-heading",
                     match phase {
                         GamePhase::Configuration => rsx! {
                             h2 { id: "classic-heading", "Scegli le aree" }
+                            if let Some(historical) = historical {
+                                p { "Seleziona le subregioni storiche da ripassare." }
+                                fieldset { aria_labelledby: "classic-heading",
+                                    for area in historical.0.membership_groups() {
+                                        label { class: "area", key: "{area.id.0}",
+                                            input { id: "historical-area-{area.id.0}", r#type: "checkbox",
+                                                checked: regions.read().contains(&area.id),
+                                                onchange: move |event| {
+                                                    regions.write().retain(|id| *id != area.id);
+                                                    if event.checked() { regions.write().push(area.id); }
+                                                },
+                                            }
+                                            "{area.name}"
+                                        }
+                                    }
+                                }
+                            } else {
                             p { "Seleziona le province e le città metropolitane da ripassare." }
                             fieldset { aria_labelledby: "classic-heading",
                                 label { class: "area area-all",
@@ -79,7 +113,7 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
                                             r#type: "checkbox",
                                             checked: config.read().groups.contains(&area.id),
                                             onchange: move |event| {
-                                                let mut config = config.write();
+    let mut config = config.write();
                                                 config.groups.retain(|id| *id != area.id);
                                                 if event.checked() {
                                                     config.groups.push(area.id);
@@ -90,7 +124,8 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
                                     }
                                 }
                             }
-                            button { id: "start-game", disabled: config.read().groups.is_empty(), onclick: start,
+                            }
+                            button { id: "start-game", disabled: empty, onclick: start,
                                 "Inizia partita"
                             }
                         },
@@ -123,13 +158,7 @@ pub fn ClassicGame(seed: Option<u64>) -> Element {
                     div { class: "map-panel",
                         SardiniaMap { dataset, group: None, selected: target, framed: target, classic: true }
                     }
-                    figcaption {
-                        "Confini e denominazioni "
-                        a { href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/", "ISTAT" }
-                        " · 1 gennaio 2026 · "
-                        a { href: "{dataset.provenance.license_url}", "CC BY 4.0" }
-                        " · Adattamento SardiniaGuesser"
-                    }
+                    AtlasCredit {}
                 }
             }
         }
@@ -199,14 +228,28 @@ fn QuestionControls(
     }
 }
 
-fn suppress_repeated_enter(event: KeyboardEvent) {
+pub(crate) fn suppress_repeated_enter(event: KeyboardEvent) {
     if event.key() == Key::Enter && event.is_auto_repeating() {
         event.prevent_default();
     }
 }
 
-fn random_seed() -> Option<u64> {
+pub(crate) fn random_seed() -> Option<u64> {
     let mut bytes = [0; 8];
     getrandom::getrandom(&mut bytes).ok()?;
     Some(u64::from_le_bytes(bytes))
+}
+
+#[component]
+pub fn AtlasCredit() -> Element {
+    let dataset = crate::atlas();
+    rsx! {
+                    figcaption {
+                        "Confini e denominazioni "
+                        a { href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/", "ISTAT" }
+                        " · 1 gennaio 2026 · "
+                        a { href: "{dataset.provenance.license_url}", "CC BY 4.0" }
+                        " · Adattamento SardiniaGuesser"
+                    }
+    }
 }

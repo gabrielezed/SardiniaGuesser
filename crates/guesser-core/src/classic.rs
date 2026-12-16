@@ -1,7 +1,8 @@
+use crate::answer::normalize_answer;
 use rand::{SeedableRng, rngs::StdRng, seq::SliceRandom};
-use unicode_normalization::UnicodeNormalization;
 
 use crate::geography::{GeographicDataset, GeographicGroupId, MunicipalityId};
+use crate::historical::{HistoricalDataset, HistoricalRegionId};
 
 #[derive(Clone, Debug, Default)]
 pub struct GameConfig {
@@ -65,23 +66,39 @@ impl<'a> ClassicSession<'a> {
     }
 
     pub fn start(&mut self, config: &GameConfig, seed: u64) -> Result<(), GameError> {
+        self.ensure_startable()?;
+        self.start_pool(self.atlas.pool(config)?, seed)
+    }
+
+    pub fn start_historical(
+        &mut self,
+        geography: &HistoricalDataset,
+        regions: &[HistoricalRegionId],
+        seed: u64,
+    ) -> Result<(), GameError> {
+        self.ensure_startable()?;
+        let members = geography.union_members(regions);
+        let pool = self
+            .atlas
+            .municipalities()
+            .iter()
+            .map(|item| item.id)
+            .filter(|id| members.contains(id))
+            .collect();
+        self.start_pool(pool, seed)
+    }
+
+    fn ensure_startable(&self) -> Result<(), GameError> {
         if !matches!(
             self.phase,
             GamePhase::Configuration | GamePhase::Completed(_)
         ) {
             return Err(GameError::InvalidTransition);
         }
-        for id in &config.groups {
-            if self.atlas.group(*id).is_none() {
-                return Err(GameError::UnknownGroup(*id));
-            }
-        }
-        let mut pool: Vec<_> = self
-            .atlas
-            .union_members(&config.groups)
-            .into_iter()
-            .map(|municipality| municipality.id)
-            .collect();
+        Ok(())
+    }
+
+    fn start_pool(&mut self, mut pool: Vec<MunicipalityId>, seed: u64) -> Result<(), GameError> {
         if pool.is_empty() {
             return Err(GameError::EmptyPool);
         }
@@ -143,16 +160,17 @@ impl<'a> ClassicSession<'a> {
     }
 }
 
-fn normalize_answer(value: &str) -> String {
-    value
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .chars()
-        .flat_map(|ch| match ch {
-            '\u{2019}' | '\u{02bc}' => '\''.to_lowercase(),
-            ch => ch.to_lowercase(),
-        })
-        .nfc()
-        .collect()
+impl GeographicDataset {
+    pub(crate) fn pool(&self, config: &GameConfig) -> Result<Vec<MunicipalityId>, GameError> {
+        for id in &config.groups {
+            if self.group(*id).is_none() {
+                return Err(GameError::UnknownGroup(*id));
+            }
+        }
+        Ok(self
+            .union_members(&config.groups)
+            .into_iter()
+            .map(|item| item.id)
+            .collect())
+    }
 }
