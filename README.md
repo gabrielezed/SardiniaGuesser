@@ -24,7 +24,7 @@ Windows is the primary prototype target. Keep the complete Windows `windows/app`
 
 ## Playtest
 
-The current local Windows build is `.local/playtest/map-selection/windows/guesser-app.exe`. Open it from its bundled directory with WebView2 installed. In Classic, select multiple areas, select the named municipality and advance after feedback. In Borders, select each named neighbour and check that earlier discoveries stay highlighted.
+The current local Windows build is `.local/playtest/m3/windows/guesser-app.exe`. Open it from its bundled directory with WebView2 installed. In Classic, select multiple areas, select the named municipality and advance after feedback. In Borders, choose administrative or historical origins and find each neighbour. Finish a short Historical game, review errors and check that records and settings survive reopening. See the [handoff](docs/agents/handoff.md) for Android.
 
 ## Development fixtures
 
@@ -37,8 +37,8 @@ $params = @{
     WebRoot = 'target/dx/guesser-app/debug/web/public'
     GeckoDriver = (Get-Command geckodriver).Source
 }
-./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/map-selection/screenshots
-./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/map-selection/screenshots
+./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/m3/screens
+./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/m3/screens
 ./tools/Test-WebFixture.ps1 @params
 ./tools/Test-WebFixture.ps1 @params -SyntheticOnly
 ~~~

@@ -5,7 +5,7 @@ Start with [PROJECT_VISION.md](PROJECT_VISION.md), [current state](docs/agents/c
 ## Engineering boundaries
 
 - Use a Cargo workspace with `guesser-core` (domain and pure data contracts) and `guesser-app` (Dioxus UI and platform edges). Core must not depend on Dioxus, WebView, browser APIs, native windows, Android APIs or a running graphical session.
-- Keep question selection, validation and state transitions in the core. UI maps controls to real domain operations. Inject randomness or use explicit seeds for reproducible tests.
+- Keep question selection, validation and state transitions in the core. UI maps controls to real domain operations. Keep scoring, review eligibility and record comparison in the core. Keep storage, audio and gesture handling in the app. Inject randomness or use explicit seeds for reproducible tests.
 - Geography is versioned data, not hardcoded quiz logic. Preserve identity independently of array indices, labels and changing administrative codes. Historical gameplay uses one sourced conventional primary subregion per municipality. Derive subregion geometry by dissolving contemporary ISTAT municipal territories. Record disputed choices and unsupported distinctions. Research assertions may overlap.
 - Separate source data, generated assets and import tooling. Record source, vintage, license, checksums and transformation commands. Do not commit raw downloads or redistribute data without verifying terms. Generated runtime assets may be tracked deliberately for offline builds when redistribution is permitted.
 - Use SVG/CSS for graphics; keep UI responsive and keyboard/touch accessible. Respect Android software keyboard, system insets, orientation and focus. Avoid unnecessary platform-specific code.

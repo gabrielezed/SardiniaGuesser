@@ -23,7 +23,7 @@ pub enum RegionPhase {
 pub struct SubregionsSession<'a> {
     geography: &'a HistoricalDataset,
     phase: RegionPhase,
-    remaining: Vec<HistoricalRegionId>,
+    pub(crate) remaining: Vec<HistoricalRegionId>,
     summary: SessionSummary,
 }
 
@@ -42,6 +42,11 @@ impl<'a> SubregionsSession<'a> {
     }
 
     pub fn start(&mut self, seed: u64) -> Result<(), GameError> {
+        self.prepare(seed)?;
+        self.next();
+        Ok(())
+    }
+    pub(crate) fn prepare(&mut self, seed: u64) -> Result<(), GameError> {
         if !matches!(
             self.phase,
             RegionPhase::Configuration | RegionPhase::Completed(_)
@@ -60,7 +65,6 @@ impl<'a> SubregionsSession<'a> {
         pool.shuffle(&mut StdRng::seed_from_u64(seed));
         self.remaining = pool;
         self.summary = SessionSummary::default();
-        self.next();
         Ok(())
     }
 
@@ -95,7 +99,7 @@ impl<'a> SubregionsSession<'a> {
         Ok(())
     }
 
-    fn next(&mut self) {
+    pub(crate) fn next(&mut self) {
         let total = self.summary.evaluated + self.remaining.len();
         self.phase = match self.remaining.pop() {
             Some(region) => RegionPhase::AwaitingAnswer(RegionQuestion {

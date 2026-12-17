@@ -1,6 +1,20 @@
 # Current implementation state
 
-## Active historical geography iteration
+## M3 playtest — 2026-12-17
+
+Branch `feat/m3-player-experience` from `0564d13`, code `2b01f13`. Rust 1.100.1, Dioxus 0.7.10, Firefox 162.0.1. Assets unchanged. Commands below exited 0 unless marked otherwise. See [handoff](handoff.md) for paths.
+
+| Status | Local evidence |
+| --- | --- |
+| PASS | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked --offline --features guesser-app/desktop -- -D warnings` and `cargo test --locked --offline -p guesser-core -p guesser-app --features guesser-app/desktop,guesser-app/dev-fixtures` (22 tests). |
+| PASS | `dx build -p guesser-app --platform web --no-default-features --features web,dev-fixtures --locked --offline`. Both [README](../../README.md) Firefox checks `-Classic` and `-Expansion` passed. Desktop 1440 × 900, portrait 390 × 844 and landscape 844 × 390. Mouse, keyboard, touch, wheel, drag, pinch, reset, scope framing, all four modes, oscillator start, feedback stability, review, profile and settings across iframe recreation, confirmed reset. Inspected three portrait screenshots. |
+| PASS | `dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked --offline`. EXE SHA-256 `ddc66ac493de429248dbed8346c76f96340a1c1a15c14fcd00f80ff13e171875`. |
+| PASS | [Optimized workflow](android-apk-size-audit.md#experiment) with fresh Gradle build output. One `dx build -p guesser-app --platform android --no-default-features --features mobile --locked --offline --target aarch64-linux-android --release`. Release emitted an unused map_key warning. `apksigner verify --verbose` passed v2. APK SHA-256 `c5c2ce8f676e04395a331dad2ca892e21a25d9280e56f5082af8d1168d819009`. |
+| NOT RUN | Native Windows runtime, physical Android, audible output, native storage and background timing. No emulator attempt. |
+
+Earlier failed checks were superseded by the runs above. Clippy flagged an unnecessary mutable binding. Firefox initially used stale output and later hit the sticky setup footer. The final check uses the offline build and centers offscreen choices before clicking them.
+
+## Previous historical geography iteration
 
 The owner approved an indicative municipal aggregation for historical gameplay on 2026-12-16. Storica and Subregioni now ship in ordinary builds with a shared versioned classification of all 377 municipalities into 42 subregions. Classic and Borders use the same embedded ISTAT municipal atlas and adjacency graph. See the [milestone](../roadmap/active-milestone.md), [handoff](handoff.md) and [geography specification](../specifications/historical-geography.md).
 

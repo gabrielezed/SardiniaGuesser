@@ -28,7 +28,7 @@ The standard mechanic is to read the name and select the territory on the map. T
 - **Classic (Classica)** lets the player choose provinces and metropolitan cities, then locate the named municipality.
 - **Historical (Storica)** asks the player to locate named municipalities from the selected historical subregions. It shares the Classic session.
 - **Subregions (Subregioni)** asks the player to locate the named historical region itself.
-- **Borders (Confini)** highlights a starting municipality and asks the player to locate its neighbours by name, one at a time. The selected scope determines the starting municipalities. Territorial neighbours from other areas remain eligible.
+- **Borders (Confini)** highlights a starting municipality and asks the player to locate its neighbours by name, one at a time. The selected administrative or conventional historical scope determines the starting municipalities. Territorial neighbours from other areas remain eligible.
 
 ## Historical geography — APPROVED DIRECTION
 
@@ -44,13 +44,17 @@ Use Rust, a Cargo workspace, Dioxus 0.7 stable, CSS and SVG. Maintain a platform
 
 The initial implementation should be offline and self-contained, with versioned local geographic assets. No account, server, telemetry, online service or database is planned for the initial scope. These are working assumptions, not permanent product prohibitions.
 
+## M3 — Approved player experience
+
+The owner authorized compact mobile layouts, SVG gestures, optional synthesized sound and local personal progress. Keep the four modes available offline. Scoring, streaks, active time, review, mastery and interface details are [experimental defaults](docs/specifications/gameplay.md) for the next playtest. Personal bests compare equivalent full sessions only.
+
 ## Open product decisions
 
 - Exact question progression: finite session or continuous play, repeats, session length, and completion behavior.
 - Wrong answers, retries, skipping, feedback, scoring and hints.
 - Camera framing: centering and zoom limits; which contextual borders remain visible.
 - Future updates to the administrative reference date and conventional historical classifications.
-- Long-term learning statistics, additional modes, localization, and distribution channels.
+- Further learning metrics, additional modes, localization, and distribution channels.
 - Project license and public distribution policy.
 
 Reversible prototype defaults may explore these questions if clearly labeled. Do not silently convert them into approved product rules. Historical grouping is a stated requirement, not merely an optional future game mode.
