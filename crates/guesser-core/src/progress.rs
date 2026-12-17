@@ -123,6 +123,7 @@ pub struct Settings {
     pub sound: bool,
     pub volume: u8,
     pub motion: bool,
+    pub language: Option<String>,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -130,6 +131,7 @@ impl Default for Settings {
             sound: true,
             volume: 45,
             motion: true,
+            language: None,
         }
     }
 }

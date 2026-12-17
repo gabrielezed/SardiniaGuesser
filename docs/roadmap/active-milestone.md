@@ -1,9 +1,7 @@
-# M3 — Player experience, sound and personal progression
+# M4 — Learning Sardinia
 
-The owner authorized experimental [gameplay](../specifications/gameplay.md) and [interface](../specifications/interface.md) defaults on top of M2 (main 0564d13). The 377 municipalities, 42 historical regions and 1,062 adjacencies are unchanged.
+The owner approved an offline bilingual atlas, mastery map, practice and geographic achievements on top of M3. See [gameplay](../specifications/gameplay.md#m4-learning-rules) and [interface](../specifications/interface.md).
 
-- PASS locally — shared mobile layout and SVG camera, both Borders selectors, first-attempt scoring, review, personal history and mastery, preferences and synthesized sound. See [check evidence](../agents/current-state.md) for coverage.
-- READY for playtest — Windows and one optimized ARM64 APK. See [handoff](../agents/handoff.md).
-- PENDING — native acceptance, including system bars in both orientations, small polygons, background timing, sound level and persistence on relaunch.
-
-Use the next playtest to tune these defaults. A mastery map is a possible later enhancement.
+- PASS locally — domain tests, Firefox interaction and visual checks, Windows build and one optimized ARM64 APK. See [evidence](../agents/current-state.md).
+- READY for owner playtest — [handoff](../agents/handoff.md). Native acceptance, including an in-place Android update, remains pending.
+- Integration depends on M3 (PR #4). No merge or release is part of this milestone.

@@ -1,8 +1,14 @@
+mod i18n;
+use i18n::*;
 #[cfg(feature = "dev-fixtures")]
 mod fixture;
+mod goals;
 #[cfg(feature = "dev-fixtures")]
 mod historical_fixture;
 mod modes;
+mod province;
+mod study;
+use guesser_core::learning::*;
 mod play;
 #[cfg(feature = "dev-fixtures")]
 mod preview;
@@ -69,12 +75,17 @@ enum Page {
     Play,
     End(bool),
     Records,
+    Study,
+    Mastery,
+    Goals,
     Preferences,
 }
 #[derive(Clone, Copy)]
 struct Player {
     page: Signal<Page>,
     profile: Signal<Profile>,
+    learning: Signal<Learning>,
+    earned: Signal<Vec<Goal>>,
     scope: Signal<Scope>,
     run: Signal<Option<Run<'static>>>,
     blocked: Signal<bool>,
@@ -91,8 +102,11 @@ impl Player {
         self.page.set(page);
         document::eval("window.scrollTo(0,0)");
     }
-    fn start(mut self, review: bool) {
+    fn start(self, review: bool) {
         let errors = review.then(|| self.run.read().as_ref().unwrap().game.errors());
+        self.launch(errors);
+    }
+    fn launch(mut self, errors: Option<std::collections::BTreeSet<Target>>) {
         let mut bytes = [0; 8];
         if getrandom::getrandom(&mut bytes).is_err() {
             self.failed.set(true);
@@ -197,9 +211,13 @@ fn GameNavigation() -> Element {
     let mut ready = use_signal(|| false);
     let mut profile = use_signal(Profile::default);
     let mut blocked = use_signal(|| false);
+    let mut system = use_signal(String::new);
+    use_context_provider(|| system);
     let player = Player {
         page: use_signal(|| Page::Home),
         profile,
+        learning: use_signal(Learning::default),
+        earned: use_signal(Vec::new),
         blocked,
         scope: use_signal(|| Scope::new(Mode::Classic)),
         run: use_signal(|| None),
@@ -228,6 +246,7 @@ fn GameNavigation() -> Element {
         player
     });
     use_context_provider(|| player);
+    let mut learning = player.learning;
     use_future(move || async move {
         match document::eval(include_str!("platform.js"))
             .join::<Option<String>>()
@@ -243,11 +262,18 @@ fn GameNavigation() -> Element {
             }
             Err(_) => blocked.set(true),
         }
+        system.set(
+            document::eval("return navigator.language || 'it'")
+                .join::<String>()
+                .await
+                .unwrap_or_default(),
+        );
+        learning.set(Learning::derive(player.maps, &profile.peek()));
         ready.set(true);
     });
     if !ready() {
         return rsx! {
-            main { "Apertura atlante…" }
+            main { "SardiniaGuesser…" }
         };
     }
     let s = profile.read().settings.clone();
@@ -255,16 +281,15 @@ fn GameNavigation() -> Element {
     rsx! {
         div {
             class: if cfg!(target_os = "android") { "shell android" } else { "shell" },
+            lang: if english() { "en" } else { "it" },
             "data-sound": "{s.sound}",
             "data-volume": "{s.volume}",
             "data-motion": "{s.motion}",
             if blocked() && page != Page::Play {
-                p { role: "alert",
-                    "Profilo locale non disponibile o incompatibile. Modifiche solo in memoria."
-                }
+                p { role: "alert", {tr().storage} }
             }
             if (player.failed)() {
-                p { role: "alert", "Avvio non riuscito. Riprova." }
+                p { role: "alert", {tr().failed} }
             }
             match page {
                 Page::Home => rsx! {
@@ -278,6 +303,15 @@ fn GameNavigation() -> Element {
                 },
                 Page::End(record) => rsx! {
                     profile::End { record }
+                },
+                Page::Study => rsx! {
+                    study::Explore { mastery: false }
+                },
+                Page::Mastery => rsx! {
+                    study::Explore { mastery: true }
+                },
+                Page::Goals => rsx! {
+                    goals::Goals {}
                 },
                 Page::Records => rsx! {
                     profile::Records {}

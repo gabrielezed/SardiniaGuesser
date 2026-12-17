@@ -17,3 +17,15 @@ Only completed sessions enter the local profile. A review draws exactly the prev
 The version 1 JSON profile stores preferences and completed games with random session IDs, UTC completion dates, elapsed milliseconds and ordered stable target IDs with first results. Derive scores, accuracy and streaks from that ledger. Recognition counts unique first hits on the current atlas. Area progress divides recognized member municipalities by membership size. It measures recorded practice only.
 
 The platform adapter uses origin-local storage under `sardiniaguesser.player`. Windows uses a dedicated WebView2 data directory under local application data. Android uses Wry's app-private WebView DOM storage. The browser uses its own origin. Missing data starts empty. Incompatible, malformed, concurrently changed or unwritable storage triggers an in-memory warning. Reset requires confirmation and preserves settings. Clearing site or application data removes progress. There is no remote copy.
+
+## M4 learning rules
+
+Study has no session, score, timer or ledger writes. Its area actions preselect the corresponding administrative or historical scope in setup. Opening a game from there uses the normal rules.
+
+The schema 1 reader defaults a missing settings.language to automatic selection. It preserves all existing games and settings. There is no separate achievement store or schema rewrite. Replay completed games in ledger order on load, completion and reset. Geographic measures use the active atlas version. A missing completion date leaves the unlock undated. Reset removes the ledger and therefore the unlocks.
+
+- No evaluations means unseen. A last miss needs review. A last hit means recognised. A last hit plus first-try hits in at least three distinct sessions means mastered. Multiple origins in Borders can evaluate the same municipality several times, with at most one session credit. Revealed retries never enter the ledger.
+- Current area coverage counts recognised municipalities including mastered ones. Aggregate colours represent unseen, partial, all recognised and all mastered. The subregion target layer uses only Subregions answers. Area practice restricts the normal review engine to current misses. Reviews contribute to learning and goals and remain excluded from personal bests.
+- Lifetime thresholds count distinct first hits. Area goals use simultaneous current coverage and remain earned after subsequent misses. Streaks are per game. Borders goals count validated unordered edges once. The active atlas produces 117 goals. Unlock notices are grouped on the results screen and share the existing completion sound.
+
+These experimental levels describe recorded practice only. They cannot establish lasting knowledge.
