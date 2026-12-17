@@ -2,7 +2,7 @@
 
 The five-mode start screen and game UI support Italian and English. The map uses SVG, a white background, black outlines and functional feedback colors. Historical and Subregions show a short note explaining the conventional municipal aggregation.
 
-Classic and Historical frame the union of the selected areas, including disconnected parts. Subregions frames the whole island and shows the dissolved region outlines without internal municipal lines. The named target has the same styling as every other eligible choice before the answer. Borders frames the origin and all its neighbours and marks the origin in yellow.
+Administrative and Historical frame the union of the selected areas, including disconnected parts. Subregions frames the whole island and shows the dissolved region outlines without internal municipal lines. The named target has the same styling as every other eligible choice before the answer. Borders frames the origin and all its neighbours and marks the origin in yellow.
 
 Eligible polygons use black outlines and white fills. Outside polygons use light grey with muted strokes and are excluded from pointer and keyboard selection. The island toggle preserves this distinction. Green indicates correct selections, red marks a mistake, and yellow with a dashed outline indicates a revealed solution.
 
@@ -17,6 +17,16 @@ The compact mode rows open a common setup screen. Historical methodology appears
 Zoom and pan transform the SVG group without changing the polygon paths. The wheel and two-pointer gestures zoom around the pointer or midpoint. Six pixels of movement, a second pointer or a cancelled contact suppresses tap selection. Reset restores the current frame. Whole-island and local framing preserve eligibility. Text accompanies feedback, and both reduced motion and the player preference suppress animations.
 
 The in-process Web Audio synthesizer uses short oscillator envelopes after user activation. Control, answer, completion and record events trigger distinct tones. Record sound replaces ordinary completion. Failure leaves the visual interaction available. Sound defaults to 45% and optional transitions start enabled.
+
+## M5 navigation and storage
+
+Android uses the existing AndroidX Activity dispatcher with one lifecycle callback enabled off Home. [Predictive Back](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture) commits invoke the same controls as the arrow. Android owns the Home exit animation. Internal pages have no custom gesture animation. Dismiss overlays before changing pages. Setup returns to its source, results and confirmed exits return to setup or direct mastery practice’s source. A manually opened guide returns to Settings.
+
+The modal pauses active time and keeps the game mounted. Back, Escape or Continue dismiss it. Only explicit abandonment discards the active run. Completed games remain in history. Historical comes first. Administrative keeps the serialized Classic key.
+
+A missing profile opens a single skippable guide. Existing profiles enter Home directly. Both exits save tutorial_seen without recording answers. Settings reopens the guide and links to About with the embedded privacy draft. Storage uses the existing schema 1 ledger. The export envelope adds exported_at in UTC and dataset. Accept bare M3/M4 profiles and current envelopes up to 8 MiB. Require the current atlas and rules, unique session IDs, legal scopes, valid targets and complete non-review pools. Reviews may be subsets.
+
+After explicit confirmation, check origin storage for conflicts, write the prior profile to sardiniaguesser.player.previous, then replace the main entry. Failure leaves the active profile in place. Recovery uses the same preview. Quota must accommodate both profiles. Reset clears the recovery slot. Platform pickers and storage live in the app. Validation and record derivation live in core.
 
 ## M4 atlas and localization
 

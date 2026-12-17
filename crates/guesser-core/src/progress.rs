@@ -123,6 +123,7 @@ pub struct Settings {
     pub sound: bool,
     pub volume: u8,
     pub motion: bool,
+    pub tutorial_seen: bool,
     pub language: Option<String>,
 }
 impl Default for Settings {
@@ -131,12 +132,14 @@ impl Default for Settings {
             sound: true,
             volume: 45,
             motion: true,
+            tutorial_seen: false,
             language: None,
         }
     }
 }
 
 #[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Profile {
     schema: u32,
     #[serde(default)]
@@ -155,17 +158,19 @@ impl Default for Profile {
 impl Profile {
     pub fn decode(raw: &str) -> Option<Self> {
         let p: Self = serde_json::from_str(raw).ok()?;
+        p.valid().then_some(p)
+    }
+    pub(crate) fn valid(&self) -> bool {
         let mut ids = BTreeSet::new();
-        (p.schema == 1
-            && p.settings.volume <= 100
-            && p.games.iter().all(|g| {
+        self.schema == 1
+            && self.settings.volume <= 100
+            && self.games.iter().all(|g| {
                 !g.answers.is_empty()
                     && !g.id.is_empty()
                     && ids.insert(&g.id)
                     && g.answers.iter().map(|a| a.0).collect::<BTreeSet<_>>().len()
                         == g.answers.len()
-            }))
-        .then_some(p)
+            })
     }
     pub fn encode(&self) -> String {
         serde_json::to_string(self).expect("serializable profile")

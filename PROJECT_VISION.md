@@ -25,8 +25,8 @@ Additional owner direction: the game must be playable on PC as well as Android; 
 
 The standard mechanic is to read the name and select the territory on the map. This decision supersedes the typed-name mechanic recorded in the original specification.
 
-- **Classic (Classica)** lets the player choose provinces and metropolitan cities, then locate the named municipality.
-- **Historical (Storica)** asks the player to locate named municipalities from the selected historical subregions. It shares the Classic session.
+- **Administrative (Istituzionale)** lets the player choose provinces and metropolitan cities, then locate the named municipality.
+- **Historical (Storica)** asks the player to locate named municipalities from the selected historical subregions. It shares the Administrative session.
 - **Subregions (Subregioni)** asks the player to locate the named historical region itself.
 - **Borders (Confini)** highlights a starting municipality and asks the player to locate its neighbours by name, one at a time. The selected administrative or conventional historical scope determines the starting municipalities. Territorial neighbours from other areas remain eligible.
 
@@ -51,6 +51,10 @@ The owner authorized compact mobile layouts, SVG gestures, optional synthesized 
 ## M4 — Approved learning features
 
 The owner added offline English and Italian, a fifth unscored Study mode and a shared progress section with a mastery map, targeted practice and geographic goals. Preserve M3 records and the existing atlas. See [learning rules](docs/specifications/gameplay.md#m4-learning-rules).
+
+## M5 — Release candidate
+
+Keep five offline modes. Provide an optional first-run guide, bilingual local profile transfer, accessible credits and a reversible atlas-derived icon. Prepare Windows ZIP, ARM64 playtest APK and an unsigned Play bundle. Publication, production keys and code licensing require owner decisions.
 
 ## Open product decisions
 

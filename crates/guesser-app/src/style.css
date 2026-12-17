@@ -7,6 +7,12 @@
 
 body { margin: 0; }
 
+#leave { max-width: min(24rem, 80vw); border: 2px solid; border-radius: 1rem; }
+#leave::backdrop { background: #0007; }
+#leave h2 { margin: 0; }
+#leave button { margin: .25rem; }
+#leave #abandon { color: #a12020; }
+
 main {
     max-inline-size: 72rem;
     margin-inline: auto;
@@ -262,3 +268,8 @@ output { display: block; margin-block-start: .25rem; }
     .home .mode-list button { padding-block:4px; }
     .home nav { margin:7px 0; }
 }
+.shell .reading { max-width: 39rem; line-height: 1.55; }
+.shell .reading a { overflow-wrap: anywhere; }
+.shell[lang=it] section[lang=en], .shell[lang=en] section[lang=it] { display:none; }
+.shell nav button, .shell .members button, .shell .categories button { min-height:44px; }
+.shell .area select, .shell .area input[type=range] { min-width:0; }

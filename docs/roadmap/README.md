@@ -13,6 +13,7 @@ The M2 expansion follows the owner's map-selection direction after the first pla
 | M2D | Historical and Subregions map selection in ordinary builds. |
 | M3 | Visual refinement and native UX, led by Windows playtesting. |
 | M4 | Bilingual Study atlas, mastery, targeted review and geographic goals. |
+| M5 | [1.0.0-rc.1](../release.md) · portable progress, guide, artwork and packaging. |
 | Release | Pending licensing and distribution approval. |
 
 See the [active gates](active-milestone.md).

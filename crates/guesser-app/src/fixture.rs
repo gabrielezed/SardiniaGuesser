@@ -15,8 +15,23 @@ pub fn SyntheticFixture() -> Element {
                     role: "img",
                     "aria-label": "Non-geographic fixture",
                     view_box: "0 0 240 120",
-                    rect { x: "32", y: "20", width: "80", height: "80", fill: "none", stroke: "currentColor", stroke_width: "4" }
-                    circle { cx: "167", cy: "60", r: "40", fill: "none", stroke: "currentColor", stroke_width: "4" }
+                    rect {
+                        x: "32",
+                        y: "20",
+                        width: "80",
+                        height: "80",
+                        fill: "none",
+                        stroke: "currentColor",
+                        stroke_width: "4",
+                    }
+                    circle {
+                        cx: "167",
+                        cy: "60",
+                        r: "40",
+                        fill: "none",
+                        stroke: "currentColor",
+                        stroke_width: "4",
+                    }
                 }
                 figcaption { "Non-geographic SVG fixture" }
             }
@@ -35,9 +50,7 @@ pub fn SyntheticFixture() -> Element {
                 }
                 button { r#type: "submit", "Count characters" }
             }
-            output {
-                id: "fixture-result",
-                aria_live: "polite",
+            output { id: "fixture-result", aria_live: "polite",
                 if let Some(count) = result() {
                     "Character count (trimmed): {count}"
                 }

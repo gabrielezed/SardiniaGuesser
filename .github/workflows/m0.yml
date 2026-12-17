@@ -67,3 +67,4 @@ jobs:
           ./tools/Test-WebFixture.ps1 @params -WebPort 18775 -DriverPort 18776
           ./tools/Test-WebFixture.ps1 @params -SyntheticOnly -WebPort 18777 -DriverPort 18778
           ./tools/Test-WebFixture.ps1 @params -Expansion -WebPort 18781 -DriverPort 18782
+          ./tools/Test-WebFixture.ps1 @params -Learning -WebPort 18783 -DriverPort 18784

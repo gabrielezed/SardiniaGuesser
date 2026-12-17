@@ -22,7 +22,7 @@ function pause() {
     since = null;
 }
 function resume() {
-    if (playing && !document.hidden && since === null) since = performance.now();
+    if (playing && !document.querySelector("#leave[open]") && !document.hidden && since === null) since = performance.now();
 }
 document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
 window.addEventListener('pagehide', pause);
@@ -71,7 +71,7 @@ window.addEventListener('keydown', unlock, true);
 window.addEventListener('pointerdown', unlock, true);
 window.addEventListener('click', e => {
     unlock();
-    if (e.target.closest('button:not(:disabled):not(.finish)')) sound('tap');
+    if (e.detail <= 1 && e.target.closest('button:not(:disabled):not(.finish)')) sound('tap');
 }, true);
 
 const points = new Map();
@@ -222,6 +222,29 @@ function focus(id) {
     y = box.y+box.height/2-scale*(b.y+b.height/2);
     apply();
 }
-window.player = {save, start, finish, sound, step, reset, focus};
+const recovery = key + '.previous';
+function replace(raw, current) {
+    try {
+        if (previous !== localStorage.getItem(key)) return false;
+        localStorage.setItem(recovery, current);
+        return save(raw);
+    } catch { return false; }
+}
+function askLeave() {
+    const dialog = document.querySelector('#leave');
+    if (!dialog || dialog.open) return;
+    pause();
+    dialog.onclose = resume;
+    dialog.showModal();
+}
+function cancelLeave() {
+    document.querySelector('#leave[open]')?.close();
+}
+function back() {
+    if (document.querySelector('#leave[open]')) return cancelLeave();
+    (document.querySelector('.dismiss') || document.querySelector('.back, #skip'))?.click();
+}
+window.player = {back, askLeave, cancelLeave, replace, recover: () => localStorage.getItem(recovery),
+    forget: () => localStorage.removeItem(recovery), save, start, finish, sound, step, reset, focus};
 
 return load();

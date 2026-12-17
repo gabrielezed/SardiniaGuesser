@@ -78,16 +78,19 @@ pub fn AtlasPreview() -> Element {
                     }
                 }
                 figure { class: "atlas-figure",
-                    SardiniaMap { dataset, group: group(), selected: selected(), framed: framed() }
+                    SardiniaMap {
+                        dataset,
+                        group: group(),
+                        selected: selected(),
+                        framed: framed(),
+                    }
                     figcaption {
                         "Source: "
-                        a {
-                            href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/",
+                        a { href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/",
                             "Istat administrative boundaries"
                         }
                         " and "
-                        a {
-                            href: "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/",
+                        a { href: "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/",
                             "territorial codes"
                         }
                         ", {date}, "

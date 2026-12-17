@@ -1,5 +1,24 @@
 # Development handoff
 
+## RC2 physical acceptance · feature freeze
+
+Use .local/playtest/m5/SardiniaGuesser-1.0.0-rc.2-arm64.apk. Export first, then update RC1 in place. Keep the unsigned AAB private. See [Play steps](../release.md) and [hashes](current-state.md).
+
+- Check language, sound, existing Administrative records and no repeat guide. On separate clean profiles test Italian, English and unsupported locale, manual override and restart. Watch for a language flash.
+- Repeat with three buttons and gestures. Cancel a partial swipe, then commit. Verify Home exits normally, About and reopened guide return to Settings, goals and mastery to Progress, Study setup to Study. Back first dismisses keyboard, file picker and confirmation.
+- Try each quiz and review offline. Zoom, drag rapidly, answer, open confirmation, background and resume. Back cancels with feedback, score, streak, camera and question intact. Check time excludes the pause. Confirm abandonment and verify unchanged history.
+- Finish a short game and return to setup. Try targeted practice from mastery and return there. Check rotation, safe areas, sound, backup and recovery across Windows and Android. Verify 16 KB hardware and release traffic before Play approval.
+
+## RC1 archive
+
+Use .local/playtest/m5/windows/SardiniaGuesser.exe or extract the ZIP. Keep the ARM64 APK and unsigned AAB separate. [Release notes and signing](../release.md) · [Evidence](current-state.md).
+
+- Update M4 in place with the matching debug APK. Check records, language and sound. Verify first launch on a separate clean installation.
+- In airplane mode play each mode, search in Study, review errors and check audio, focus, back, rotation, gesture bars, keyboard, rapid drags and resume timing.
+- Export on Windows and restore on Android, then reverse. Cancel a preview and try corrupt JSON. Verify settings, goals and records, reopen and recover the previous profile. Keep external copies.
+- Inspect launcher masks and themed icons. Check real 16 KB hardware, network behavior, permissions and native file dialogs. Rebuild Android from reviewed HEAD before production.
+- Approve branding, author credit, privacy/contact, listing, dependency notices, code license and signing plan separately.
+
 ## M4
 
 Stacked on PR #4 at `cddd290`. See [verification](current-state.md) and [learning rules](../specifications/gameplay.md#m4-learning-rules). Keep the M3 base until integration.
