@@ -1970,7 +1970,7 @@ dependencies = [
 
 [[package]]
 name = "geo-import"
-version = "0.1.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "geo",
  "guesser-core",
@@ -2277,17 +2277,18 @@ dependencies = [
 
 [[package]]
 name = "guesser-app"
-version = "0.1.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "dioxus",
  "getrandom 0.2.17",
  "guesser-core",
+ "rfd",
  "web-sys",
 ]
 
 [[package]]
 name = "guesser-core"
-version = "0.1.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "rand 0.8.8",
  "serde",
