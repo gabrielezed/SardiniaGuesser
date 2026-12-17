@@ -5,6 +5,7 @@ param(
     [int] $DriverPort = 18774,
     [switch] $SyntheticOnly,
     [switch] $Classic,
+    [switch] $Learning,
     [switch] $Expansion,
     [switch] $ReviewAtlas,
     [string] $ScreenshotDirectory,
@@ -92,7 +93,7 @@ try {
     }
     $session = "/session/$($start.sessionId)"
     "Firefox $($start.capabilities.browserVersion) (headless)"
-    $entry = if ($ReviewAtlas) { 'atlas.html' } elseif ($Classic) { '?dev=seeded' } elseif ($Expansion) { '' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
+    $entry = if ($ReviewAtlas) { 'atlas.html' } elseif ($Classic) { '?dev=seeded' } elseif ($Expansion -or $Learning) { '' } elseif ($SyntheticOnly) { '?dev=m0' } else { '?dev=m1' }
     Invoke-Driver POST "$session/url" @{ url = "$web/$entry" } | Out-Null
     Invoke-Driver POST "$session/timeouts" @{ implicit = 15000 }
     $elementKey = 'element-6066-11e4-a52e-4f735466cecf'
@@ -250,12 +251,103 @@ return null;
         }) } | Out-Null
     }
 
-    if ($Classic -or $Expansion) {
+    if ($Classic -or $Expansion -or $Learning) {
         $atlas = Get-Content (Join-Path $PSScriptRoot '../data/runtime/sardinia-2026.json') -Raw | ConvertFrom-Json
     }
 
+    if ($Learning) {
+        function Set-Control([string] $Selector, [string] $Value, [string] $Event = 'change') {
+            Invoke-Script 'const e=document.querySelector(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event(arguments[2],{bubbles:true}))' @($Selector,$Value,$Event)
+        }
+        function Assert-Layout {
+            Wait-For 'return document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight' 'Study layout overflow'
+        }
+        $menu = 'return !!document.querySelector("#mode-study")'
+        Wait-For $menu 'Menu unavailable'
+        $history = Get-Content (Join-Path $PSScriptRoot '../data/runtime/historical-sardinia-2026.json') -Raw | ConvertFrom-Json
+        # A schema 1 fixture with no language field. Only test-origin storage is used.
+        Invoke-Script @"
+const ids=arguments[0],dataset=arguments[1];
+const games=[0,1,2].map(n=>({
+ id:'test-'+n,key:{scope:{mode:'Classic',historical:false,areas:[1,2,3,4,5,6,7,8]},dataset,rules:1},
+ review:false,date:'2026-12-1'+n,millis:51000,
+ answers:ids.filter((id,i)=>n===2 || i%3===0).map((id,i)=>[{origin:null,id},i%5!==0])
+}));
+localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:{motion:false,sound:false,volume:22},games}));
+"@ @(@($atlas.municipalities | Select-Object -First 270 -ExpandProperty id), "$($atlas.provenance.reference_date) / $($history.version)")
+        foreach ($lang in 'it','en') {
+            Open-GameViewport 390 844 ''
+            Wait-For $menu 'Mobile menu unavailable'
+            Click-Element '#settings'
+            Set-Control '#language' $lang
+            Wait-For "return document.querySelector('.shell').lang==='$lang' && JSON.parse(localStorage.getItem('sardiniaguesser.player')).settings.language==='$lang'" 'Language not saved'
+            Save-Screenshot "phone-settings-$lang"
+            Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
+            Open-GameViewport 390 844 ''
+            Wait-For "return document.querySelector('.shell')?.lang==='$lang'" 'Language did not persist'
+            Save-Screenshot "phone-menu-$lang"
+            $before = Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")'
+            Click-Element '#mode-study'
+            Wait-For 'return document.querySelectorAll(".map-names text").length>1' 'Labels missing'
+            Assert-Layout
+            Save-Screenshot "phone-island-$lang"
+            Set-Control '#search' 'cAGLiari' 'input'
+            Wait-For 'return document.querySelectorAll(".matches button").length>=2' 'Multi-layer lookup failed'
+            Click-Element '.matches button'
+            Wait-For 'return document.querySelector(".card h1")?.textContent==="Cagliari" && !document.querySelector("#study-map g").getAttribute("transform").includes("scale(1)")' 'Search framing failed'
+            Wait-For 'return Array.from(document.querySelectorAll(".map-names text")).some(t=>t.textContent==="Cagliari") && Array.from(document.querySelectorAll(".map-names text")).every(t=>{
+                const path=document.getElementById(t.dataset.place);
+                const xy=new DOMPoint(+t.getAttribute("x"),+t.getAttribute("y")).matrixTransform(t.getScreenCTM()).matrixTransform(path.getScreenCTM().inverse());
+                return path.isPointInFill(xy);
+            })' 'Misplaced map label'
+            Save-Screenshot "phone-study-$lang"
+            Click-Element '.members button'
+            Wait-For 'return document.querySelector(".card h1")?.textContent!=="Cagliari"' 'Neighbour did not change'
+            Set-Control '#layer' '1'
+            Wait-For 'return document.querySelectorAll("#study-map path").length===8' 'Province outlines missing'
+            Save-Screenshot "phone-provinces-$lang"
+            Set-Control '#search' 'romangia' 'input'
+            Click-Element '.matches button'
+            Wait-For 'return document.querySelectorAll(".members button").length===2' 'Region membership incorrect'
+            Click-Element '#area-borders'
+            Wait-For 'return document.querySelector("#area-34")?.checked' 'Scope not preserved'
+            if ($before -ne (Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")')) {throw 'Study changed player data'}
+            Click-Element '.back'
+            Click-Element '#records'
+            Click-Element '#goals'
+            Wait-For 'return document.querySelectorAll(".earned").length>0' 'No migrated goals'
+            Save-Screenshot "phone-goals-$lang"
+            Click-Element '.categories button:nth-child(5)'
+            Wait-For 'return document.querySelectorAll(".goal").length===84' 'Missing area goals'
+            Set-Control '#goal-area' '34'
+            Wait-For 'return document.querySelectorAll(".goal").length===2' 'Goal filter failed'
+            Click-Element '.back'
+            Click-Element '#mastery'
+            Wait-For 'return ["Mastered","Recognized","Review","Unseen"].every(c=>document.querySelector("path."+c))' 'Missing mastery levels'
+            Assert-Layout
+            Save-Screenshot "phone-mastery-$lang"
+            Set-Control '#layer' '3'
+            Wait-For 'return document.querySelectorAll("#study-map path").length===42' 'Historical aggregates missing'
+            Click-Element '#practice'
+            Wait-For 'return !!document.querySelector("#target") && /Review|Ripasso/.test(document.querySelector(".counter").textContent)' 'Targeted practice failed'
+            Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
+        }
+        foreach ($size in @(@(1440,900),@(844,390))) {
+            Open-GameViewport $size[0] $size[1] ''
+            Click-Element '#mode-study'
+            Set-Control '#search' 'CITTA METROPOLITANA' 'input'
+            Wait-For 'return document.querySelectorAll(".matches button").length===2' 'Accent folding failed'
+            Click-Element '.matches button'
+            Wait-For 'return !!document.querySelector(".card h1")' 'Missing territory card'
+            Assert-Layout
+            Save-Screenshot "phone-wide-$($size[0])"
+            Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
+        }
+        'PASS: offline study, locale switch, legacy profile, mastery, goals and review'
+        return
+    }
     if ($Expansion) {
-        $menu = 'return document.querySelectorAll(".mode-list button").length === 4;'
+        $menu = 'return document.querySelectorAll(".mode-list button").length === 5;'
         Wait-For $menu 'Menu unavailable'
         $history = Get-Content (Join-Path $PSScriptRoot '../data/runtime/historical-sardinia-2026.json') -Raw | ConvertFrom-Json
         Open-GameViewport 390 844 ''
@@ -281,7 +373,7 @@ return null;
         Click-Element '#next-question'
         Wait-For 'return !!document.querySelector(".record") && document.querySelector(".points").textContent.includes("100");' 'Summary or record incorrect'
         Click-Element '#review'
-        Wait-For 'return document.querySelector(".counter")?.textContent.includes("Ripasso")' 'Review failed'
+        Wait-For 'return document.querySelector(".counter")?.textContent.match(/Ripasso|Review/)' 'Review failed'
         if ((Invoke-Script 'return document.querySelector("#target").textContent') -ne $name) {throw 'Review target changed'}
         Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
         Open-GameViewport 390 844 ''
