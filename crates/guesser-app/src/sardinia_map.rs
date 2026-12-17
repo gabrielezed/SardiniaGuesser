@@ -1,3 +1,4 @@
+use crate::tr;
 use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
@@ -78,7 +79,7 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
             id: "sardinia-map",
             class: if interaction.is_some() { "atlas-map quiz-map" } else { "atlas-map" },
             role: if interactive { "group" } else { "img" },
-            "aria-label": if interaction.is_some() { "Confini comunali della Sardegna" } else { "Municipal boundaries of Sardinia" },
+            "aria-label": if interaction.is_some() { tr().town_map } else { "Municipal boundaries of Sardinia" },
             view_box: "{view_box}",
             preserve_aspect_ratio: "xMidYMid meet",
             g { id: "municipal-boundaries",
@@ -112,7 +113,7 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
                                 fill_rule: "evenodd",
                                 vector_effect: "non-scaling-stroke",
                                 role: select.map(|_| "button"),
-                                "aria-label": select.map(|_| "Seleziona territorio"),
+                                "aria-label": select.map(|_| tr().select),
                                 tabindex: select.map(|_| "0"),
                                 onclick: move |_| {
                                     if let Some(select) = select {

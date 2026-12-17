@@ -1,9 +1,11 @@
 use crate::*;
 fn time(ms: u64) -> String {
-    format!("{}:{:02},{:01}", ms / 60000, ms / 1000 % 60, ms / 100 % 10)
-}
-fn percent(value: f64) -> String {
-    format!("{:.1}%", value).replace('.', ",")
+    decimal(format!(
+        "{}:{:02}.{:01}",
+        ms / 60000,
+        ms / 1000 % 60,
+        ms / 100 % 10
+    ))
 }
 
 #[component]
@@ -32,33 +34,33 @@ pub fn End(record: bool) -> Element {
                 }
                 h1 {
                     if game.review {
-                        "Ripasso concluso"
+                        {tr().review_end}
                     } else {
-                        "Partita conclusa"
+                        {tr().end}
                     }
                 }
                 p { "{area_name(&game.key.scope)}" }
-                strong { class: "points", "{s.points()} punti" }
+                strong { class: "points", {param(tr().points,num(s.points()))} }
                 if record {
-                    div { class: "record", "Nuovo record personale" }
+                    div { class: "record", {tr().new_best} }
                 }
             }
             div { class: "stats",
-                Stat { label: "Precisione", value: percent(s.accuracy()) }
-                Stat { label: "Tempo", value: time(game.millis) }
-                Stat { label: "Migliore serie", value: s.best.to_string() }
+                Stat { label: tr().accuracy, value: percent(s.accuracy()) }
+                Stat { label: tr().time, value: time(game.millis) }
+                Stat { label: tr().best, value: s.best.to_string() }
                 Stat {
-                    label: "Territori al primo colpo",
+                    label: tr().first,
                     value: format!("{} / {}", s.correct, s.evaluated),
                 }
             }
             if game.key.scope.mode == Mode::Borders {
                 p {
-                    "Tutti i {s.evaluated} confinanti indicati sono stati trovati, inclusi i tentativi successivi."
+                    {param(tr().all_found,num(s.evaluated))}
                 }
             }
             details {
-                summary { "Territori della partita" }
+                summary { {tr().round} }
                 for (target, hit) in &game.answers {
                     {
                         let town = |id| {
@@ -87,9 +89,9 @@ pub fn End(record: bool) -> Element {
                                 }
                                 "{name} · "
                                 if *hit {
-                                    strong { class: "success", "Giusto" }
+                                    strong { class: "success", {tr().right} }
                                 } else {
-                                    strong { class: "error", "Errore iniziale" }
+                                    strong { class: "error", {tr().miss} }
                                 }
                             }
                         }
@@ -98,18 +100,18 @@ pub fn End(record: bool) -> Element {
             }
             div { class: "actions",
                 button { class: "primary", onclick: move |_| p.start(false),
-                    "Rigioca con le stesse aree"
+                    {tr().replay}
                 }
                 button {
                     id: "review",
                     disabled: s.correct == s.evaluated,
                     onclick: move |_| p.start(true),
-                    "Ripassa gli errori ({s.evaluated-s.correct})"
+                    {param(tr().review,s.evaluated-s.correct)}
                 }
                 if game.key.scope.mode != Mode::Subregions {
-                    button { onclick: move |_| p.go(Page::Setup), "Cambia aree" }
+                    button { onclick: move |_| p.go(Page::Setup), {tr().change} }
                 }
-                button { onclick: move |_| p.go(Page::Home), "Torna alle modalità" }
+                button { onclick: move |_| p.go(Page::Home), {tr().home} }
             }
         }
     }
@@ -123,10 +125,17 @@ pub fn Preferences() -> Element {
     let version = env!("CARGO_PKG_VERSION");
     rsx! {
         main {
-            Bar { label: "Impostazioni",
+            Bar { label: tr().settings,
                 span {}
             }
-            h1 { "Esperienza di gioco" }
+            h1 { {tr().experience} }
+            label { class:"area", {tr().language}
+             select {id:"language", value:if english(){"en"}else{"it"}, onchange:move |e|{
+              p.profile.write().settings.language=Some(e.value()); p.save();
+             },
+             option{value:"it","Italiano"} option{value:"en","English"}
+             }
+            }
             label { class: "area",
                 input {
                     id: "sound",
@@ -137,10 +146,10 @@ pub fn Preferences() -> Element {
                         p.save();
                     },
                 }
-                "Effetti sonori"
+                {tr().sound}
             }
             label { class: "area",
-                "Volume · {s.volume}%"
+                {tr().volume} " · {s.volume}%"
                 input {
                     r#type: "range",
                     min: "0",
@@ -165,26 +174,26 @@ pub fn Preferences() -> Element {
                         p.save();
                     },
                 }
-                "Animazioni"
+                {tr().motion}
             }
-            h2 { "Cartografia" }
+            h2 { {tr().maps} }
             p {
-                "Confini e denominazioni "
+                {tr().source}
                 a { href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/", "ISTAT" }
-                " · 1 gennaio 2026. Adattamento di SardiniaGuesser, licenza "
+                {tr().license}
                 a { href: "{p.maps.atlas.provenance.license_url}", "CC BY 4.0" }
                 "."
             }
             p {
-                "Le 42 subregioni sono indicative. A ogni comune è assegnata un’area convenzionale, unendo i territori comunali contemporanei. I confini storici reali possono variare."
+                {tr().method}
             }
-            small { "SardiniaGuesser v{version} · Atlante {p.maps.history.version}" }
-            h2 { "Dati personali" }
-            p { "Partite e preferenze restano su questo dispositivo." }
+            small { "SardiniaGuesser v{version} · " {tr().atlas} " {p.maps.history.version}" }
+            h2 { {tr().data} }
+            p { {tr().local} }
             if confirm() {
-                strong { "Eliminare tutti i record, i progressi e lo storico?" }
+                strong { {tr().delete} }
                 nav {
-                    button { onclick: move |_| confirm.set(false), "Annulla" }
+                    button { onclick: move |_| confirm.set(false), {tr().cancel} }
                     button {
                         class: "error",
                         id: "confirm",
@@ -194,7 +203,7 @@ pub fn Preferences() -> Element {
                             p.save();
                             confirm.set(false);
                         },
-                        "Sì, elimina tutto"
+                        {tr().confirm}
                     }
                 }
             } else {
@@ -202,7 +211,7 @@ pub fn Preferences() -> Element {
                     id: "reset",
                     disabled: p.profile.read().games.is_empty(),
                     onclick: move |_| confirm.set(true),
-                    "Azzera statistiche"
+                    {tr().reset}
                 }
             }
         }
@@ -234,44 +243,44 @@ pub fn Records() -> Element {
     let matches = |k: &RecordKey| area().is_empty() || area() == area_name(&k.scope);
     rsx! {
         main { class: "records",
-            Bar { label: "I miei record",
+            Bar { label: tr().progress,
                 span {}
             }
-            h1 { "I tuoi progressi" }
+            h1 { {tr().overview} }
             div { class: "stats",
-                Stat { label: "Partite concluse", value: games.len().to_string() }
+                Stat { label: tr().completed, value: games.len().to_string() }
                 Stat {
-                    label: "Precisione",
+                    label: tr().accuracy,
                     value: if games.is_empty() { "—".to_string() } else { percent(totals.accuracy()) },
                 }
-                Stat { label: "Migliore serie", value: totals.best.to_string() }
-                Stat { label: "Comuni", value: format!("{} / 377", towns.len()) }
+                Stat { label: tr().best, value: totals.best.to_string() }
+                Stat { label: tr().towns, value: format!("{} / {}", towns.len(),p.maps.atlas.municipalities().len()) }
                 Stat {
-                    label: "Subregioni",
-                    value: format!("{} / 42", regions.len()),
+                    label: tr().regions,
+                    value: format!("{} / {}",regions.len(),p.maps.history.approved_regions().count()),
                 }
             }
             if games.is_empty() {
-                p { "Completa la prima partita per vedere qui i tuoi record." }
+                p { {tr().empty} }
             } else {
-                h2 { "Record personali" }
+                h2 { {tr().records} }
                 nav {
                     select {
-                        aria_label: "Modalità",
+                        aria_label: tr().mode,
                         onchange: move |e| {
                             mode.set(e.value());
                             area.set(String::new())
                         },
-                        option { value: "", "Tutte le modalità" }
+                        option { value: "", {tr().all_modes} }
                         for m in MODES {
                             option { value: title(m), "{title(m)}" }
                         }
                     }
                     select {
-                        aria_label: "Aree",
+                        aria_label: tr().areas,
                         value: area(),
                         onchange: move |e| area.set(e.value()),
-                        option { value: "", "Tutte le aree" }
+                        option { value: "", {tr().all_areas} }
                         for name in filtered
                             .iter()
                             .map(|(k, _)| area_name(&k.scope))
@@ -282,19 +291,19 @@ pub fn Records() -> Element {
                     }
                 }
                 if !filtered.iter().any(|(k, _)| matches(k)) {
-                    p { "Nessun record per questa selezione." }
+                    p { {tr().none} }
                 }
                 for (key, b) in filtered.into_iter().filter(|(k, _)| matches(k)) {
                     article {
                         strong { "{title(key.scope.mode)} · {area_name(&key.scope)}" }
                         if key.dataset != version || key.rules != 1 {
-                            small { "Atlante {key.dataset} · Regole {key.rules}" }
+                            small { {tr().atlas} " {key.dataset} · " {tr().rules} " {key.rules}" }
                         }
                         p {
-                            "{b.points} punti · {percent(b.accuracy)} in {time(b.time)} · Serie {b.streak}"
+                            {param(tr().points,num(b.points))} " · {percent(b.accuracy)} · {time(b.time)} · " {param(tr().streak,b.streak)}
                         }
                         small {
-                            "Tempo perfetto: "
+                            {tr().perfect_time}
                             if let Some(t) = b.perfect {
                                 "{time(t)}"
                             } else {
@@ -303,32 +312,32 @@ pub fn Records() -> Element {
                         }
                     }
                 }
-                h2 { "Ultime partite" }
+                h2 { {tr().recent} }
                 for g in games.iter().rev().take(5) {
                     article {
                         strong {
                             if g.review {
-                                "Ripasso · "
+                                {tr().review_prefix}
                             }
                             "{title(g.key.scope.mode)} · {area_name(&g.key.scope)}"
                         }
                         small {
-                            "{g.date.get(..10).unwrap_or_default()} · {g.score().points()} pt · {percent(g.score().accuracy())} · {time(g.millis)}"
+                            "{date(&g.date)} · {num(g.score().points())} pt · {percent(g.score().accuracy())} · {time(g.millis)}"
                         }
                     }
                 }
             }
-            h2 { "Padronanza geografica" }
+            h2 { {tr().mastery} }
             p {
-                "Comuni riconosciuti al primo tentativo almeno una volta, anche nei ripassi. È il progresso registrato dal gioco, non una misura della conoscenza permanente."
+                {tr().explain}
             }
             for historical in [false, true] {
                 details {
                     summary {
                         if historical {
-                            "Subregioni storiche"
+                            {tr().history}
                         } else {
-                            "Province e città metropolitane"
+                            {tr().administrative}
                         }
                     }
                     for (id, name) in areas(historical, p.maps) {

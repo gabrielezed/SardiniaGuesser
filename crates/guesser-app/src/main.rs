@@ -1,3 +1,5 @@
+mod i18n;
+use i18n::*;
 #[cfg(feature = "dev-fixtures")]
 mod fixture;
 #[cfg(feature = "dev-fixtures")]
@@ -197,6 +199,8 @@ fn GameNavigation() -> Element {
     let mut ready = use_signal(|| false);
     let mut profile = use_signal(Profile::default);
     let mut blocked = use_signal(|| false);
+    let mut system = use_signal(String::new);
+    use_context_provider(|| system);
     let player = Player {
         page: use_signal(|| Page::Home),
         profile,
@@ -243,11 +247,17 @@ fn GameNavigation() -> Element {
             }
             Err(_) => blocked.set(true),
         }
+        system.set(
+            document::eval("return navigator.language || 'it'")
+                .join::<String>()
+                .await
+                .unwrap_or_default(),
+        );
         ready.set(true);
     });
     if !ready() {
         return rsx! {
-            main { "Apertura atlante…" }
+            main { "SardiniaGuesser…" }
         };
     }
     let s = profile.read().settings.clone();
@@ -255,16 +265,17 @@ fn GameNavigation() -> Element {
     rsx! {
         div {
             class: if cfg!(target_os = "android") { "shell android" } else { "shell" },
+            lang: if english() {"en"}else{"it"},
             "data-sound": "{s.sound}",
             "data-volume": "{s.volume}",
             "data-motion": "{s.motion}",
             if blocked() && page != Page::Play {
                 p { role: "alert",
-                    "Profilo locale non disponibile o incompatibile. Modifiche solo in memoria."
+                    {tr().storage}
                 }
             }
             if (player.failed)() {
-                p { role: "alert", "Avvio non riuscito. Riprova." }
+                p { role: "alert", {tr().failed} }
             }
             match page {
                 Page::Home => rsx! {

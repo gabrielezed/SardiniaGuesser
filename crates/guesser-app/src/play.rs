@@ -44,7 +44,7 @@ pub fn Play() -> Element {
     let run = lock.as_ref().unwrap();
     let Some(q) = run.prompt() else {
         return rsx! {
-            main { "Risultati…" }
+            main { {tr().results_wait} }
         };
     };
     let mode = run.game.key.scope.mode;
@@ -104,7 +104,7 @@ pub fn Play() -> Element {
             Bar { label: title(mode), playing: true,
                 span { class: "counter",
                     if run.game.review {
-                        "Ripasso · "
+                        {tr().review_prefix}
                     }
                     "{number} / {run.total}"
                 }
@@ -115,17 +115,17 @@ pub fn Play() -> Element {
             section { class: "prompt", aria_live: "polite",
                 small {
                     if let Some(origin) = origin {
-                        "Da {origin}"
+                        {param(tr().from,origin)}
                     } else if regions {
-                        "Trova la subregione"
+                        {tr().find_region}
                     } else {
-                        "Trova il comune"
+                        {tr().find_town}
                     }
                 }
                 h1 { id: "target", tabindex: "-1", "{name}" }
                 div { class: "score",
-                    span { "{score.points()} punti" }
-                    span { class: if score.streak > 1 { "hot" } else { "" }, "Serie {score.streak}" }
+                    span { {param(tr().points,num(score.points()))} }
+                    span { class: if score.streak > 1 { "hot" } else { "" }, {param(tr().streak,score.streak)} }
                 }
             }
             div { class: "map", key: "{map_key}",
@@ -137,21 +137,21 @@ pub fn Play() -> Element {
             }
             div { class: "camera",
                 button {
-                    aria_label: "Riduci",
+                    aria_label: tr().out,
                     onclick: move |_| {
                         document::eval("player.step(0.7)");
                     },
                     Icon { name: "minus" }
                 }
                 button {
-                    aria_label: "Ingrandisci",
+                    aria_label: tr().zoom_in,
                     onclick: move |_| {
                         document::eval("player.step(1.43)");
                     },
                     Icon { name: "plus" }
                 }
                 button {
-                    aria_label: "Ripristina inquadratura",
+                    aria_label: tr().reset_frame,
                     onclick: move |_| {
                         document::eval("player.reset()");
                     },
@@ -160,9 +160,9 @@ pub fn Play() -> Element {
                 if !regions {
                     button { id: "frame", onclick: move |_| whole.toggle(),
                         if whole() {
-                            "Area di gioco"
+                            {tr().play_area}
                         } else {
-                            "Tutta l’isola"
+                            {tr().island}
                         }
                     }
                 }
@@ -174,13 +174,13 @@ pub fn Play() -> Element {
                         id: "answer-feedback",
                         if hit {
                             if q.retry {
-                                "Trovato · 0 pt"
+                                {tr().found}
                             } else {
-                                "Corretto! +100"
+                                {tr().correct}
                             }
                         } else {
-                            "Errore · 0 pt"
-                            small { "Soluzione tratteggiata" }
+                            {tr().wrong}
+                            small { {tr().solution} }
                         }
                     }
                     button {
@@ -192,20 +192,20 @@ pub fn Play() -> Element {
                         onkeydown: stop_repeated_activation,
                         onclick: move |_| advance(p, q),
                         if retry {
-                            "Riprova"
+                            {tr().retry}
                         } else if last {
-                            "Risultati"
+                            {tr().results}
                         } else {
-                            "Avanti"
+                            {tr().next}
                         }
                         Icon { name: "next" }
                     }
                 } else {
                     span {
                         if q.retry {
-                            "Riprova a trovare il confinante"
+                            {tr().retry_hint}
                         } else {
-                            "Seleziona il territorio sulla mappa"
+                            {tr().select_hint}
                         }
                     }
                 }
@@ -224,7 +224,7 @@ fn RegionMap(q: Prompt, choose: EventHandler<u32>) -> Element {
             id: "historical-map",
             class: "quiz-map",
             role: "group",
-            "aria-label": "Subregioni della Sardegna",
+            "aria-label": tr().region_map,
             view_box: frame,
             g {
                 for region in data.approved_regions() {
@@ -248,7 +248,7 @@ fn RegionMap(q: Prompt, choose: EventHandler<u32>) -> Element {
                                     vector_effect: "non-scaling-stroke",
                                     role: enabled,
                                     tabindex: enabled.map(|_| "0"),
-                                    "aria-label": enabled.map(|_| "Seleziona territorio"),
+                                    "aria-label": enabled.map(|_| tr().select),
                                     onclick: move |_| {
                                         if enabled.is_some() {
                                             choose.call(id)
