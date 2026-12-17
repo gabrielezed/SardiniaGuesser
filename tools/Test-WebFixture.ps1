@@ -612,7 +612,7 @@ return [...map.querySelectorAll('.active')].every(path => {
             $asset = Get-Content (Join-Path $PSScriptRoot '../data/runtime/sardinia-2026.json') -Raw | ConvertFrom-Json
             ConvertTo-Json @{projected_bounds = $asset.projected_bounds} -Compress
         }
-        $defaultMap = 'return document.querySelector("#start-game") !== null;'
+        $defaultMap = 'return document.querySelectorAll("#sardinia-map path[id^=municipality-]").length === 377;'
         Wait-For $defaultMap 'The embedded atlas did not load 377 municipality paths'
         Invoke-Driver POST "$session/window/rect" @{width = 1440; height = 1000} | Out-Null
         $resetView = Invoke-Script 'return document.querySelector("#sardinia-map").getAttribute("viewBox");'
