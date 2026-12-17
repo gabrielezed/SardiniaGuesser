@@ -6,6 +6,7 @@ param(
     [switch] $SyntheticOnly,
     [switch] $Classic,
     [switch] $Learning,
+    [string] $Locale = 'it-IT',
     [switch] $Expansion,
     [switch] $ReviewAtlas,
     [string] $ScreenshotDirectory,
@@ -88,7 +89,7 @@ try {
     $start = Invoke-Driver POST '/session' @{
         capabilities = @{ alwaysMatch = @{
             browserName = 'firefox'
-            'moz:firefoxOptions' = @{ args = @('-headless') }
+            'moz:firefoxOptions' = @{ args = @('-headless'); prefs = @{ 'intl.accept_languages' = $Locale } }
         } }
     }
     $session = "/session/$($start.sessionId)"
@@ -252,6 +253,8 @@ return null;
     }
 
     if ($Expansion -or $Learning) {
+        $expected = if ($Locale -like 'en-*') { 'en' } else { 'it' }
+        Wait-For "return document.querySelector('#skip') && document.querySelector('.shell').lang==='$expected'" 'Wrong first guide locale'
         Click-Element '#skip'
         Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player"))?.settings.tutorial_seen' 'Tutorial dismissal lost'
     }
@@ -297,6 +300,13 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
             Open-GameViewport 390 780 ''
             Wait-For "return document.querySelector('.shell')?.lang==='$lang'" 'Language did not persist'
+            Wait-For 'return [...document.querySelectorAll(".mode-list button")].map(b=>b.id).join() === "mode-historical,mode-classic,mode-subregions,mode-borders,mode-study"' 'Mode order'
+            $label = if ($lang -eq 'it') { 'Istituzionale' } else { 'Administrative' }
+            Wait-For "return document.querySelector('#mode-classic strong').textContent==='$label'" 'Mode name'
+            Invoke-Driver POST "$session/actions" @{ actions = @(@{
+                type = 'pointer'; id = 'menu-mouse'; parameters = @{ pointerType = 'mouse' }
+                actions = @(@{type='pointerMove';x=10;y=10;duration=0;origin='viewport'})
+            }) } | Out-Null
             Save-Screenshot "phone-menu-$lang"
             $before = Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")'
             Click-Element '#mode-study'
@@ -330,8 +340,11 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             Click-Element '#area-borders'
             Wait-For 'return document.querySelector("#area-34")?.checked' 'Scope not preserved'
             if ($before -ne (Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")')) {throw 'Study changed player data'}
+            Invoke-Script 'player.back()'
+            Wait-For 'return !!document.querySelector("#search")' 'Study origin lost'
             Click-Element '.back'
             Click-Element '#records'
+            Wait-For "return document.querySelector('.records').textContent.includes('$label') && JSON.parse(localStorage.getItem('sardiniaguesser.player')).games[0].key.scope.mode==='Classic'" 'Legacy record label'
             Save-Screenshot "phone-progress-$lang"
             Click-Element '#goals'
             Wait-For 'return document.querySelectorAll(".earned").length>0' 'No migrated goals'
@@ -350,6 +363,12 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             Click-Element '#practice'
             Wait-For 'return !!document.querySelector("#target") && /Review|Ripasso/.test(document.querySelector(".counter").textContent)' 'Targeted practice failed'
             Save-Screenshot "phone-practice-$lang"
+            Invoke-Script 'player.back()'
+            Click-Element '#abandon'
+            Wait-For 'return !!document.querySelector("#layer")' 'Mastery origin lost'
+            Invoke-Script 'player.back()'
+            Wait-For 'return !!document.querySelector("#goals")' 'Progress origin lost'
+            if ($before -ne (Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")')) {throw 'Abandon changed profile'}
             Wait-For 'return performance.getEntriesByType("resource").every(r=>new URL(r.name).origin===location.origin)' 'Unexpected external resource'
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
         }
@@ -394,9 +413,24 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         Click-Element '#next-question'
         Wait-For 'return !!document.querySelector(".record") && document.querySelector(".points").textContent.includes("100");' 'Summary or record incorrect'
         Wait-For 'return !!document.querySelector(".notice")' 'First game goal not announced'
+        Invoke-Script 'player.back()'
+        Wait-For 'return document.querySelector("#area-34")?.checked' 'Results lost scope'
+        Click-Element '#start-game'
+        $name = Invoke-Script 'return document.querySelector("#target").textContent'
+        $other = $atlas.municipalities | Where-Object { $_.id -in $members -and $_.name -ne $name }
+        Click-MapPath "municipality-$($other.id)" 'touch'
+        Click-Element '#next-question'
+        Click-MapPath "municipality-$($other.id)" 'touch'
+        Click-Element '#next-question'
         Click-Element '#review'
         Wait-For 'return document.querySelector(".counter")?.textContent.match(/Ripasso|Review/)' 'Review failed'
         if ((Invoke-Script 'return document.querySelector("#target").textContent') -ne $name) {throw 'Review target changed'}
+        Invoke-Script 'player.back()'
+        Click-Element '#continue'
+        Wait-For 'return !document.querySelector("#leave[open]") && !!document.querySelector("#target")' 'Review not preserved'
+        Invoke-Script 'player.back()'
+        Click-Element '#abandon'
+        Wait-For 'return document.querySelector("#area-34")?.checked && JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===2' 'Review abandonment wrote history'
         Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
         Open-GameViewport 390 780 ''
         Click-Element '#records'
@@ -416,7 +450,13 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         Click-MapPath "municipality-$($item.id)" 'touch'
         Wait-For 'return !!document.querySelector(".correct")' 'Neighbour not found'
         if ($pos -ne (Invoke-Script 'return document.querySelector(".map").getBoundingClientRect().height')) {throw 'Map moved after answer'}
+        Invoke-Script 'player.step(1.5);window.beforeLeave=document.querySelector(".game").innerHTML'
         Click-Element '.back'
+        Wait-For 'return !!document.querySelector("#leave[open]")' 'No confirmation'
+        Invoke-Script 'player.back()'
+        Wait-For 'return document.querySelector(".game").innerHTML===beforeLeave' 'Game or camera changed'
+        Invoke-Script 'player.back()'
+        Click-Element '#abandon'
         Click-Element '.back'
         Click-Element '#mode-subregions'
         Click-Element '#start-game'
@@ -425,13 +465,18 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         $item = $history.regions | Where-Object name -eq $target
         Click-MapPath "region-$($item.id)" 'touch'
         Wait-For 'return !!document.querySelector(".correct")' 'Region not found'
+        Invoke-Script 'player.step(1.5);window.beforeLeave=document.querySelector(".game").innerHTML'
         Click-Element '.back'
+        Wait-For 'return !!document.querySelector("#leave[open]")' 'No confirmation'
+        Invoke-Script 'player.back()'
+        Wait-For 'return document.querySelector(".game").innerHTML===beforeLeave' 'Game or camera changed'
+        Invoke-Script 'player.back()'
+        Click-Element '#abandon'
         Click-Element '.back'
         Click-Element '#settings'
         Click-Element '#guide'
         Save-Screenshot 'phone-guide'
-        Click-Element '#ready'
-        Click-Element '#settings'
+        Invoke-Script 'player.back()'
         Click-Element '#about'
         Save-Screenshot 'phone-about'
         Click-Element '.back'
@@ -444,10 +489,10 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             this.onchange();
         };'
         Click-Element '#export'
-        Wait-For 'return window.backup && JSON.parse(backup).profile.games.length===1' 'Export failed'
+        Wait-For 'return window.backup && JSON.parse(backup).profile.games.length===2' 'Export failed'
         Invoke-Script 'window.selected="{"'
         Click-Element '#import'
-        Wait-For 'return !document.querySelector("#import").disabled && !document.querySelector("#replace") && JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===1' 'Invalid import wrote data'
+        Wait-For 'return !document.querySelector("#import").disabled && !document.querySelector("#replace") && JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===2' 'Invalid import wrote data'
         Click-Element '#reset'
         Click-Element '#confirm'
         Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===0' 'Explicit reset failed'
@@ -456,7 +501,7 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         Wait-For 'return !!document.querySelector("#replace") && JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===0' 'Import before confirmation'
         Save-Screenshot 'phone-confirm'
         Click-Element '#replace'
-        Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===1' 'Restore failed'
+        Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===2' 'Restore failed'
         Click-Element '#undo'
         Click-Element '#replace'
         Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===0' 'Recovery failed'
@@ -545,6 +590,10 @@ return [...map.querySelectorAll('.active')].every(path => {
                     !!document.querySelector('#municipality-$($second.id).revealed');" 'Incorrect choice did not reveal the correct polygon'
                 Save-Screenshot 'classic-desktop-feedback'
                 Click-Element '.back'
+                Click-Element '#continue'
+                Wait-For 'return !!document.querySelector("#answer-feedback")' 'Lost feedback'
+                Click-Element '.back'
+                Click-Element '#abandon'
                 Wait-For 'return document.querySelector("#area-1")?.checked && document.querySelector("#area-7")?.checked &&
                     !document.querySelector("#sardinia-map :is(.correct,.wrong,.revealed)");' 'Return did not preserve the areas or clear the feedback'
                 Save-Screenshot 'classic-desktop-areas'
