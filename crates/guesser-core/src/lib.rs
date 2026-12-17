@@ -26,6 +26,7 @@ pub mod borders;
 pub mod classic;
 pub mod geography;
 pub mod historical;
+pub mod learning;
 pub mod play;
 pub mod progress;
 pub mod subregions;
