@@ -251,6 +251,10 @@ return null;
         }) } | Out-Null
     }
 
+    if ($Expansion -or $Learning) {
+        Click-Element '#skip'
+        Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player"))?.settings.tutorial_seen' 'Tutorial dismissal lost'
+    }
     if ($Classic -or $Expansion -or $Learning) {
         $atlas = Get-Content (Join-Path $PSScriptRoot '../data/runtime/sardinia-2026.json') -Raw | ConvertFrom-Json
     }
@@ -276,14 +280,22 @@ const games=[0,1,2].map(n=>({
 localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:{motion:false,sound:false,volume:22},games}));
 "@ @(@($atlas.municipalities | Select-Object -First 270 -ExpandProperty id), "$($atlas.provenance.reference_date) / $($history.version)")
         foreach ($lang in 'it','en') {
-            Open-GameViewport 390 844 ''
+            Open-GameViewport 390 780 ''
             Wait-For $menu 'Mobile menu unavailable'
             Click-Element '#settings'
             Set-Control '#language' $lang
             Wait-For "return document.querySelector('.shell').lang==='$lang' && JSON.parse(localStorage.getItem('sardiniaguesser.player')).settings.language==='$lang'" 'Language not saved'
             Save-Screenshot "phone-settings-$lang"
+            Click-Element '#about'
+            Save-Screenshot "phone-about-$lang"
+            Click-Element '.back'
+            Click-Element '#guide'
+            Save-Screenshot "phone-guide-$lang"
+            Click-Element '#ready'
+            Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===3' 'Guide changed the ledger'
+
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
-            Open-GameViewport 390 844 ''
+            Open-GameViewport 390 780 ''
             Wait-For "return document.querySelector('.shell')?.lang==='$lang'" 'Language did not persist'
             Save-Screenshot "phone-menu-$lang"
             $before = Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")'
@@ -320,6 +332,7 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             if ($before -ne (Invoke-Script 'return localStorage.getItem("sardiniaguesser.player")')) {throw 'Study changed player data'}
             Click-Element '.back'
             Click-Element '#records'
+            Save-Screenshot "phone-progress-$lang"
             Click-Element '#goals'
             Wait-For 'return document.querySelectorAll(".earned").length>0' 'No migrated goals'
             Save-Screenshot "phone-goals-$lang"
@@ -336,6 +349,8 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             Wait-For 'return document.querySelectorAll("#study-map path").length===42' 'Historical aggregates missing'
             Click-Element '#practice'
             Wait-For 'return !!document.querySelector("#target") && /Review|Ripasso/.test(document.querySelector(".counter").textContent)' 'Targeted practice failed'
+            Save-Screenshot "phone-practice-$lang"
+            Wait-For 'return performance.getEntriesByType("resource").every(r=>new URL(r.name).origin===location.origin)' 'Unexpected external resource'
             Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
         }
         foreach ($size in @(@(1440,900),@(844,390))) {
@@ -356,7 +371,7 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         $menu = 'return document.querySelectorAll(".mode-list button").length === 5;'
         Wait-For $menu 'Menu unavailable'
         $history = Get-Content (Join-Path $PSScriptRoot '../data/runtime/historical-sardinia-2026.json') -Raw | ConvertFrom-Json
-        Open-GameViewport 390 844 ''
+        Open-GameViewport 390 780 ''
         Wait-For $menu 'Phone menu unavailable'
         Save-Screenshot 'phone-menu'
         Invoke-Script 'window.notes=0;const start=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(...args){window.notes++;return start.apply(this,args)};'
@@ -383,7 +398,7 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         Wait-For 'return document.querySelector(".counter")?.textContent.match(/Ripasso|Review/)' 'Review failed'
         if ((Invoke-Script 'return document.querySelector("#target").textContent') -ne $name) {throw 'Review target changed'}
         Invoke-Driver POST "$session/frame/parent" @{} | Out-Null
-        Open-GameViewport 390 844 ''
+        Open-GameViewport 390 780 ''
         Click-Element '#records'
         Wait-For 'return document.querySelector(".records article")?.textContent.includes("Romangia") && document.querySelector("[data-motion=false]")!==null;' 'Profile lost across reopen'
         Save-Screenshot 'phone-records'
@@ -413,9 +428,38 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         Click-Element '.back'
         Click-Element '.back'
         Click-Element '#settings'
+        Click-Element '#guide'
+        Save-Screenshot 'phone-guide'
+        Click-Element '#ready'
+        Click-Element '#settings'
+        Click-Element '#about'
+        Save-Screenshot 'phone-about'
+        Click-Element '.back'
+        # Simulate the file picker boundary, including the actual Blob and JSON.
+        Invoke-Script 'HTMLAnchorElement.prototype.click = async function(){window.backup=await (await fetch(this.href)).text()};
+        HTMLInputElement.prototype.click = function(){
+            const files=new DataTransfer();
+            files.items.add(new File([window.selected],"test.json",{type:"application/json"}));
+            this.files=files.files;
+            this.onchange();
+        };'
+        Click-Element '#export'
+        Wait-For 'return window.backup && JSON.parse(backup).profile.games.length===1' 'Export failed'
+        Invoke-Script 'window.selected="{"'
+        Click-Element '#import'
+        Wait-For 'return !document.querySelector("#import").disabled && !document.querySelector("#replace") && JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===1' 'Invalid import wrote data'
         Click-Element '#reset'
         Click-Element '#confirm'
         Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===0' 'Explicit reset failed'
+        Invoke-Script 'window.selected=backup'
+        Click-Element '#import'
+        Wait-For 'return !!document.querySelector("#replace") && JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===0' 'Import before confirmation'
+        Save-Screenshot 'phone-confirm'
+        Click-Element '#replace'
+        Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===1' 'Restore failed'
+        Click-Element '#undo'
+        Click-Element '#replace'
+        Wait-For 'return JSON.parse(localStorage.getItem("sardiniaguesser.player")).games.length===0' 'Recovery failed'
         'PASS: phone touch, history, review, persistence, cross-scope Borders and Subregions'
         return
     }

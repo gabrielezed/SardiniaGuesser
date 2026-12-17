@@ -71,7 +71,7 @@ window.addEventListener('keydown', unlock, true);
 window.addEventListener('pointerdown', unlock, true);
 window.addEventListener('click', e => {
     unlock();
-    if (e.target.closest('button:not(:disabled):not(.finish)')) sound('tap');
+    if (e.detail <= 1 && e.target.closest('button:not(:disabled):not(.finish)')) sound('tap');
 }, true);
 
 const points = new Map();
@@ -222,6 +222,15 @@ function focus(id) {
     y = box.y+box.height/2-scale*(b.y+b.height/2);
     apply();
 }
-window.player = {save, start, finish, sound, step, reset, focus};
+const recovery = key + '.previous';
+function replace(raw, current) {
+    try {
+        if (previous !== localStorage.getItem(key)) return false;
+        localStorage.setItem(recovery, current);
+        return save(raw);
+    } catch { return false; }
+}
+window.player = {replace, recover: () => localStorage.getItem(recovery),
+    forget: () => localStorage.removeItem(recovery), save, start, finish, sound, step, reset, focus};
 
 return load();

@@ -12,6 +12,9 @@ guesser-core = { path = "../guesser-core" }
 getrandom = { version = "=0.2.17", features = ["js"] }
 web-sys = { version = "=0.3.107", optional = true, features = ["Window", "Location"] }
 
+[target.'cfg(target_os = "windows")'.dependencies]
+rfd = { version = "=0.17.2", default-features = false }
+
 [features]
 default = []
 desktop = ["dioxus/desktop"]

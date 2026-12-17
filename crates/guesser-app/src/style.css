@@ -262,3 +262,8 @@ output { display: block; margin-block-start: .25rem; }
     .home .mode-list button { padding-block:4px; }
     .home nav { margin:7px 0; }
 }
+.shell .reading { max-width: 39rem; line-height: 1.55; }
+.shell .reading a { overflow-wrap: anywhere; }
+.shell[lang=it] section[lang=en], .shell[lang=en] section[lang=it] { display:none; }
+.shell nav button, .shell .members button, .shell .categories button { min-height:44px; }
+.shell .area select, .shell .area input[type=range] { min-width:0; }

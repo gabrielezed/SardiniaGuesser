@@ -119,7 +119,8 @@ pub fn Preferences() -> Element {
     let mut p = use_context::<Player>();
     let s = p.profile.read().settings.clone();
     let mut confirm = use_signal(|| false);
-    let version = env!("CARGO_PKG_VERSION");
+    let mut recovery = use_signal(|| false);
+
     rsx! {
         main {
             Bar { label: tr().settings,
@@ -180,22 +181,11 @@ pub fn Preferences() -> Element {
                 }
                 {tr().motion}
             }
-            h2 { {tr().maps} }
-            p {
-                {tr().source}
-                a { href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/",
-                    "ISTAT"
-                }
-                {tr().license}
-                a { href: "{p.maps.atlas.provenance.license_url}", "CC BY 4.0" }
-                "."
+            nav {
+                button { id: "guide", onclick: move |_| p.go(Page::Guide), {tr().guide} }
+                button { id: "about", onclick: move |_| p.go(Page::About), {tr().about} }
             }
-            p { {tr().method} }
-            small {
-                "SardiniaGuesser v{version} · "
-                {tr().atlas}
-                " {p.maps.history.version}"
-            }
+            transfer::Panel {recovery}
             h2 { {tr().data} }
             p { {tr().local} }
             if confirm() {
@@ -206,6 +196,8 @@ pub fn Preferences() -> Element {
                         class: "error",
                         id: "confirm",
                         onclick: move |_| {
+                            recovery.set(false);
+                            document::eval("player.forget()");
                             p.profile.write().games.clear();
                             p.learning.set(Learning::derive(p.maps, &p.profile.peek()));
                             p.run.set(None);
@@ -218,7 +210,7 @@ pub fn Preferences() -> Element {
             } else {
                 button {
                     id: "reset",
-                    disabled: p.profile.read().games.is_empty(),
+                    disabled: *p.blocked.read() || (p.profile.read().games.is_empty() && !recovery()),
                     onclick: move |_| confirm.set(true),
                     {tr().reset}
                 }
@@ -391,6 +383,72 @@ pub fn Records() -> Element {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+#[component]
+pub fn Guide() -> Element {
+    let mut p = use_context::<Player>();
+    let mut finish = move || {
+        p.profile.write().settings.tutorial_seen = true;
+        p.save();
+        p.go(Page::Home);
+    };
+    rsx! {
+        main { class: "reading",
+            header { class: "bar",
+                strong { "SardiniaGuesser" }
+                button { id: "skip", onclick: move |_| finish(), {tr().skip} }
+            }
+            h1 { {tr().guide} }
+            p { {tr().find_place} }
+            p { {tr().gesture_tip} }
+            p { {tr().score_tip} }
+            p { {tr().explore_tip} }
+            button { class: "primary", id: "ready", onclick: move |_| finish(), {tr().ready} }
+        }
+    }
+}
+#[component]
+pub fn About() -> Element {
+    let p = use_context::<Player>();
+    let version = env!("CARGO_PKG_VERSION");
+    rsx! {
+        main { class: "reading",
+            Bar { label: tr().about,
+                span {}
+            }
+            h1 { "SardiniaGuesser" }
+            p { {tr().credits} }
+            a { href: "https://github.com/gabrielezed/SardiniaGuesser", "GitHub · SardiniaGuesser" }
+            h2 { {tr().maps} }
+            p {
+                {tr().source}
+                a { href: "https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/",
+                    "ISTAT"
+                }
+                {tr().license}
+                a { href: "{p.maps.atlas.provenance.license_url}", "CC BY 4.0" }
+                "."
+            }
+            p { {tr().method} }
+            small {
+                "SardiniaGuesser v{version} · "
+                {tr().atlas}
+                " {p.maps.history.version}"
+            }
+
+            h2 { {tr().privacy} }
+            section {
+                dangerous_inner_html: include_str!("../../../docs/privacy.html")
+                    .split("<body>")
+                    .nth(1)
+                    .unwrap()
+                    .split("</body>")
+                    .next()
+                    .unwrap(),
             }
         }
     }

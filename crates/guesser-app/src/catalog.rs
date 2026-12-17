@@ -13,6 +13,26 @@ macro_rules! catalog {
  }
 }
 catalog! {
+    guide: "Come si gioca", "How to play";
+    skip: "Salta", "Skip";
+    ready: "Ho capito", "Got it";
+    find_place: "Impara a riconoscere i territori della Sardegna. Leggi il nome e tocca o fai clic sulla zona corrispondente.", "Learn to recognise Sardinia’s territories. Read the name and tap or click the matching area.";
+    gesture_tip: "Allarga due dita o usa la rotella per ingrandire. Trascina per spostare la mappa. Con la tastiera usa Tab e Invio.", "Spread two fingers or scroll to zoom. Drag to move the map. On a keyboard use Tab and Enter.";
+    score_tip: "Ogni risposta corretta al primo tentativo vale 100 punti. La precisione è la percentuale di centri al primo tentativo.", "Each first-try hit earns 100 points. Accuracy is the percentage of questions you get right on the first try.";
+    explore_tip: "Esplora l’atlante senza punteggio in Studio. In Progressi trovi record, obiettivi e mappa della padronanza.", "Explore the atlas without scoring in Study. Open Progress to see records, goals and your mastery map.";
+    about: "Informazioni", "About";
+    credits: "Un gioco di geografia offline di gabrielezed. Realizzato con Rust e Dioxus.", "An offline geography game by gabrielezed. Built with Rust and Dioxus.";
+    privacy: "Privacy · bozza", "Privacy · draft";
+    backup: "Backup dei progressi", "Progress backup";
+    export: "Esporta JSON", "Export JSON";
+    import: "Importa JSON", "Import JSON";
+    undo: "Recupera il profilo precedente", "Recover previous profile";
+    replace: "Sostituisci il profilo", "Replace profile";
+    warning: "Il ripristino sostituirà partite e preferenze. Una copia locale del profilo attuale resterà recuperabile fino al prossimo ripristino o azzeramento.", "Restoring replaces games and preferences. A local copy of this profile remains available until the next restore or reset.";
+    invalid: "Operazione annullata o non riuscita. Controlla il file, la versione e lo spazio disponibile.", "Cancelled or failed. Check the file, version and available storage.";
+    restored: "Profilo ripristinato.", "Profile restored.";
+    sent: "Esportazione avviata.", "Export started.";
+    transfer_tip: "Conserva il file fuori dall’app prima di disinstallarla. Il JSON non è cifrato.", "Save the file outside the app before uninstalling. The JSON is unencrypted.";
     classic: "Classica", "Classic";
     historical: "Storica", "Historical";
     regions: "Subregioni", "Subregions";

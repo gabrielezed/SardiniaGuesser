@@ -141,7 +141,9 @@ pub fn Play() -> Element {
                 h1 { id: "target", tabindex: "-1", "{name}" }
                 div { class: "score",
                     span { {param(tr().points, num(score.points()))} }
-                    span { class: if score.streak > 1 { "hot" } else { "" }, {param(tr().streak, num(score.streak))} }
+                    span { class: if score.streak > 1 { "hot" } else { "" },
+                        {param(tr().streak, num(score.streak))}
+                    }
                 }
             }
             div { class: "map", key: "{map_key}", "data-frame": "{map_key}",

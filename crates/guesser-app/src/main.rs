@@ -14,6 +14,7 @@ mod play;
 mod preview;
 mod profile;
 mod sardinia_map;
+mod transfer;
 
 use dioxus::prelude::*;
 use guesser_core::{
@@ -37,12 +38,16 @@ fn main() {
             .with_window(native::WindowBuilder::new().with_title("SardiniaGuesser"))
             .with_custom_index(include_str!("../index.html").to_owned());
         #[cfg(target_os = "windows")]
-        let config = config.with_data_directory(
-            std::path::PathBuf::from(
-                std::env::var_os("LOCALAPPDATA").expect("Windows application data"),
+        let config = config
+            .with_icon(
+                native::icon_from_memory(include_bytes!("../../../branding/play.png")).unwrap(),
             )
-            .join("SardiniaGuesser/WebView2"),
-        );
+            .with_data_directory(
+                std::path::PathBuf::from(
+                    std::env::var_os("LOCALAPPDATA").expect("Windows application data"),
+                )
+                .join("SardiniaGuesser/WebView2"),
+            );
         launch.with_cfg(config)
     };
     launch.launch(App);
@@ -79,6 +84,8 @@ enum Page {
     Mastery,
     Goals,
     Preferences,
+    Guide,
+    About,
 }
 #[derive(Clone, Copy)]
 struct Player {
@@ -182,6 +189,7 @@ fn App() -> Element {
     #[cfg(target_os = "android")]
     use_hook(fit_android);
     rsx! {
+        if cfg!(feature="web") {document::Link { rel: "icon", href: asset!("/favicon.png") }}
         style { {include_str!("style.css")} }
         {screen()}
     }
@@ -252,7 +260,12 @@ fn GameNavigation() -> Element {
             .join::<Option<String>>()
             .await
         {
-            Ok(None) => {}
+            Ok(None) => {
+                if player.seed.is_none() {
+                    let mut page = player.page;
+                    page.set(Page::Guide);
+                }
+            }
             Ok(Some(raw)) => {
                 if let Some(p) = Profile::decode(&raw) {
                     profile.set(p)
@@ -315,6 +328,12 @@ fn GameNavigation() -> Element {
                 },
                 Page::Records => rsx! {
                     profile::Records {}
+                },
+                Page::Guide => rsx! {
+                    profile::Guide {}
+                },
+                Page::About => rsx! {
+                    profile::About {}
                 },
                 Page::Preferences => rsx! {
                     profile::Preferences {}

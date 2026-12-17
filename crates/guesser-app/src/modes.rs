@@ -137,16 +137,17 @@ pub fn Bar(
                 class: "back",
                 aria_label: tr().back,
                 onclick: move |_| {
-                    p
-                        .go(
-                            if playing {
-                                Page::Setup
-                            } else if matches!(*p.page.peek(), Page::Mastery | Page::Goals) {
-                                Page::Records
-                            } else {
-                                Page::Home
-                            },
-                        )
+                    p.go(
+                        if playing {
+                            Page::Setup
+                        } else if matches!(*p.page.peek(), Page::Mastery | Page::Goals) {
+                            Page::Records
+                        } else if *p.page.peek() == Page::About {
+                            Page::Preferences
+                        } else {
+                            Page::Home
+                        },
+                    )
                 },
                 Icon { name: "back" }
             }
