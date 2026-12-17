@@ -1,4 +1,4 @@
-# SardiniaGuesser 1.0.0-rc.1
+# SardiniaGuesser 1.0.0-rc.2
 
 ## Changelog and GitHub prerelease draft
 
@@ -21,7 +21,7 @@ Get-FileHash .local/playtest/m5/*.zip,.local/playtest/m5/*.apk,.local/playtest/m
 
 Windows uses cargo rustc with the SDK resource compiler for ICO and version info. The ordinary dx desktop build supplies its own PE resources. Use the script for distribution. Extract the entire ZIP. Maps, UI and window icon are embedded. If missing, install [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/). SmartScreen may flag an unsigned EXE. Verify provenance and hashes and retain system protections.
 
-Android keeps the M4 application ID, min 24 and target/compile 36. Increment code 2 in tools/android/init.gradle for the next upload. Also update Cargo.toml, Windows numeric FILEVERSION and PRODUCTVERSION and release notes. The project-scoped Gradle hook adapts the generated template before configuration, pins AGP 8.9.2, supplies the Activity and resources, and leaves shrinking off pending JNI testing. The APK uses optimized Rust and debug signing. The AAB uses the release variant. Both ship only ARM64. Preserve the existing development signer. Plain dx debug remains available for development but omits RC customizations. Review generated template changes before upgrading dx.
+Android keeps the M4 application ID, min 24 and target/compile 36. Increment code 3 in tools/android/init.gradle for the next upload. Also update Cargo.toml, Windows numeric FILEVERSION and PRODUCTVERSION and release notes. The project-scoped Gradle hook adapts the generated template before configuration, pins AGP 8.9.2, supplies the Activity and resources, and leaves shrinking off pending JNI testing. The APK uses optimized Rust and debug signing. The AAB uses the release variant. Both ship only ARM64. Preserve the existing development signer. Plain dx debug remains available for development but omits RC customizations. Review generated template changes before upgrading dx.
 
 Inspect the actual files with aapt dump badging, apksigner verify --verbose --print-certs, zipalign -c -P 16 -v 4, and bundletool validate, dump manifest and dump config. Extract libmain.so from each and check every LOAD with NDK llvm-readelf -lW. See [16 KB guidance](https://developer.android.com/guide/practices/page-sizes). Retest on 16 KB hardware before publishing.
 
@@ -63,7 +63,7 @@ The locked Cargo desktop/mobile metadata inventory includes MIT, Apache-2.0, BSD
 
 **Breve** — Impara i 377 comuni della Sardegna con quiz e un atlante offline.
 
-**Completa** — Dove si trova Sennori? Quali comuni confinano con Sassari? Scegli una zona e cerca sulla mappa il territorio indicato. In Classica parti dalle province e dalle città metropolitane. In Storica scegli fra 42 subregioni convenzionali. Con Subregioni riconosci le aree stesse e con Confini trovi i comuni vicini.
+**Completa** — Dove si trova Sennori? Quali comuni confinano con Sassari? Scegli una zona e cerca sulla mappa il territorio indicato. In Istituzionale parti dalle province e dalle città metropolitane. In Storica scegli fra 42 subregioni convenzionali. Con Subregioni riconosci le aree stesse e con Confini trovi i comuni vicini.
 
 La quinta modalità, Studio, è un atlante interattivo senza punteggio. Cerca un nome, esplora i dintorni e torna sui tuoi errori dalla mappa della padronanza. Segui i progressi fra i 377 comuni anche offline. Puoi trasferire le partite con un file JSON.
 
@@ -71,6 +71,6 @@ La quinta modalità, Studio, è un atlante interattivo senza punteggio. Cerca un
 
 **Short** — Learn Sardinia’s 377 municipalities with quizzes and an offline atlas.
 
-**Full** — Where is Sennori? Which municipalities border Sassari? Pick an area and find each named territory on the map. Start with provinces and metropolitan cities in Classic or choose from 42 conventional historical areas in Historical. Identify the areas themselves in Subregions and find neighbouring municipalities in Borders.
+**Full** — Where is Sennori? Which municipalities border Sassari? Pick an area and find each named territory on the map. Start with provinces and metropolitan cities in Administrative or choose from 42 conventional historical areas in Historical. Identify the areas themselves in Subregions and find neighbouring municipalities in Borders.
 
 The fifth mode, Study, is an interactive atlas without a score. Look up a place, explore its neighbours and revisit mistakes from the mastery map. Track your progress across all 377 municipalities offline and transfer your games with a JSON file.

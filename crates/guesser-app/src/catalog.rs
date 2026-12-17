@@ -17,6 +17,7 @@ catalog! {
     skip: "Salta", "Skip";
     ready: "Ho capito", "Got it";
     find_place: "Impara a riconoscere i territori della Sardegna. Leggi il nome e tocca o fai clic sulla zona corrispondente.", "Learn to recognise Sardinia’s territories. Read the name and tap or click the matching area.";
+    beginner: "Per iniziare, scegli una sola subregione in modalità Storica.", "Start with a single historical subregion in Historical mode.";
     gesture_tip: "Allarga due dita o usa la rotella per ingrandire. Trascina per spostare la mappa. Con la tastiera usa Tab e Invio.", "Spread two fingers or scroll to zoom. Drag to move the map. On a keyboard use Tab and Enter.";
     score_tip: "Ogni risposta corretta al primo tentativo vale 100 punti. La precisione è la percentuale di centri al primo tentativo.", "Each first-try hit earns 100 points. Accuracy is the percentage of questions you get right on the first try.";
     explore_tip: "Esplora l’atlante senza punteggio in Studio. In Progressi trovi record, obiettivi e mappa della padronanza.", "Explore the atlas without scoring in Study. Open Progress to see records, goals and your mastery map.";
@@ -33,7 +34,7 @@ catalog! {
     restored: "Profilo ripristinato.", "Profile restored.";
     sent: "Esportazione avviata.", "Export started.";
     transfer_tip: "Conserva il file fuori dall’app prima di disinstallarla. Il JSON non è cifrato.", "Save the file outside the app before uninstalling. The JSON is unencrypted.";
-    classic: "Classica", "Classic";
+    classic: "Istituzionale", "Administrative";
     historical: "Storica", "Historical";
     regions: "Subregioni", "Subregions";
     borders: "Confini", "Borders";

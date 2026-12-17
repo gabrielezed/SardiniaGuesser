@@ -7,8 +7,8 @@ $compiler = Get-ChildItem "${env:ProgramFiles(x86)}/Windows Kits/10/bin/*/x64/rc
 @"
 1 ICON "branding/windows.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,0,1
-PRODUCTVERSION 1,0,0,1
+FILEVERSION 1,0,0,2
+PRODUCTVERSION 1,0,0,2
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN

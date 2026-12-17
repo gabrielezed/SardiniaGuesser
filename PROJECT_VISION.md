@@ -25,8 +25,8 @@ Additional owner direction: the game must be playable on PC as well as Android; 
 
 The standard mechanic is to read the name and select the territory on the map. This decision supersedes the typed-name mechanic recorded in the original specification.
 
-- **Classic (Classica)** lets the player choose provinces and metropolitan cities, then locate the named municipality.
-- **Historical (Storica)** asks the player to locate named municipalities from the selected historical subregions. It shares the Classic session.
+- **Administrative (Istituzionale)** lets the player choose provinces and metropolitan cities, then locate the named municipality.
+- **Historical (Storica)** asks the player to locate named municipalities from the selected historical subregions. It shares the Administrative session.
 - **Subregions (Subregioni)** asks the player to locate the named historical region itself.
 - **Borders (Confini)** highlights a starting municipality and asks the player to locate its neighbours by name, one at a time. The selected administrative or conventional historical scope determines the starting municipalities. Territorial neighbours from other areas remain eligible.
 

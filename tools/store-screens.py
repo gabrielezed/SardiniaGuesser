@@ -5,7 +5,7 @@ from PIL import Image
 dest = Path("branding/screens")
 dest.mkdir(exist_ok=True)
 for lang in ("it", "en"):
-    for scene in ("practice", "study", "mastery", "progress", "goals"):
+    for scene in ("menu", "practice", "study", "mastery", "progress", "goals"):
         name = f"phone-{scene}-{lang}.png"
         with Image.open(Path(".local/playtest/m5/screens") / name) as frame:
             assert frame.size == (390, 780)

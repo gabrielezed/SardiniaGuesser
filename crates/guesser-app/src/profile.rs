@@ -399,6 +399,7 @@ pub fn Guide() -> Element {
             }
             h1 { {tr().guide} }
             p { {tr().find_place} }
+            p { {tr().beginner} }
             p { {tr().gesture_tip} }
             p { {tr().score_tip} }
             p { {tr().explore_tip} }

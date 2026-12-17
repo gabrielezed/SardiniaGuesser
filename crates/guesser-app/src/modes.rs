@@ -77,8 +77,8 @@ pub fn Home() -> Element {
             h2 { {tr().choose} }
             div { class: "mode-list",
                 for (mode, id, description) in [
-                    (Mode::Classic, "classic", tr().classic_hint),
                     (Mode::Historical, "historical", tr().history_hint),
+                    (Mode::Classic, "classic", tr().classic_hint),
                     (Mode::Subregions, "subregions", tr().regions_hint),
                     (Mode::Borders, "borders", tr().borders_hint),
                 ]

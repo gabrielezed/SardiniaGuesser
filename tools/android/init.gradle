@@ -7,7 +7,7 @@ beforeSettings { settings ->
     top.text = top.text.replace('gradle:8.7.0', 'gradle:8.9.2')
     def module = new File(root, 'app/build.gradle.kts')
     def version = (new File(repo,'Cargo.toml').text =~ /version = "([^"]+)"/)[0][1]
-    module.text = module.text.replaceAll(/versionCode = \d+/, 'versionCode = 2')
+    module.text = module.text.replaceAll(/versionCode = \d+/, 'versionCode = 3')
         .replaceAll(/versionName = "[^"]+"/, 'versionName = "' + version + '"')
         .replace('isMinifyEnabled = true', 'isMinifyEnabled = false')
     def main = new File(root, 'app/src/main')
