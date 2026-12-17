@@ -1,5 +1,23 @@
 # Current implementation state
 
+## RC2 — 2026-12-17
+
+PR #6, codex/m5-rc. RC1 baseline 6d1cc47. All packages built from ec16c33 with the rapid-drag fix. Subsequent 0a9cc08 changes only tests and store captures. Rust 1.100.1, dx 0.7.10, Firefox 162.0.1. PASS commands exited 0.
+
+- PASS — cargo fmt --all -- --check, cargo clippy --workspace --all-targets --locked --offline --features guesser-app/desktop -- -D warnings, cargo test --workspace --locked --offline --features guesser-app/desktop,guesser-app/dev-fixtures (33).
+- PASS — README dx web build with web,dev-fixtures --offline and Test-WebFixture.ps1 -Classic, -Learning -Locale en-US, -Expansion -Locale it-IT and extended -Expansion -Locale fr-FR. First guide, fallback, saved override, legacy Classic key and label, five modes, setup origins, results, review, modal cancel, unchanged game DOM after zoom and feedback, abandonment, simulated import/export and recovery. Native Back simulated at the JS entry. Regenerated store screens with tools/store-screens.py.
+- PASS — Build-Windows.ps1 and Build-Android.ps1. Sandbox failures accessing NDK, wasm-bindgen and loopback resolved with host reruns. APK v2 certificate matches RC1. aapt and bundletool manifest show code 3, min 24, target 36. ARM64 only. zipalign -c -P 16 4, bundletool validate and dump config (PAGE_ALIGNMENT_16K), jarsigner -verify (unsigned). llvm-readelf -lW shows four 0x4000 LOADs per identical libmain.so. Verified setGameBack in both DEX sets and RC2 strings and rapid-drag guard in all three packages.
+- NOT RUN — RC2 native interaction, Android locale and gesture delivery, 16 KB hardware, Play installation and signing. [Acceptance](handoff.md).
+
+SHA-256
+
+~~~text
+APK 390BA53F3EBFF7674E161F9E0FEE08790AE5F6C3ADF0414E465463C9D75DF67B
+AAB 2EDEA80818B8E64E05E641F2D0059812F941FB407E789908D1DBE53BA4E9B437
+ZIP 87AD4AEEB065BBD3AB52DF489EAAB0B09BDA0289ABFA437B2536F70C583086DF
+EXE 944AE92751440C414E7E7B629777225B0812050049ACDA16659539B5BE357C87
+~~~
+
 ## M5 — 2026-12-17
 
 Branch codex/m5-rc based on 75031ea (PR #5 on #4). Source through 328108e. Rust 1.100.1, dx 0.7.10, Firefox 162.0.1, WebView2 159.0.4402.55 installed. No geographic regeneration. [Build workflow](../release.md). PASS commands exited 0.

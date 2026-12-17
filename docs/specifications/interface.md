@@ -20,6 +20,10 @@ The in-process Web Audio synthesizer uses short oscillator envelopes after user 
 
 ## M5 navigation and storage
 
+Android uses the existing AndroidX Activity dispatcher with one lifecycle callback enabled off Home. [Predictive Back](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture) commits invoke the same controls as the arrow. Android owns the Home exit animation. Internal pages have no custom gesture animation. Dismiss overlays before changing pages. Setup returns to its source, results and confirmed exits return to setup or direct mastery practice’s source. A manually opened guide returns to Settings.
+
+The modal pauses active time and keeps the game mounted. Back, Escape or Continue dismiss it. Only explicit abandonment discards the active run. Completed games remain in history. Historical comes first. Administrative keeps the serialized Classic key.
+
 A missing profile opens a single skippable guide. Existing profiles enter Home directly. Both exits save tutorial_seen without recording answers. Settings reopens the guide and links to About with the embedded privacy draft. Storage uses the existing schema 1 ledger. The export envelope adds exported_at in UTC and dataset. Accept bare M3/M4 profiles and current envelopes up to 8 MiB. Require the current atlas and rules, unique session IDs, legal scopes, valid targets and complete non-review pools. Reviews may be subsets.
 
 After explicit confirmation, check origin storage for conflicts, write the prior profile to sardiniaguesser.player.previous, then replace the main entry. Failure leaves the active profile in place. Recovery uses the same preview. Quota must accommodate both profiles. Reset clears the recovery slot. Platform pickers and storage live in the app. Validation and record derivation live in core.

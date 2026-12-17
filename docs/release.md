@@ -2,9 +2,9 @@
 
 ## Changelog and GitHub prerelease draft
 
-**Italiano** — Scopri i 377 comuni della Sardegna in cinque modalità. Questa candidata aggiunge una guida facoltativa, backup JSON con anteprima e recupero, una nuova icona e informazioni sulle fonti. Per trasferire i progressi esporta il file dalle impostazioni prima di rimuovere l’app. Lo ZIP Windows richiede WebView2. L’APK ARM64 è destinato alle prove.
+**Italiano** — Scopri i 377 comuni della Sardegna in cinque modalità. Inizia da una subregione in Storica. Record e progressi della modalità Istituzionale restano disponibili. Indietro ora chiede conferma prima di abbandonare una partita. Per trasferire i progressi esporta il file dalle impostazioni prima di rimuovere l’app. Lo ZIP Windows richiede WebView2. L’APK ARM64 è destinato alle prove.
 
-**English** — Explore Sardinia’s 377 municipalities across five modes. This candidate adds an optional guide, JSON backup with preview and recovery, a new icon and source information. Export your profile from Settings before removing the app. The Windows ZIP requires WebView2. The ARM64 APK is for testing.
+**English** — Explore Sardinia’s 377 municipalities across five modes. Try a single subregion in Historical first. Administrative retains existing records. Back now asks before you leave a game. Export your profile from Settings before removing the app. The Windows ZIP requires WebView2. The ARM64 APK is for testing.
 
 Keep this draft unpublished. After acceptance attach the approved ZIP, approved signed packages and SHA-256 list. Keep the unsigned AAB and debug APK out of public release assets.
 
@@ -24,6 +24,16 @@ Windows uses cargo rustc with the SDK resource compiler for ICO and version info
 Android keeps the M4 application ID, min 24 and target/compile 36. Increment code 3 in tools/android/init.gradle for the next upload. Also update Cargo.toml, Windows numeric FILEVERSION and PRODUCTVERSION and release notes. The project-scoped Gradle hook adapts the generated template before configuration, pins AGP 8.9.2, supplies the Activity and resources, and leaves shrinking off pending JNI testing. The APK uses optimized Rust and debug signing. The AAB uses the release variant. Both ship only ARM64. Preserve the existing development signer. Plain dx debug remains available for development but omits RC customizations. Review generated template changes before upgrading dx.
 
 Inspect the actual files with aapt dump badging, apksigner verify --verbose --print-certs, zipalign -c -P 16 -v 4, and bundletool validate, dump manifest and dump config. Extract libmain.so from each and check every LOAD with NDK llvm-readelf -lW. See [16 KB guidance](https://developer.android.com/guide/practices/page-sizes). Retest on 16 KB hardware before publishing.
+
+## Play Console checklist · checked 2026-12-17
+
+1. The developer account exists. Confirm its type and complete [identity and contact verification](https://support.google.com/googleplay/android-developer/answer/10841920) in Console. For a [device verification task](https://support.google.com/googleplay/android-developer/answer/14316361), the owner signs in to the Play Console mobile app with the same account on a physical, non-rooted Android 10+ phone and follows the Home task.
+2. [Create the game](https://support.google.com/googleplay/android-developer/answer/9859152) if absent. Choose default language (Italian suggested), category, countries and pricing with the owner. Confirm the permanent package io.github.gabrielezed.sardiniaguesser before uploading. Complete policy declarations, app access, ads, content rating, intended audience, Data safety and applicable regional forms. Approve notices, public privacy URL and support contact. Replace the embedded privacy draft with approved copy before production.
+3. Enter SardiniaGuesser, short and full descriptions below for Italian and English. Upload the icon, feature graphic and localized screenshots. Verify actual Android captures against [preview rules](https://support.google.com/googleplay/android-developer/answer/9866151) and inspect both language previews.
+4. After authorization configure Play App Signing and sign a copy with the upload key as below. Code 3 can be used for testing if unused. For final 1.0.0 update version fields and use a code higher than every prior upload. Rebuild with Build-Android.ps1 from the reviewed commit. Repeat package checks, including [API 36](https://support.google.com/googleplay/android-developer/answer/11926878), ABI, alignment and upload certificate. Test the actual final bundle before promoting it unchanged.
+5. [Internal testing](https://support.google.com/googleplay/android-developer/answer/9845334) is optional. Create the track release with the signed AAB and localized notes, add testers and feedback contact, roll out privately after approval and share the opt-in link. Verify Play installation, offline startup, restore and the physical checklist. Review pre-launch reports.
+6. Set up closed testing with its own eligible list and opt-in link. Internal participants must leave internal testing before joining closed testing. For [personal accounts created after 13 November 2023](https://support.google.com/googleplay/android-developer/answer/14151465), keep at least 12 testers continuously opted in for at least 14 days. Recruit extra participants, track real use, feedback, fixes and retests. Internal days do not count.
+7. When eligible, apply from Dashboard for production access if required. Describe recruitment, engagement, feedback, intended audience, value and readiness. Wait for approval or complete further testing requested by Google. Check countries, both listings and all policy tasks. With separate owner approval [prepare the production release](https://support.google.com/googleplay/android-developer/answer/9859348), submit changes for review and control publication with managed publishing where available. Monitor Android vitals and feedback.
 
 ## Production signing · owner only
 
@@ -63,7 +73,7 @@ The locked Cargo desktop/mobile metadata inventory includes MIT, Apache-2.0, BSD
 
 **Breve** — Impara i 377 comuni della Sardegna con quiz e un atlante offline.
 
-**Completa** — Dove si trova Sennori? Quali comuni confinano con Sassari? Scegli una zona e cerca sulla mappa il territorio indicato. In Istituzionale parti dalle province e dalle città metropolitane. In Storica scegli fra 42 subregioni convenzionali. Con Subregioni riconosci le aree stesse e con Confini trovi i comuni vicini.
+**Completa** — Dove si trova Sennori? Quali comuni confinano con Sassari? Scegli una zona e cerca sulla mappa il territorio indicato. Inizia in Storica scegliendo una delle 42 subregioni convenzionali. In Istituzionale scegli province e città metropolitane. Con Subregioni riconosci le aree stesse e con Confini trovi i comuni vicini.
 
 La quinta modalità, Studio, è un atlante interattivo senza punteggio. Cerca un nome, esplora i dintorni e torna sui tuoi errori dalla mappa della padronanza. Segui i progressi fra i 377 comuni anche offline. Puoi trasferire le partite con un file JSON.
 
@@ -71,6 +81,6 @@ La quinta modalità, Studio, è un atlante interattivo senza punteggio. Cerca un
 
 **Short** — Learn Sardinia’s 377 municipalities with quizzes and an offline atlas.
 
-**Full** — Where is Sennori? Which municipalities border Sassari? Pick an area and find each named territory on the map. Start with provinces and metropolitan cities in Administrative or choose from 42 conventional historical areas in Historical. Identify the areas themselves in Subregions and find neighbouring municipalities in Borders.
+**Full** — Where is Sennori? Which municipalities border Sassari? Pick an area and find each named territory on the map. Start with one of 42 conventional areas in Historical. Choose provinces and metropolitan cities in Administrative. Identify the areas themselves in Subregions and find neighbouring municipalities in Borders.
 
 The fifth mode, Study, is an interactive atlas without a score. Look up a place, explore its neighbours and revisit mistakes from the mastery map. Track your progress across all 377 municipalities offline and transfer your games with a JSON file.
