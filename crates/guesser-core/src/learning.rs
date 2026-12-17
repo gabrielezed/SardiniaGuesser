@@ -32,6 +32,7 @@ impl Practice {
 pub struct Coverage {
     pub total: usize,
     pub seen: usize,
+    pub ever: usize,
     pub recognized: usize,
     pub mastered: usize,
 }
@@ -210,6 +211,7 @@ impl Learning {
                     if !regions && old != p.level() {
                         for &(historical, id) in &membership[&id] {
                             let area = out.areas.get_mut(&(historical, id)).unwrap();
+                            area.ever += usize::from(hit && p.hits == 1);
                             area.seen += usize::from(old == Level::Unseen);
                             area.recognized = area.recognized
                                 - usize::from(old >= Level::Recognized)

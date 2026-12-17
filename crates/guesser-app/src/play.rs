@@ -26,6 +26,22 @@ fn advance(mut p: Player, prompt: Prompt) {
             run.game.clone()
         };
         let record = p.profile.write().add(game);
+        let next = Learning::derive(p.maps, &p.profile.peek());
+        let earned = next
+            .goals
+            .iter()
+            .filter_map(|(id, g)| {
+                (g.unlocked.is_some()
+                    && p.learning
+                        .peek()
+                        .goals
+                        .get(id)
+                        .is_none_or(|old| old.unlocked.is_none()))
+                .then_some(*id)
+            })
+            .collect();
+        p.earned.set(earned);
+        p.learning.set(next);
         p.save();
         document::eval(if record {
             "player.sound('record')"
@@ -106,7 +122,7 @@ pub fn Play() -> Element {
                     if run.game.review {
                         {tr().review_prefix}
                     }
-                    "{number} / {run.total}"
+                    "{num(number)} / {num(run.total)}"
                 }
             }
             div { class: "track",
@@ -115,7 +131,7 @@ pub fn Play() -> Element {
             section { class: "prompt", aria_live: "polite",
                 small {
                     if let Some(origin) = origin {
-                        {param(tr().from,origin)}
+                        {param(tr().from, origin)}
                     } else if regions {
                         {tr().find_region}
                     } else {
@@ -124,11 +140,11 @@ pub fn Play() -> Element {
                 }
                 h1 { id: "target", tabindex: "-1", "{name}" }
                 div { class: "score",
-                    span { {param(tr().points,num(score.points()))} }
-                    span { class: if score.streak > 1 { "hot" } else { "" }, {param(tr().streak,score.streak)} }
+                    span { {param(tr().points, num(score.points()))} }
+                    span { class: if score.streak > 1 { "hot" } else { "" }, {param(tr().streak, num(score.streak))} }
                 }
             }
-            div { class: "map", key: "{map_key}",
+            div { class: "map", key: "{map_key}", "data-frame": "{map_key}",
                 if regions {
                     RegionMap { q, choose }
                 } else {
@@ -136,27 +152,7 @@ pub fn Play() -> Element {
                 }
             }
             div { class: "camera",
-                button {
-                    aria_label: tr().out,
-                    onclick: move |_| {
-                        document::eval("player.step(0.7)");
-                    },
-                    Icon { name: "minus" }
-                }
-                button {
-                    aria_label: tr().zoom_in,
-                    onclick: move |_| {
-                        document::eval("player.step(1.43)");
-                    },
-                    Icon { name: "plus" }
-                }
-                button {
-                    aria_label: tr().reset_frame,
-                    onclick: move |_| {
-                        document::eval("player.reset()");
-                    },
-                    Icon { name: "reset" }
-                }
+                Camera {}
                 if !regions {
                     button { id: "frame", onclick: move |_| whole.toggle(),
                         if whole() {
@@ -265,6 +261,33 @@ fn RegionMap(q: Prompt, choose: EventHandler<u32>) -> Element {
                     }
                 }
             }
+        }
+    }
+}
+
+#[component]
+pub fn Camera() -> Element {
+    rsx! {
+        button {
+            aria_label: tr().out,
+            onclick: move |_| {
+                document::eval("player.step(0.7)");
+            },
+            Icon { name: "minus" }
+        }
+        button {
+            aria_label: tr().zoom_in,
+            onclick: move |_| {
+                document::eval("player.step(1.43)");
+            },
+            Icon { name: "plus" }
+        }
+        button {
+            aria_label: tr().reset_frame,
+            onclick: move |_| {
+                document::eval("player.reset()");
+            },
+            Icon { name: "reset" }
         }
     }
 }

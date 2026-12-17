@@ -159,6 +159,7 @@ catalog! {
     recognize: "Identifica territori diversi al primo tentativo.", "Identify distinct territories on the first try.";
     area_known: "Riconosci tutti i comuni dell’area.", "Recognise every municipality in the area.";
     area_solid: "Consolida tutti i comuni dell’area.", "Master every municipality in the area.";
-    see_all: "Tutti", "All";
+    recognized: "Riconosciuti", "Recognised";
+    area_full: "Tutti riconosciuti", "All recognised";
     target_regions: "Subregioni come obiettivi", "Subregions as targets";
 }

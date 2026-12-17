@@ -17,6 +17,7 @@ pub fn title(mode: Mode) -> &'static str {
 #[component]
 pub fn Icon(name: &'static str) -> Element {
     let d = match name {
+        "study" => "M12 6Q6 2 2 5v15q4-3 10 1 6-4 10-1V5q-4-3-10 1v15",
         "classic" => {
             "M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
         }
@@ -98,6 +99,16 @@ pub fn Home() -> Element {
                         Icon { name: "next" }
                     }
                 }
+                button { id: "mode-study", onclick: move |_| p.go(Page::Study),
+                    span { class: "badge",
+                        Icon { name: "study" }
+                    }
+                    div {
+                        strong { {tr().study} }
+                        span { {tr().study_hint} }
+                    }
+                    Icon { name: "next" }
+                }
             }
             nav {
                 button { id: "records", onclick: move |_| p.go(Page::Records),
@@ -125,7 +136,18 @@ pub fn Bar(
             button {
                 class: "back",
                 aria_label: tr().back,
-                onclick: move |_| p.go(if playing { Page::Setup } else { Page::Home }),
+                onclick: move |_| {
+                    p
+                        .go(
+                            if playing {
+                                Page::Setup
+                            } else if matches!(*p.page.peek(), Page::Mastery | Page::Goals) {
+                                Page::Records
+                            } else {
+                                Page::Home
+                            },
+                        )
+                },
                 Icon { name: "back" }
             }
             strong { "{label}" }
@@ -200,9 +222,7 @@ pub fn Setup() -> Element {
                 }
             }
             if mode == Mode::Borders {
-                p {
-                    {tr().origins_hint}
-                }
+                p { {tr().origins_hint} }
                 nav {
                     for (historical, name) in [(false, tr().provinces), (true, tr().regions)] {
                         button {
@@ -220,9 +240,7 @@ pub fn Setup() -> Element {
                 }
             }
             if scope.historical {
-                p { class: "historical-note",
-                    {tr().approx}
-                }
+                p { class: "historical-note", {tr().approx} }
             }
             if regions {
                 p { {tr().region_hint} }
@@ -258,9 +276,7 @@ pub fn Setup() -> Element {
                 }
             }
             footer {
-                strong {
-                    {count_label(count,regions,mode==Mode::Borders)}
-                }
+                strong { {count_label(count, regions, mode == Mode::Borders)} }
                 button {
                     id: "start-game",
                     class: "primary",

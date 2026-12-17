@@ -77,6 +77,7 @@ window.addEventListener('click', e => {
 const points = new Map();
 let map, startPoint, moved, scale, x, y;
 function apply() {
+    scheduleNames();
     const box = map.viewBox.baseVal;
     x = Math.max(box.x - scale * (box.x + box.width), Math.min(box.x + box.width - scale * box.x, x));
     y = Math.max(box.y - scale * (box.y + box.height), Math.min(box.y + box.height - scale * box.y, y));
@@ -87,6 +88,8 @@ function reset() {
     points.clear();
     scale = 1;
     x = y = 0;
+    ranked = null;
+    if (observed !== map) { resize.disconnect(); observed = map; if (map) resize.observe(map); }
     if (map) apply();
 }
 function current(svg) { if (map !== svg) reset(); }
@@ -152,5 +155,73 @@ window.addEventListener('click', e => {
 new MutationObserver(changes => {
     if (changes.some(change => change.target === map)) reset();
 }).observe(document.body, {subtree:true, attributes:true, attributeFilter:["viewBox"]});
-window.player = {save, start, finish, sound, step, reset};
+// Keep text at screen size and reject overlapping labels in screen space.
+let pending, observed, ranked;
+const centres = new WeakMap();
+function anchor(path) {
+    if (centres.has(path)) return centres.get(path);
+    const b = path.getBBox();
+    let centre;
+    for (const [fx,fy] of [[.5,.5],[.35,.5],[.65,.5],[.5,.35],[.5,.65],[.25,.25],[.75,.75],[.75,.25],[.25,.75]]) {
+        const candidate = new DOMPoint(b.x + b.width*fx,b.y + b.height*fy);
+        if (path.isPointInFill(candidate)) {
+            centre = {point:candidate, area:b.width*b.height};
+            break;
+        }
+    }
+    centres.set(path,centre);
+    return centre;
+}
+function drawNames() {
+    pending = null;
+    const overlay = map?.querySelector('.map-names');
+    if (!overlay || !map.isConnected) return;
+    overlay.replaceChildren();
+    if (map.dataset.labels !== 'true') return;
+    const matrix = map.getScreenCTM().inverse().multiply(map.querySelector('g').getScreenCTM());
+    const factor = Math.abs(map.getScreenCTM().a);
+    if (!factor) return;
+    const box = map.viewBox.baseVal;
+    const w = map.clientWidth/factor, h = map.clientHeight/factor;
+    const left = box.x+(box.width-w)/2, top = box.y+(box.height-h)/2;
+    const placed = [];
+    if (!ranked) {
+        ranked = Array.from(map.querySelectorAll('path[data-name]')).filter(anchor);
+        ranked.sort((a,b)=>Number(b.getAttribute('aria-pressed')==='true')-Number(a.getAttribute('aria-pressed')==='true') || anchor(b).area-anchor(a).area);
+    }
+    for (const path of ranked) {
+        const pt = anchor(path).point.matrixTransform(matrix);
+        const title = path.dataset.name;
+        const radius = (title.length*3.9+5)/factor;
+        if (map.dataset.layer === 'Town' && scale < 3 && placed.length >= Math.ceil(h*w*factor*factor/14000)) break;
+        if (pt.x-radius<left || pt.x+radius>left+w || pt.y<top+10/factor || pt.y>top+h-10/factor) continue;
+        if (placed.some(p=>Math.abs(p.y-pt.y)<24/factor && Math.abs(p.x-pt.x)<p.radius+radius)) continue;
+        placed.push({x:pt.x,y:pt.y,radius});
+        const text = document.createElementNS(overlay.namespaceURI,'text');
+        text.textContent = title;
+        text.dataset.place = path.id;
+        text.setAttribute('x',pt.x);
+        text.setAttribute('y',pt.y);
+        text.setAttribute('font-size',12/factor);
+        text.setAttribute('stroke-width',3/factor);
+        overlay.append(text);
+    }
+}
+function scheduleNames() {
+    if (!pending && map?.id==='study-map') pending = requestAnimationFrame(drawNames);
+}
+const resize = new ResizeObserver(scheduleNames);
+new MutationObserver(() => { ranked = null; scheduleNames(); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-labels','data-layer','aria-pressed']});
+function focus(id) {
+    reset();
+    const path = map?.querySelector('#place-'+id);
+    if (!path) return;
+    const b = path.getBBox(), box = map.viewBox.baseVal;
+    scale = Math.min(24,.65*box.width/b.width,.65*box.height/b.height);
+    x = box.x+box.width/2-scale*(b.x+b.width/2);
+    y = box.y+box.height/2-scale*(b.y+b.height/2);
+    apply();
+}
+window.player = {save, start, finish, sound, step, reset, focus};
+
 return load();
