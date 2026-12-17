@@ -73,7 +73,7 @@ pub fn Panel(recovery: Signal<bool>) -> Element {
                 small { "{b.dataset}" }
                 p { {tr().warning} }
                 nav {
-                    button { disabled: busy(), onclick: move |_| pending.set(None), {tr().cancel} }
+                    button { class: "dismiss", disabled: busy(), onclick: move |_| pending.set(None), {tr().cancel} }
                     button {
                         id: "replace",
                         disabled: locked,

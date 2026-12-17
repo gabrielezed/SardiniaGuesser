@@ -7,6 +7,12 @@
 
 body { margin: 0; }
 
+#leave { max-width: min(24rem, 80vw); border: 2px solid; border-radius: 1rem; }
+#leave::backdrop { background: #0007; }
+#leave h2 { margin: 0; }
+#leave button { margin: .25rem; }
+#leave #abandon { color: #a12020; }
+
 main {
     max-inline-size: 72rem;
     margin-inline: auto;

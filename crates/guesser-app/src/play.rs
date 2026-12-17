@@ -117,7 +117,13 @@ pub fn Play() -> Element {
     let map_key = format!("{:?}-{}", q.target.origin, whole());
     rsx! {
         main { class: "game",
-            Bar { label: title(mode), playing: true,
+            dialog { id: "leave", aria_labelledby: "leave-title",
+                h2 { id: "leave-title", {tr().leave_title} }
+                p { {tr().leave_body} }
+                button { id: "continue", onclick: |_| { document::eval("player.cancelLeave()"); }, {tr().keep_playing} }
+                button { id: "abandon", onclick: move |_| p.abandon(), {tr().abandon} }
+            }
+            Bar { label: title(mode),
                 span { class: "counter",
                     if run.game.review {
                         {tr().review_prefix}

@@ -125,30 +125,14 @@ pub fn Home() -> Element {
 }
 
 #[component]
-pub fn Bar(
-    label: &'static str,
-    #[props(default = false)] playing: bool,
-    children: Element,
-) -> Element {
+pub fn Bar(label: &'static str, children: Element) -> Element {
     let p = use_context::<Player>();
     rsx! {
         header { class: "bar",
             button {
                 class: "back",
                 aria_label: tr().back,
-                onclick: move |_| {
-                    p.go(
-                        if playing {
-                            Page::Setup
-                        } else if matches!(*p.page.peek(), Page::Mastery | Page::Goals) {
-                            Page::Records
-                        } else if *p.page.peek() == Page::About {
-                            Page::Preferences
-                        } else {
-                            Page::Home
-                        },
-                    )
-                },
+                onclick: move |_| p.back(),
                 Icon { name: "back" }
             }
             strong { "{label}" }

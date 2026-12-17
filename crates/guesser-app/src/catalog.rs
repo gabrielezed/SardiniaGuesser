@@ -45,6 +45,10 @@ catalog! {
     borders_hint: "Individua i comuni confinanti", "Find neighbouring municipalities";
     progress: "I miei progressi", "My progress";
     settings: "Impostazioni", "Settings";
+    leave_title: "Abbandonare la partita?", "Leave the game?";
+    leave_body: "La partita in corso non sarà registrata. I record e i progressi già salvati non verranno modificati.", "This game won’t be saved. Your existing records and progress will stay the same.";
+    keep_playing: "Continua a giocare", "Keep playing";
+    abandon: "Abbandona", "Leave game";
     back: "Indietro", "Back";
     historical_prefix: "Storiche · ", "Historical areas · ";
     province_prefix: "Province · ", "Provinces · ";

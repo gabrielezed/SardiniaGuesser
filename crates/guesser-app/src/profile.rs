@@ -191,7 +191,7 @@ pub fn Preferences() -> Element {
             if confirm() {
                 strong { {tr().delete} }
                 nav {
-                    button { onclick: move |_| confirm.set(false), {tr().cancel} }
+                    button { class: "dismiss", onclick: move |_| confirm.set(false), {tr().cancel} }
                     button {
                         class: "error",
                         id: "confirm",
@@ -390,24 +390,19 @@ pub fn Records() -> Element {
 
 #[component]
 pub fn Guide() -> Element {
-    let mut p = use_context::<Player>();
-    let mut finish = move || {
-        p.profile.write().settings.tutorial_seen = true;
-        p.save();
-        p.go(Page::Home);
-    };
+    let p = use_context::<Player>();
     rsx! {
         main { class: "reading",
             header { class: "bar",
                 strong { "SardiniaGuesser" }
-                button { id: "skip", onclick: move |_| finish(), {tr().skip} }
+                button { id: "skip", onclick: move |_| p.back(), {tr().skip} }
             }
             h1 { {tr().guide} }
             p { {tr().find_place} }
             p { {tr().gesture_tip} }
             p { {tr().score_tip} }
             p { {tr().explore_tip} }
-            button { class: "primary", id: "ready", onclick: move |_| finish(), {tr().ready} }
+            button { class: "primary", id: "ready", onclick: move |_| p.back(), {tr().ready} }
         }
     }
 }

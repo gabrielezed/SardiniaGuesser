@@ -1,6 +1,7 @@
 package dev.dioxus.main
 
 import android.net.Uri
+import androidx.activity.OnBackPressedCallback
 import android.webkit.WebView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.webkit.JavaScriptReplyProxy
@@ -11,12 +12,27 @@ import org.json.JSONObject
 typealias BuildConfig = io.github.gabrielezed.sardiniaguesser.BuildConfig
 
 class MainActivity : WryActivity() {
+    override val handleBackNavigation = false
+    private lateinit var back: OnBackPressedCallback
+
+    // Called on the UI thread through Wry. Home leaves predictive exit to Android.
+    fun setGameBack(enabled: Boolean) {
+        back.isEnabled = enabled
+    }
+
     private var reply: JavaScriptReplyProxy? = null
     private var data = ""
     private val save = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { finishFile(it) }
     private val open = registerForActivityResult(ActivityResultContracts.OpenDocument()) { finishFile(it) }
 
     override fun onWebViewCreate(webView: WebView) {
+        if (::back.isInitialized) back.remove()
+        back = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                if (reply == null) webView.evaluateJavascript("window.player?.back()", null)
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, back)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
         WebViewCompat.addWebMessageListener(webView, "documentsBridge",
             setOf("http://dioxus.index.html", "https://dioxus.index.html")) { _, message, _, main, proxy ->
