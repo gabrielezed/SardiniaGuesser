@@ -30,6 +30,7 @@ pub struct BordersSession<'a> {
     attempt: usize,
     result: Option<AnswerResult<MunicipalityId>>,
     found: BTreeSet<MunicipalityId>,
+    review: Option<BTreeSet<crate::progress::Target>>,
     rng: StdRng,
 }
 
@@ -47,13 +48,14 @@ impl<'a> BordersSession<'a> {
             attempt: 0,
             result: None,
             found: BTreeSet::new(),
+            review: None,
             rng: StdRng::seed_from_u64(0),
         }
     }
 
     pub fn origin_pool(&self, config: &GameConfig) -> Result<Vec<MunicipalityId>, GameError> {
         let mut pool = self.atlas.pool(config)?;
-        pool.retain(|id| self.graph.contains_key(id));
+        self.retain_origins(&mut pool);
         Ok(pool)
     }
 
@@ -61,7 +63,37 @@ impl<'a> BordersSession<'a> {
         if self.question.is_some() {
             return Err(GameError::InvalidTransition);
         }
-        let mut pool = self.origin_pool(config)?;
+        self.start_origins(self.origin_pool(config)?, seed, None)
+            .map(|_| ())
+    }
+
+    pub(crate) fn retain_origins(&self, pool: &mut Vec<MunicipalityId>) {
+        pool.retain(|id| self.graph.contains_key(id));
+    }
+
+    fn requested(&self, origin: MunicipalityId) -> Vec<MunicipalityId> {
+        self.graph[&origin]
+            .iter()
+            .copied()
+            .filter(|id| {
+                self.review.as_ref().is_none_or(|set| {
+                    set.contains(&crate::progress::Target {
+                        origin: Some(origin.0),
+                        id: id.0,
+                    })
+                })
+            })
+            .collect()
+    }
+    pub(crate) fn start_origins(
+        &mut self,
+        mut pool: Vec<MunicipalityId>,
+        seed: u64,
+        review: Option<&BTreeSet<crate::progress::Target>>,
+    ) -> Result<usize, GameError> {
+        self.review = review.cloned();
+        pool.retain(|id| !self.requested(*id).is_empty());
+        let count = pool.iter().map(|id| self.requested(*id).len()).sum();
         if pool.is_empty() {
             return Err(GameError::EmptyPool);
         }
@@ -70,7 +102,7 @@ impl<'a> BordersSession<'a> {
         let total = pool.len();
         self.remaining = pool;
         self.next(1, total);
-        Ok(())
+        Ok(count)
     }
 
     pub fn question(&self) -> Option<BorderQuestion> {
@@ -143,7 +175,10 @@ impl<'a> BordersSession<'a> {
             number,
             total,
         });
-        self.targets = self.neighbours().into_iter().flatten().copied().collect();
+        self.targets = self
+            .question
+            .map(|q| self.requested(q.origin))
+            .unwrap_or_default();
         self.targets.shuffle(&mut self.rng);
         self.found.clear();
         self.result = None;

@@ -48,7 +48,7 @@ pub enum GameError {
 pub struct ClassicSession<'a> {
     atlas: &'a GeographicDataset,
     phase: GamePhase,
-    remaining: Vec<MunicipalityId>,
+    pub(crate) remaining: Vec<MunicipalityId>,
     pool: BTreeSet<MunicipalityId>,
     summary: SessionSummary,
 }
@@ -101,7 +101,16 @@ impl<'a> ClassicSession<'a> {
         Ok(())
     }
 
-    fn start_pool(&mut self, mut pool: Vec<MunicipalityId>, seed: u64) -> Result<(), GameError> {
+    fn start_pool(&mut self, pool: Vec<MunicipalityId>, seed: u64) -> Result<(), GameError> {
+        self.prepare(pool, seed)?;
+        self.next_question();
+        Ok(())
+    }
+    pub(crate) fn prepare(
+        &mut self,
+        mut pool: Vec<MunicipalityId>,
+        seed: u64,
+    ) -> Result<(), GameError> {
         if pool.is_empty() {
             return Err(GameError::EmptyPool);
         }
@@ -109,7 +118,6 @@ impl<'a> ClassicSession<'a> {
         pool.shuffle(&mut StdRng::seed_from_u64(seed));
         self.remaining = pool;
         self.summary = SessionSummary::default();
-        self.next_question();
         Ok(())
     }
 
@@ -147,7 +155,7 @@ impl<'a> ClassicSession<'a> {
         *self = Self::new(self.atlas);
     }
 
-    fn next_question(&mut self) {
+    pub(crate) fn next_question(&mut self) {
         let total = self.summary.evaluated + self.remaining.len();
         self.phase = match self.remaining.pop() {
             Some(municipality) => GamePhase::AwaitingAnswer(Question {
