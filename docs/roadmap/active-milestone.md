@@ -1,13 +1,9 @@
-# M2 expansion — Map selection and historical geography
+# M3 — Player experience, sound and personal progression
 
-The game uses named-target map selection. The [gameplay expansion](https://github.com/gabrielezed/SardiniaGuesser/pull/3) extends the [M2 Classic baseline](m2-classic-mode.md).
+The owner authorized experimental [gameplay](../specifications/gameplay.md) and [interface](../specifications/interface.md) defaults on top of M2 (main 0564d13). The 377 municipalities, 42 historical regions and 1,062 adjacencies are unchanged.
 
-| Milestone | Current gate |
-| --- | --- |
-| M2A | PASS — Classic selects by stable ID with a scope-based camera and explicit feedback. |
-| M2B | PASS — Borders prompts for neighbouring municipalities one at a time using the existing 1,062-relationship graph. |
-| M2C | PASS — Version 1.0.0 classifies 377 municipalities into 42 conventional subregions. Independent regeneration reproduced the asset from the same contemporary ISTAT municipal boundaries. |
-| M2D | PASS — Historical and Subregions are included in ordinary builds. Headless desktop and phone-size verification exercised all four modes. |
-| Native acceptance | Windows and signed ARM64 Android builds are ready for owner playtest. Physical device verification is pending. |
+- PASS locally — shared mobile layout and SVG camera, both Borders selectors, first-attempt scoring, review, personal history and mastery, preferences and synthesized sound. See [check evidence](../agents/current-state.md) for coverage.
+- READY for playtest — Windows and one optimized ARM64 APK. See [handoff](../agents/handoff.md).
+- PENDING — native acceptance, including system bars in both orientations, small polygons, background timing, sound level and persistence on relaunch.
 
-See the [classification methodology](../specifications/historical-geography.md) and [handoff](../agents/handoff.md).
+Use the next playtest to tune these defaults. A mastery map is a possible later enhancement.

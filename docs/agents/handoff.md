@@ -1,9 +1,11 @@
 # Development handoff
 
-The current baseline combines the [Classic milestone](https://github.com/gabrielezed/SardiniaGuesser/pull/2) and the [gameplay expansion](https://github.com/gabrielezed/SardiniaGuesser/pull/3).
+M3 starts at main `0564d13`. The playtest code is `2b01f13` on `feat/m3-player-experience`. See [current state](current-state.md) for hashes and verification. Keep the existing [geography](../specifications/historical-geography.md) and adjacency assets intact.
 
-The 2026-12-16 owner decision specifies one conventional primary subregion per municipality and contemporary ISTAT footprints. All four modes run in ordinary builds. To revise a classification, edit [historical-sardinia-1.json](../../data/historical-sardinia-1.json), keep existing IDs stable, then run [the historical importer](../../data/README.md#reproduce-the-historical-partition). See the [geography specification](../specifications/historical-geography.md) for exceptions and evidence.
+- Windows — run `.local/playtest/m3/windows/guesser-app.exe` with its assets directory.
+- Android — `.local/playtest/m3/SardiniaGuesser-M3-arm64-v8a.apk` uses the existing debug signing workflow with optimized Rust. Preserve application data when updating.
+- Firefox reference images — `.local/playtest/m3/screens/phone-{menu,game,records}.png`.
 
-The Windows playtest executable is `.local/playtest/historical/windows/guesser-app.exe`. Run it with the copied app directory intact. The bundle was built and its executable hashed. Interactive native playtest is pending. The signed Android ARM64 playtest APK for `efb9880` is `.local/playtest/historical/android-optimized/sardiniaguesser-arm64-v8a-optimized.apk` (14.91 MB, min API 24). See the [APK size audit](android-apk-size-audit.md) for reproduction and packaging evidence. Physical device playtest is pending.
+Try Storica with Romangia for a two-target game. Miss one, finish, review, then reopen and verify the standard record. In Confini choose multiple historical areas and retry a neighbour. Test pinch, drag and rotation with gesture and three-button navigation. Check the active clock across backgrounding and whether the audio is comfortable. Physical Android and interactive Windows acceptance are still open.
 
-See [current state](current-state.md) for the build and headless checks and [expansion verification](gameplay-expansion-verification.md) for earlier prototype evidence.
+Profiles are local to the app/browser origin. Preserve unreadable or newer JSON. Bump the scoring revision before incompatible rule changes. See [gameplay](../specifications/gameplay.md) for the experimental defaults.

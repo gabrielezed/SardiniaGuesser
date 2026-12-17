@@ -7,3 +7,13 @@ Classic and Historical shuffle the deduplicated municipality pool once per sessi
 Borders presents the neighbouring municipalities by name in a seeded order. A mistake reveals the requested polygon and requires an explicit retry. The player continues after a successful selection and completes all neighbours before moving to the next starting municipality. See the [Borders specification](borders.md).
 
 The core owns eligibility, selection scoring, question order and progression. Stale or duplicate actions leave the current state intact. The UI supplies the seed and maps SVG controls to core operations. Session length, feedback and retry behavior remain playtest defaults.
+
+## M3 experimental defaults
+
+The core records the first accepted selection for each prompt in order. A first hit earns 100 points and extends the streak. A miss earns zero and breaks the streak. Accuracy divides first hits by evaluated targets. In Borders the target is an ordered origin and neighbour pair. Finding a missed neighbour on retry advances the game without scoring it again. The active clock starts at play, includes foreground feedback and ends on the results action. Visibility, page lifecycle and focus events pause it where available.
+
+Only completed sessions enter the local profile. A review draws exactly the previous first-attempt errors while keeping the original answer choices and geographic context. Reviews count toward learning and history. Personal records exclude them. Standard records group by mode, grouping type, sorted unique area IDs, ISTAT vintage, historical version and scoring revision. Rank accuracy first and break ties with lower active time. Keep independent maxima for points and streak and the minimum perfect time. Revisit these defaults after playtest.
+
+The version 1 JSON profile stores preferences and completed games with random session IDs, UTC completion dates, elapsed milliseconds and ordered stable target IDs with first results. Derive scores, accuracy and streaks from that ledger. Recognition counts unique first hits on the current atlas. Area progress divides recognized member municipalities by membership size. It measures recorded practice only.
+
+The platform adapter uses origin-local storage under `sardiniaguesser.player`. Windows uses a dedicated WebView2 data directory under local application data. Android uses Wry's app-private WebView DOM storage. The browser uses its own origin. Missing data starts empty. Incompatible, malformed, concurrently changed or unwritable storage triggers an in-memory warning. Reset requires confirmation and preserves settings. Clearing site or application data removes progress. There is no remote copy.
