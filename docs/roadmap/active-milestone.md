@@ -1,7 +1,5 @@
-# M4 — Learning Sardinia
+# M5 — 1.0.0-rc.1
 
-The owner approved an offline bilingual atlas, mastery map, practice and geographic achievements on top of M3. See [gameplay](../specifications/gameplay.md#m4-learning-rules) and [interface](../specifications/interface.md).
+Stacked on M4 PR #5 and M3 PR #4. Five offline modes remain in scope. [Evidence](../agents/current-state.md) · [Packaging](../release.md).
 
-- PASS locally — domain tests, Firefox interaction and visual checks, Windows build and one optimized ARM64 APK. See [evidence](../agents/current-state.md).
-- READY for owner playtest — [handoff](../agents/handoff.md). Native acceptance, including an in-place Android update, remains pending.
-- Integration depends on M3 (PR #4). No merge or release is part of this milestone.
+Local Windows ZIP, debug-signed ARM64 playtest APK and unsigned AAB built. Automated tests passed. Native [acceptance](../agents/handoff.md), production signing, privacy, licensing and publication remain open. No merge or final release authorized.

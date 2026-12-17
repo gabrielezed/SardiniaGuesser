@@ -18,6 +18,12 @@ Zoom and pan transform the SVG group without changing the polygon paths. The whe
 
 The in-process Web Audio synthesizer uses short oscillator envelopes after user activation. Control, answer, completion and record events trigger distinct tones. Record sound replaces ordinary completion. Failure leaves the visual interaction available. Sound defaults to 45% and optional transitions start enabled.
 
+## M5 navigation and storage
+
+A missing profile opens a single skippable guide. Existing profiles enter Home directly. Both exits save tutorial_seen without recording answers. Settings reopens the guide and links to About with the embedded privacy draft. Storage uses the existing schema 1 ledger. The export envelope adds exported_at in UTC and dataset. Accept bare M3/M4 profiles and current envelopes up to 8 MiB. Require the current atlas and rules, unique session IDs, legal scopes, valid targets and complete non-review pools. Reviews may be subsets.
+
+After explicit confirmation, check origin storage for conflicts, write the prior profile to sardiniaguesser.player.previous, then replace the main entry. Failure leaves the active profile in place. Recovery uses the same preview. Quota must accommodate both profiles. Reset clears the recovery slot. Platform pickers and storage live in the app. Validation and record derivation live in core.
+
 ## M4 atlas and localization
 
 Study and My Sardinia share the SVG gesture handler, camera, territory cards and local lookup. The province layer removes paired municipal edges on the embedded millimetre grid once per process. Other layers borrow existing paths. Label candidates must lie inside a polygon and have room on screen. Zoom to reveal more names. Search and cards work independently of label visibility.

@@ -1,5 +1,11 @@
 # SardiniaGuesser
 
+<img src="branding/master.svg" alt="Sardinia with Gallura highlighted" width="100">
+
+**1.0.0-rc.1** · [Build and distribution](docs/release.md) · [Privacy draft](docs/privacy.html) · [Screenshots](branding/screens)
+
+Open Settings to replay the guide, view sources or transfer your progress. Keep the unencrypted JSON outside the application. Review the date and game count before replacing your profile. The previous profile remains recoverable until another restore or reset.
+
 SardiniaGuesser is an offline geography memorization game for Windows and Android, with a web build for development and tests. The Italian and English home screen offers Study and four quiz modes. Explore the searchable atlas without scoring in Study. In quizzes, read each name and select its polygon. Classic uses the selected administrative areas. Borders presents neighbours of a starting municipality one at a time. Historical uses the selected historical subregions to choose municipalities. Subregions asks players to locate those conventional territories on the map.
 
 The 377 municipalities use the official ISTAT snapshot for 1 January 2026. The atlas and application assets ship locally. See the [milestone status](docs/roadmap/active-milestone.md), [geographic data and license](data/README.md), and [history research](docs/specifications/historical-geography.md).
@@ -24,7 +30,7 @@ Windows is the primary prototype target. Keep the complete Windows `windows/app`
 
 ## Playtest
 
-The current local Windows build is `.local/playtest/m4/windows/guesser-app.exe`. Open it from its bundled directory with WebView2 installed. In Classic, select multiple areas, select the named municipality and advance after feedback. In Borders, choose administrative or historical origins and find each neighbour. Finish a short Historical game, review errors and check that records and settings survive reopening. See the [handoff](docs/agents/handoff.md) for Android.
+The current local Windows build is `.local/playtest/m5/windows/SardiniaGuesser.exe`. Open it from its bundled directory with WebView2 installed. In Classic, select multiple areas, select the named municipality and advance after feedback. In Borders, choose administrative or historical origins and find each neighbour. Finish a short Historical game, review errors and check that records and settings survive reopening. See the [handoff](docs/agents/handoff.md) for Android.
 
 ## Development fixtures
 
@@ -37,9 +43,9 @@ $params = @{
     WebRoot = 'target/dx/guesser-app/debug/web/public'
     GeckoDriver = (Get-Command geckodriver).Source
 }
-./tools/Test-WebFixture.ps1 @params -Learning -ScreenshotDirectory .local/playtest/m4/screens
-./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/m4/screens
-./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/m4/screens
+./tools/Test-WebFixture.ps1 @params -Learning -ScreenshotDirectory .local/playtest/m5/screens
+./tools/Test-WebFixture.ps1 @params -Expansion -ScreenshotDirectory .local/playtest/m5/screens
+./tools/Test-WebFixture.ps1 @params -Classic -ScreenshotDirectory .local/playtest/m5/screens
 ./tools/Test-WebFixture.ps1 @params
 ./tools/Test-WebFixture.ps1 @params -SyntheticOnly
 ~~~

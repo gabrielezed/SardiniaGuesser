@@ -1,5 +1,25 @@
 # Current implementation state
 
+## M5 — 2026-12-17
+
+Branch codex/m5-rc based on 75031ea (PR #5 on #4). Source through 328108e. Rust 1.100.1, dx 0.7.10, Firefox 162.0.1, WebView2 159.0.4402.55 installed. No geographic regeneration. [Build workflow](../release.md). PASS commands exited 0.
+
+- PASS — cargo fmt --all -- --check, cargo clippy --workspace --all-targets --locked --offline --features guesser-app/desktop -- -D warnings, cargo test --workspace --locked --offline --features guesser-app/desktop,guesser-app/dev-fixtures (33 tests).
+- PASS — README web build with web,dev-fixtures --offline and Classic, Expansion, Learning. Five modes, IT/EN, legacy ledger, keyboard, touch, pinch, tutorial, about, Blob round trip with simulated picker, rejection, confirmation and recovery. Learning checked same-origin resources. Inspected portrait and landscape screens. Early timeout and missing recovery control superseded by passing reruns.
+- PASS — Build-Windows.ps1 and ZIP. Confirmed all seven ICO payloads inside PE and product version. dx defaults to its own icon and conflicts with a second resource, so the ZIP uses Cargo and the Windows SDK.
+- PASS — optimized dx ARM64 APK and Gradle bundleRelease with AGP 8.9.2, Gradle 9.1.0, JDK 17, NDK 27.0.12077973. Code 2, min 24, compile/target 36. APK signer v2 matches M4. Build Tools 36.0.0 zipalign -c -P 16 -v 4 passed. Both extracted libmain.so files have four LOADs with alignment 0x4000. bundletool 1.18.3 validate exited 0 and dump config reports PAGE_ALIGNMENT_16K. Inspected merged manifest and launcher resources. jarsigner confirms unsigned AAB. Initial Gradle hook compilation failure resolved. Generated template warns about extractNativeLibs, BuildConfig default and WebView database API.
+- Android packages precede the final change restoring drag suppression for click detail above one. Windows and Firefox include it. No second APK built. Android artifact staging was done manually before adding equivalent Copy-Item steps to the script.
+- NOT RUN — interactive Windows, Android runtime, 16 KB hardware, actual native pickers, packet capture, Play signing and installation. [Checklist](handoff.md).
+
+SHA-256 for local artifacts
+
+~~~text
+EXE E92701B8B1C1FCC4897076F7F5247E33283385D4B0BE1A0AE0CBFA2A241BD899
+ZIP 5702EC3FC9A210579FCCBFE99ECC760CD58819DAC748054A713DCA206C2D59E6
+APK DC615932D4C23944562EA53089066A6F850C5A0FEDD64F8B875C67CB67F08A92
+AAB 377653A83A98A737322AE74DBD084A637E7B42240056541F91F008D420C6C681
+~~~
+
 ## M4 playtest — 2026-12-17
 
 Branch `codex/m4-study` on M3 `cddd290`, app code `b08b9f0`, final Firefox checks `200d206`. Rust 1.100.1, Dioxus 0.7.10 and Firefox 162.0.1. Assets unchanged. Commands exited 0 except where noted.

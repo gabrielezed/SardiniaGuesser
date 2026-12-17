@@ -1,0 +1,76 @@
+# SardiniaGuesser 1.0.0-rc.1
+
+## Changelog and GitHub prerelease draft
+
+**Italiano** — Scopri i 377 comuni della Sardegna in cinque modalità. Questa candidata aggiunge una guida facoltativa, backup JSON con anteprima e recupero, una nuova icona e informazioni sulle fonti. Per trasferire i progressi esporta il file dalle impostazioni prima di rimuovere l’app. Lo ZIP Windows richiede WebView2. L’APK ARM64 è destinato alle prove.
+
+**English** — Explore Sardinia’s 377 municipalities across five modes. This candidate adds an optional guide, JSON backup with preview and recovery, a new icon and source information. Export your profile from Settings before removing the app. The Windows ZIP requires WebView2. The ARM64 APK is for testing.
+
+Keep this draft unpublished. After acceptance attach the approved ZIP, approved signed packages and SHA-256 list. Keep the unsigned AAB and debug APK out of public release assets.
+
+## Build and inspect
+
+Use the [README prerequisites](../README.md) and PowerShell 7 from the repository root. Add SDK Platform 36 and Build Tools 35.0.0 with already accepted terms. Keep JDK 17, NDK 27.0.12077973 and Dioxus 0.7.10. The isolated Gradle home fetches Gradle 9.1.0 and Android dependencies on first use. Check [target requirements](https://support.google.com/googleplay/android-developer/answer/11926878) and [AGP compatibility](https://developer.android.com/build/releases/about-agp) again before submission.
+
+~~~powershell
+cargo fetch --locked
+pwsh -NoProfile -File tools/Build-Windows.ps1
+pwsh -NoProfile -File tools/Build-Android.ps1
+Get-FileHash .local/playtest/m5/*.zip,.local/playtest/m5/*.apk,.local/playtest/m5/*.aab
+~~~
+
+Windows uses cargo rustc with the SDK resource compiler for ICO and version info. The ordinary dx desktop build supplies its own PE resources. Use the script for distribution. Extract the entire ZIP. Maps, UI and window icon are embedded. If missing, install [WebView2 Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/). SmartScreen may flag an unsigned EXE. Verify provenance and hashes and retain system protections.
+
+Android keeps the M4 application ID, min 24 and target/compile 36. Increment code 2 in tools/android/init.gradle for the next upload. Also update Cargo.toml, Windows numeric FILEVERSION and PRODUCTVERSION and release notes. The project-scoped Gradle hook adapts the generated template before configuration, pins AGP 8.9.2, supplies the Activity and resources, and leaves shrinking off pending JNI testing. The APK uses optimized Rust and debug signing. The AAB uses the release variant. Both ship only ARM64. Preserve the existing development signer. Plain dx debug remains available for development but omits RC customizations. Review generated template changes before upgrading dx.
+
+Inspect the actual files with aapt dump badging, apksigner verify --verbose --print-certs, zipalign -c -P 16 -v 4, and bundletool validate, dump manifest and dump config. Extract libmain.so from each and check every LOAD with NDK llvm-readelf -lW. See [16 KB guidance](https://developer.android.com/guide/practices/page-sizes). Retest on 16 KB hardware before publishing.
+
+## Production signing · owner only
+
+Follow [Play App Signing](https://developer.android.com/studio/publish/app-signing). With owner approval, create a dedicated upload key using Android Studio or JDK keytool outside the checkout. Use a unique alias, RSA 3072 and a validity period covering planned updates. Store passwords in a secret manager and keep a separate encrypted recovery copy. Record certificate fingerprints. Enrol in Play App Signing, choose the app signing key with the owner and register the public upload certificate. The upload key authenticates submissions. Play signs installed APKs with the app signing key.
+
+After approval, use the JDK prompts on a trusted host. Supply paths and alias through session variables. Keep credentials out of arguments, logs and Git. Never sign the only copy.
+
+~~~powershell
+jarsigner -keystore $env:UPLOAD_STORE -signedjar $env:SIGNED_AAB $env:UNSIGNED_AAB $env:UPLOAD_ALIAS
+if ($LASTEXITCODE) { throw 'Signing failed' }
+jarsigner -verify -verbose -certs $env:SIGNED_AAB
+keytool -printcert -jarfile $env:SIGNED_AAB
+~~~
+
+Compare fingerprints before internal testing. A debug install cannot normally be updated with a differently signed APK. Update M4 with the matching RC test signer first. Export to an independent location, verify import preview and test restoration on another installation before uninstalling. Do not rely on device migration.
+
+## Privacy and Data safety review
+
+The [bilingual draft](privacy.html) is embedded locally. Confirm controller, contact, retention, support and hosting before supplying a public URL. Review [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469) for each distributed variant. Working inventory follows.
+
+- App activity includes local responses, timestamps, pseudorandom game IDs, preferences and derived performance. No account, device identifier, location access, analytics SDK, ads or developer-operated destination was identified in app logic. User-initiated exports go to a chosen provider, which may sync files. External links open third-party content.
+- Delete the history and recovery slot in Settings. Clear origin data for preferences. On Windows the WebView2 directory is under local application data in SardiniaGuesser/WebView2. Delete external copies separately. Android allowBackup is false. [Some OEM transfers](https://developer.android.com/identity/data/autobackup) may still operate.
+- INTERNET remains pending an on-device comparison without it. Dioxus routes a synthetic HTTP(S) origin into Wry. Local content alone does not establish that the permission can safely be removed. AndroidX adds a signature permission for dynamic receivers, a private Startup provider (emoji, lifecycle and profile installer), and a DUMP-protected exported profile receiver. The launcher is exported. No general file permissions. Document access requires an updated WebView supporting WEB_MESSAGE_LISTENER.
+- Before completing the form, inspect release traffic on hardware including WebView, external links and provider behavior. Confirm collection, sharing exceptions, encryption in transit and deletion answers with the owner. No definitive declaration has been made.
+
+## Attribution and rights
+
+[ISTAT attribution and transformations](../data/README.md) apply to the map and derived branding. Art further dissolves the conventional territories, simplifies coastlines, omits minor components and highlights Gallura. The source geometry remains unchanged. Run python tools/brand.py with Pillow 13.0.0, Shapely 2.2.0, resvg-py 0.5.0 and Arial installed. System UI fonts and hand-authored SVG controls are used in game. No font files are bundled. Confirm artwork rights before commercial publication.
+
+The locked Cargo desktop/mobile metadata inventory includes MIT, Apache-2.0, BSD, ISC, Unicode, Zlib and MPL-2.0 terms. Check target-specific cargo tree output before attributing build-only packages such as CSS tooling. Review MPL source access for any shipped covered code, Rust copyright notices and the Gradle releaseRuntimeClasspath including AndroidX, Kotlin and Material. The Windows CSV is a metadata inventory. Final redistribution notices remain a release gate. Recommend MIT for original code for straightforward reuse and low maintenance, subject to owner approval. Data and third-party rights remain separate.
+
+## Google Play copy · draft
+
+[Artwork](../branding) includes a 512 × 512 icon, 1024 × 500 feature graphic and [screens](../branding/screens). Run python tools/store-screens.py after the Firefox Learning suite. These are unretouched 390 × 780 app views using a synthetic learning history. Replace or verify against Android before submission. See [Play preview requirements](https://support.google.com/googleplay/android-developer/answer/9866151).
+
+### Italiano
+
+**Breve** — Impara i 377 comuni della Sardegna con quiz e un atlante offline.
+
+**Completa** — Dove si trova Sennori? Quali comuni confinano con Sassari? Scegli una zona e cerca sulla mappa il territorio indicato. In Classica parti dalle province e dalle città metropolitane. In Storica scegli fra 42 subregioni convenzionali. Con Subregioni riconosci le aree stesse e con Confini trovi i comuni vicini.
+
+La quinta modalità, Studio, è un atlante interattivo senza punteggio. Cerca un nome, esplora i dintorni e torna sui tuoi errori dalla mappa della padronanza. Segui i progressi fra i 377 comuni anche offline. Puoi trasferire le partite con un file JSON.
+
+### English
+
+**Short** — Learn Sardinia’s 377 municipalities with quizzes and an offline atlas.
+
+**Full** — Where is Sennori? Which municipalities border Sassari? Pick an area and find each named territory on the map. Start with provinces and metropolitan cities in Classic or choose from 42 conventional historical areas in Historical. Identify the areas themselves in Subregions and find neighbouring municipalities in Borders.
+
+The fifth mode, Study, is an interactive atlas without a score. Look up a place, explore its neighbours and revisit mistakes from the mastery map. Track your progress across all 377 municipalities offline and transfer your games with a JSON file.

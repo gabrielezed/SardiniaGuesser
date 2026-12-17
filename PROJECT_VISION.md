@@ -52,6 +52,10 @@ The owner authorized compact mobile layouts, SVG gestures, optional synthesized 
 
 The owner added offline English and Italian, a fifth unscored Study mode and a shared progress section with a mastery map, targeted practice and geographic goals. Preserve M3 records and the existing atlas. See [learning rules](docs/specifications/gameplay.md#m4-learning-rules).
 
+## M5 — Release candidate
+
+Keep five offline modes. Provide an optional first-run guide, bilingual local profile transfer, accessible credits and a reversible atlas-derived icon. Prepare Windows ZIP, ARM64 playtest APK and an unsigned Play bundle. Publication, production keys and code licensing require owner decisions.
+
 ## Open product decisions
 
 - Exact question progression: finite session or continuous play, repeats, session length, and completion behavior.
