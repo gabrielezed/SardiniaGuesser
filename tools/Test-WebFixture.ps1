@@ -291,6 +291,12 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
             Wait-For 'return document.querySelectorAll(".map-names text").length>1' 'Labels missing'
             Assert-Layout
             Save-Screenshot "phone-island-$lang"
+            Click-Element '#labels'
+            Wait-For 'return !document.querySelector(".map-names text")' 'Label toggle failed'
+            Click-Element '#labels'
+            $polygon = Find-Element '#study-map path[role=button]'
+            Invoke-Driver POST "$session/element/$polygon/value" @{ text = [string][char]0xE007 } | Out-Null
+            Wait-For 'return !!document.querySelector(".card h1")' 'Study keyboard selection failed'
             Set-Control '#search' 'cAGLiari' 'input'
             Wait-For 'return document.querySelectorAll(".matches button").length>=2' 'Multi-layer lookup failed'
             Click-Element '.matches button'
@@ -372,6 +378,7 @@ localStorage.setItem('sardiniaguesser.player',JSON.stringify({schema:1,settings:
         Wait-For 'return !!document.querySelector(".correct");' 'Correct answer missing'
         Click-Element '#next-question'
         Wait-For 'return !!document.querySelector(".record") && document.querySelector(".points").textContent.includes("100");' 'Summary or record incorrect'
+        Wait-For 'return !!document.querySelector(".notice")' 'First game goal not announced'
         Click-Element '#review'
         Wait-For 'return document.querySelector(".counter")?.textContent.match(/Ripasso|Review/)' 'Review failed'
         if ((Invoke-Script 'return document.querySelector("#target").textContent') -ne $name) {throw 'Review target changed'}
@@ -445,10 +452,10 @@ return [...map.querySelectorAll('.active')].every(path => {
             if (!(Invoke-Script 'return document.documentElement.scrollHeight<=innerHeight')) {throw 'Gameplay requires scrolling'}
             $zoomed = 'return !document.querySelector("#answer-feedback") && document.querySelector(".quiz-map g").getCTM().a>1.3*document.querySelector(".quiz-map").getCTM().a'
             if ($size[2] -eq 'desktop') {
-                Click-Element '[aria-label="Ingrandisci"]'
+                Click-Element '[aria-label="Ingrandisci"],[aria-label="Zoom in"]'
                 Wait-For $zoomed 'Explicit zoom failed'
                 if (!(Invoke-Script 'const map=document.querySelector(".quiz-map"),g=map.querySelector("g"),before=g.getCTM().a;map.dispatchEvent(new WheelEvent("wheel",{deltaY:-100,clientX:230,clientY:270,bubbles:true}));return g.getCTM().a>before;')) {throw 'Wheel zoom failed'}
-                Click-Element '[aria-label="Ripristina inquadratura"]'
+                Click-Element '[aria-label="Ripristina inquadratura"],[aria-label="Reset view"]'
                 $drag = @(
                     @{type='pointerMove';x=300;y=350;duration=0;origin='viewport'},
                     @{type='pointerDown';button=0},
@@ -456,7 +463,7 @@ return [...map.querySelectorAll('.active')].every(path => {
                     @{type='pointerUp';button=0})
                 Invoke-Driver POST "$session/actions" @{actions=@(@{type='pointer';id='drag';parameters=@{pointerType='mouse'};actions=$drag})}|Out-Null
                 Wait-For 'return !document.querySelector("#answer-feedback") && document.querySelector(".quiz-map g").getCTM().e!==document.querySelector(".quiz-map").getCTM().e' 'Drag failed or submitted an answer'
-                Click-Element '[aria-label="Ripristina inquadratura"]'
+                Click-Element '[aria-label="Ripristina inquadratura"],[aria-label="Reset view"]'
             }
             if ($size[2] -eq 'portrait') {
                 $touches = foreach ($x in 140,250) {
@@ -468,7 +475,7 @@ return [...map.querySelectorAll('.active')].every(path => {
                 }
                 Invoke-Driver POST "$session/actions" @{actions=$touches}|Out-Null
                 Wait-For $zoomed 'Pinch failed or submitted an answer'
-                Click-Element '[aria-label="Ripristina inquadratura"]'
+                Click-Element '[aria-label="Ripristina inquadratura"],[aria-label="Reset view"]'
             }
             Save-Screenshot "classic-$($size[2])-question"
             $pointer = if ($size[2] -eq 'portrait') { 'touch' } else { 'mouse' }
