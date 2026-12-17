@@ -16,7 +16,19 @@ dx build -p guesser-app --platform desktop --no-default-features --features desk
 dx build -p guesser-app --platform web --no-default-features --features web --locked
 ~~~
 
-Windows is the primary prototype target. Keep the complete Windows `windows/app` directory together. Build an ARM64 Android package when needed for a specific playtest, using the existing Android SDK and an isolated output directory.
+## Desktop packages
+
+For a Windows x64 ZIP, run `cargo fetch --locked` and then `pwsh -NoProfile -File tools/Build-Windows.ps1`. The script embeds the icon and version metadata and writes the archive under `.local/playtest/m5/`.
+
+For Linux x86_64, open [Linux AppImage](https://github.com/gabrielezed/SardiniaGuesser/actions/workflows/linux.yml) in GitHub Actions, choose **Run workflow** and select the release branch or tag. The workflow builds on Ubuntu 24.04 and launches the packaged game under Xvfb. Check the preview image in the workflow artifact before distributing the AppImage. The workflow has read-only repository permissions and never publishes a release.
+
+To reproduce the build on Ubuntu 24.04 with Rustup, Git, curl, jq and build-essential available, install the desktop dependencies listed in [the workflow](../.github/workflows/linux.yml), then run from the repository root.
+
+~~~bash
+bash tools/build-appimage.sh
+~~~
+
+The script uses the locked desktop dependencies, embeds the game data in the executable and packages it with appimagetool and the AppImage runtime. It checks both downloads against pinned SHA-256 digests. If the upstream continuous builds change, verify the new releases before updating the digests. The AppImage uses the host's GTK 3, libxdo3 and WebKitGTK 4.1 libraries.
 
 ## Playtest
 

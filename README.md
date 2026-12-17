@@ -19,6 +19,10 @@ SardiniaGuesser is a map quiz about Sardinia. Read a place name, zoom in and tap
   <img src="branding/screens/phone-mastery-en.png" width="30%" alt="Mastery map showing progress across Sardinia">
 </p>
 
+## Play offline
+
+Download [Windows x64 (ZIP)](https://github.com/gabrielezed/SardiniaGuesser/releases/download/v1.0.0-rc.2/SardiniaGuesser-1.0.0-rc.2-windows-x64.zip) or [Linux x86_64 (AppImage)](https://github.com/gabrielezed/SardiniaGuesser/releases/download/v1.0.0-rc.2/SardiniaGuesser-1.0.0-rc.2-x86_64.AppImage). See the [release notes](https://github.com/gabrielezed/SardiniaGuesser/releases/tag/v1.0.0-rc.2) for requirements, launch instructions and checksums.
+
 ## Four quizzes and a study atlas
 
 | Mode | What you do |

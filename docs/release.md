@@ -1,16 +1,16 @@
 # SardiniaGuesser 1.0.0-rc.2
 
-## Changelog and GitHub prerelease draft
+## Desktop prerelease
 
 **Italiano** — Scopri i 377 comuni della Sardegna in cinque modalità. Inizia da una subregione in Storica. Record e progressi della modalità Istituzionale restano disponibili. Indietro ora chiede conferma prima di abbandonare una partita. Per trasferire i progressi esporta il file dalle impostazioni prima di rimuovere l’app. Lo ZIP Windows richiede WebView2. L’APK ARM64 è destinato alle prove.
 
 **English** — Explore Sardinia’s 377 municipalities across five modes. Try a single subregion in Historical first. Administrative retains existing records. Back now asks before you leave a game. Export your profile from Settings before removing the app. The Windows ZIP requires WebView2. The ARM64 APK is for testing.
 
-Keep this draft unpublished. After acceptance attach the approved ZIP, approved signed packages and SHA-256 list. Keep the unsigned AAB and debug APK out of public release assets.
+[GitHub prerelease](https://github.com/gabrielezed/SardiniaGuesser/releases/tag/v1.0.0-rc.2) at 0ca6f14 includes the Windows ZIP, Linux AppImage and SHA256SUMS.txt. Keep Android test and upload packages private.
 
 ## Build and inspect
 
-Use the [README prerequisites](../README.md) and PowerShell 7 from the repository root. Add SDK Platform 36 and Build Tools 35.0.0 with already accepted terms. Keep JDK 17, NDK 27.0.12077973 and Dioxus 0.7.10. The isolated Gradle home fetches Gradle 9.1.0 and Android dependencies on first use. Check [target requirements](https://support.google.com/googleplay/android-developer/answer/11926878) and [AGP compatibility](https://developer.android.com/build/releases/about-agp) again before submission.
+Use the [desktop build guide](development.md) and PowerShell 7 from the repository root. Add SDK Platform 36 and Build Tools 35.0.0 with already accepted terms. Keep JDK 17, NDK 27.0.12077973 and Dioxus 0.7.10. The isolated Gradle home fetches Gradle 9.1.0 and Android dependencies on first use. Check [target requirements](https://support.google.com/googleplay/android-developer/answer/11926878) and [AGP compatibility](https://developer.android.com/build/releases/about-agp) again before submission.
 
 ~~~powershell
 cargo fetch --locked
@@ -28,7 +28,7 @@ Inspect the actual files with aapt dump badging, apksigner verify --verbose --pr
 ## Play Console checklist · checked 2026-12-17
 
 1. The developer account exists. Confirm its type and complete [identity and contact verification](https://support.google.com/googleplay/android-developer/answer/10841920) in Console. For a [device verification task](https://support.google.com/googleplay/android-developer/answer/14316361), the owner signs in to the Play Console mobile app with the same account on a physical, non-rooted Android 10+ phone and follows the Home task.
-2. [Create the game](https://support.google.com/googleplay/android-developer/answer/9859152) if absent. Choose default language (Italian suggested), category, countries and pricing with the owner. Confirm the permanent package io.github.gabrielezed.sardiniaguesser before uploading. Complete policy declarations, app access, ads, content rating, intended audience, Data safety and applicable regional forms. Approve notices, public privacy URL and support contact. Replace the embedded privacy draft with approved copy before production.
+2. [Create the game](https://support.google.com/googleplay/android-developer/answer/9859152) if absent. Choose default language (Italian suggested), category, countries and pricing with the owner. Confirm the permanent package io.github.gabrielezed.sardiniaguesser before uploading. Complete policy declarations, app access, ads, content rating, intended audience, Data safety and applicable regional forms. Approve notices, public privacy URL and support contact. Rebuild Android with the published notice before production.
 3. Enter SardiniaGuesser, short and full descriptions below for Italian and English. Upload the icon, feature graphic and localized screenshots. Verify actual Android captures against [preview rules](https://support.google.com/googleplay/android-developer/answer/9866151) and inspect both language previews.
 4. After authorization configure Play App Signing and sign a copy with the upload key as below. Code 3 can be used for testing if unused. For final 1.0.0 update version fields and use a code higher than every prior upload. Rebuild with Build-Android.ps1 from the reviewed commit. Repeat package checks, including [API 36](https://support.google.com/googleplay/android-developer/answer/11926878), ABI, alignment and upload certificate. Test the actual final bundle before promoting it unchanged.
 5. [Internal testing](https://support.google.com/googleplay/android-developer/answer/9845334) is optional. Create the track release with the signed AAB and localized notes, add testers and feedback contact, roll out privately after approval and share the opt-in link. Verify Play installation, offline startup, restore and the physical checklist. Review pre-launch reports.
@@ -52,7 +52,7 @@ Compare fingerprints before internal testing. A debug install cannot normally be
 
 ## Privacy and Data safety review
 
-The [bilingual draft](privacy.html) is embedded locally. Confirm controller, contact, retention, support and hosting before supplying a public URL. Review [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469) for each distributed variant. Working inventory follows.
+The [bilingual notice](privacy.html) is embedded locally. Confirm controller, contact, retention, support and hosting before supplying a public URL. Review [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469) for each distributed variant. Working inventory follows.
 
 - App activity includes local responses, timestamps, pseudorandom game IDs, preferences and derived performance. No account, device identifier, location access, analytics SDK, ads or developer-operated destination was identified in app logic. User-initiated exports go to a chosen provider, which may sync files. External links open third-party content.
 - Delete the history and recovery slot in Settings. Clear origin data for preferences. On Windows the WebView2 directory is under local application data in SardiniaGuesser/WebView2. Delete external copies separately. Android allowBackup is false. [Some OEM transfers](https://developer.android.com/identity/data/autobackup) may still operate.
