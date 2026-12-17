@@ -1,6 +1,6 @@
 # Interface specification
 
-The four-mode start screen and game UI are in Italian. The map uses SVG, a white background, black outlines and functional feedback colors. Historical and Subregions show a short note explaining the conventional municipal aggregation.
+The five-mode start screen and game UI support Italian and English. The map uses SVG, a white background, black outlines and functional feedback colors. Historical and Subregions show a short note explaining the conventional municipal aggregation.
 
 Classic and Historical frame the union of the selected areas, including disconnected parts. Subregions frames the whole island and shows the dissolved region outlines without internal municipal lines. The named target has the same styling as every other eligible choice before the answer. Borders frames the origin and all its neighbours and marks the origin in yellow.
 
@@ -17,3 +17,11 @@ The compact mode rows open a common setup screen. Historical methodology appears
 Zoom and pan transform the SVG group without changing the polygon paths. The wheel and two-pointer gestures zoom around the pointer or midpoint. Six pixels of movement, a second pointer or a cancelled contact suppresses tap selection. Reset restores the current frame. Whole-island and local framing preserve eligibility. Text accompanies feedback, and both reduced motion and the player preference suppress animations.
 
 The in-process Web Audio synthesizer uses short oscillator envelopes after user activation. Control, answer, completion and record events trigger distinct tones. Record sound replaces ordinary completion. Failure leaves the visual interaction available. Sound defaults to 45% and optional transitions start enabled.
+
+## M4 atlas and localization
+
+Study and My Sardinia share the SVG gesture handler, camera, territory cards and local lookup. The province layer removes paired municipal edges on the embedded millimetre grid once per process. Other layers borrow existing paths. Label candidates must lie inside a polygon and have room on screen. Zoom to reveal more names. Search and cards work independently of label visibility.
+
+The browser or WebView supplies navigator.language when there is no explicit choice. Unrecognised languages fall back to Italian. Settings stores the language code in the existing local profile. Keep geographic names as supplied.
+
+To add a locale, extend the typed catalog macro and each keyed row in `crates/guesser-app/src/catalog.rs`. Preserve the `{0}` placeholder. Update language selection, number, date, percentage and plural rules in `i18n.rs`, the shell language and the settings selector. Extend the catalog test and the Firefox `-Learning` language loop. No runtime network requests or language-specific IDs are needed.

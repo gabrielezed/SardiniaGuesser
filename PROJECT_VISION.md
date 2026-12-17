@@ -48,13 +48,17 @@ The initial implementation should be offline and self-contained, with versioned 
 
 The owner authorized compact mobile layouts, SVG gestures, optional synthesized sound and local personal progress. Keep the four modes available offline. Scoring, streaks, active time, review, mastery and interface details are [experimental defaults](docs/specifications/gameplay.md) for the next playtest. Personal bests compare equivalent full sessions only.
 
+## M4 — Approved learning features
+
+The owner added offline English and Italian, a fifth unscored Study mode and a shared progress section with a mastery map, targeted practice and geographic goals. Preserve M3 records and the existing atlas. See [learning rules](docs/specifications/gameplay.md#m4-learning-rules).
+
 ## Open product decisions
 
 - Exact question progression: finite session or continuous play, repeats, session length, and completion behavior.
 - Wrong answers, retries, skipping, feedback, scoring and hints.
 - Camera framing: centering and zoom limits; which contextual borders remain visible.
 - Future updates to the administrative reference date and conventional historical classifications.
-- Further learning metrics, additional modes, localization, and distribution channels.
+- Further learning metrics, additional languages and distribution channels.
 - Project license and public distribution policy.
 
 Reversible prototype defaults may explore these questions if clearly labeled. Do not silently convert them into approved product rules. Historical grouping is a stated requirement, not merely an optional future game mode.

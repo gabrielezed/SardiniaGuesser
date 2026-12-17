@@ -12,6 +12,7 @@ The M2 expansion follows the owner's map-selection direction after the first pla
 | M2C | Versioned conventional historical partition and reproducible municipal dissolve. |
 | M2D | Historical and Subregions map selection in ordinary builds. |
 | M3 | Visual refinement and native UX, led by Windows playtesting. |
-| M4 | First release after licensing and distribution approval. |
+| M4 | Bilingual Study atlas, mastery, targeted review and geographic goals. |
+| Release | Pending licensing and distribution approval. |
 
 See the [active gates](active-milestone.md).

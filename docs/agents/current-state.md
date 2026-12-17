@@ -1,5 +1,15 @@
 # Current implementation state
 
+## M4 playtest — 2026-12-17
+
+Branch `codex/m4-study` on M3 `cddd290`, app code `b08b9f0`, final Firefox checks `200d206`. Rust 1.100.1, Dioxus 0.7.10 and Firefox 162.0.1. Assets unchanged. Commands exited 0 except where noted.
+
+- PASS — `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked --offline --features guesser-app/desktop -- -D warnings`, `cargo test --workspace --locked --offline --features guesser-app/desktop,guesser-app/dev-fixtures` (32 tests).
+- PASS — `dx build -p guesser-app --platform web --no-default-features --features web,dev-fixtures --locked --offline`. [README](../../README.md) Firefox checks `-Classic`, `-Expansion`, `-Learning` using local geckodriver. Verified mouse, keyboard, touch, pinch, wheel, drag, reset, records, review, unlock notice, both languages across reload, schema 1 import, inert Study, search, labels, area setup, mastery and goal filters. Inspected screenshots at 390 × 844, 844 × 390 and 1440 × 900. Fixed double application of the SVG viewport transform and verified zoomed label anchors against path interiors.
+- PASS — `dx build -p guesser-app --platform desktop --no-default-features --features desktop --locked --offline`. EXE SHA-256 `39112e10fb8c352a6a358f31abae9fb00ccc32e11aa171f616d7b5be8c7f7046`.
+- PASS — one [optimized ARM64 build](android-apk-size-audit.md#experiment) with fresh Gradle output. Dioxus logged success in 56.78 s. Wrapper exit unavailable. `apksigner verify --verbose --print-certs` and `aapt dump badging` on M3 and M4 confirmed identical certificate, signature v2, package ID, version code 1, min API 24, target API 35 and ARM64 only. APK 15,200,596 bytes, SHA-256 `89f4be7935c55f206af80a49d1e2f8bbca92f0b0d442a1d00fd5d7c5eca03946`.
+- NOT RUN — native Windows interaction, Android installation or update, hardware performance, software keyboard, system insets and audible output. See [handoff](handoff.md).
+
 ## M3 playtest — 2026-12-17
 
 Branch `feat/m3-player-experience` from `0564d13`, code `2b01f13`. Rust 1.100.1, Dioxus 0.7.10, Firefox 162.0.1. Assets unchanged. Commands below exited 0 unless marked otherwise. See [handoff](handoff.md) for paths.
