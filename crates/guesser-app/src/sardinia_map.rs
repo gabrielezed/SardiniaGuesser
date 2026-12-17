@@ -86,15 +86,21 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
                     {
                         let id = item.id;
                         let class = match &interaction {
-                            Some(state) => choice_class(
-                                state.active.contains(&id), state.origin == Some(id), state.found.contains(&id),
-                                state.wrong == Some(id), state.revealed == Some(id),
-                            ),
+                            Some(state) => {
+                                choice_class(
+                                    state.active.contains(&id),
+                                    state.origin == Some(id),
+                                    state.found.contains(&id),
+                                    state.wrong == Some(id),
+                                    state.revealed == Some(id),
+                                )
+                            }
                             None if Some(id) == selected => "municipality selected",
                             None if members.contains(&id) => "municipality group-member",
                             None => "municipality",
                         };
-                        let select = interaction.as_ref()
+                        let select = interaction
+                            .as_ref()
                             .filter(|state| state.active.contains(&id) && !state.found.contains(&id))
                             .and_then(|state| state.on_select);
                         rsx! {
@@ -108,9 +114,15 @@ pub fn SardiniaMap(props: SardiniaMapProps) -> Element {
                                 role: select.map(|_| "button"),
                                 "aria-label": select.map(|_| "Seleziona territorio"),
                                 tabindex: select.map(|_| "0"),
-                                onclick: move |_| if let Some(select) = select { select.call(id); },
+                                onclick: move |_| {
+                                    if let Some(select) = select {
+                                        select.call(id);
+                                    }
+                                },
                                 onkeydown: move |event| {
-                                    if let Some(select) = select && presses_map_option(event) { select.call(id); }
+                                    if let Some(select) = select && presses_map_option(event) {
+                                        select.call(id);
+                                    }
                                 },
                             }
                         }
@@ -174,15 +186,6 @@ pub(crate) fn stop_repeated_activation(event: KeyboardEvent) {
         && (event.key() == Key::Enter || event.key() == Key::Character(" ".into()))
     {
         event.prevent_default();
-    }
-}
-
-#[component]
-pub fn MapViewButton(mut whole_island: Signal<bool>, local_label: &'static str) -> Element {
-    rsx! {
-        button { class: "secondary map-zoom", onclick: move |_| whole_island.toggle(),
-            if whole_island() { "{local_label}" } else { "Tutta la Sardegna" }
-        }
     }
 }
 

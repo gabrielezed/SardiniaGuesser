@@ -1,23 +1,23 @@
-mod borders;
-mod classic;
 #[cfg(feature = "dev-fixtures")]
 mod fixture;
 #[cfg(feature = "dev-fixtures")]
 mod historical_fixture;
 mod modes;
+mod play;
 #[cfg(feature = "dev-fixtures")]
 mod preview;
+mod profile;
 mod sardinia_map;
-mod subregions;
-
-use std::sync::OnceLock;
 
 use dioxus::prelude::*;
-use guesser_core::{geography::GeographicDataset, historical::HistoricalDataset};
-use modes::HistoricalSource;
-
-const ATLAS: &str = include_str!("../../../data/runtime/sardinia-2026.json");
-static DATASET: OnceLock<GeographicDataset> = OnceLock::new();
+use guesser_core::{
+    geography::GeographicDataset,
+    historical::HistoricalDataset,
+    play::{Maps, Run},
+    progress::*,
+};
+use modes::*;
+use std::sync::OnceLock;
 
 fn main() {
     let launch = dioxus::LaunchBuilder::new();
@@ -26,81 +26,267 @@ fn main() {
     #[cfg(all(feature = "mobile", not(feature = "desktop")))]
     use dioxus::mobile as native;
     #[cfg(any(feature = "desktop", feature = "mobile"))]
-    let launch = launch.with_cfg(
-        native::Config::new()
+    let launch = {
+        let config = native::Config::new()
             .with_window(native::WindowBuilder::new().with_title("SardiniaGuesser"))
-            .with_custom_index(include_str!("../index.html").to_owned()),
-    );
+            .with_custom_index(include_str!("../index.html").to_owned());
+        #[cfg(target_os = "windows")]
+        let config = config.with_data_directory(
+            std::path::PathBuf::from(
+                std::env::var_os("LOCALAPPDATA").expect("Windows application data"),
+            )
+            .join("SardiniaGuesser/WebView2"),
+        );
+        launch.with_cfg(config)
+    };
     launch.launch(App);
+}
+fn atlas() -> &'static GeographicDataset {
+    static DATA: OnceLock<GeographicDataset> = OnceLock::new();
+    DATA.get_or_init(|| {
+        GeographicDataset::from_json(include_str!("../../../data/runtime/sardinia-2026.json"))
+            .unwrap()
+    })
+}
+fn maps() -> Maps<'static> {
+    static DATA: OnceLock<HistoricalDataset> = OnceLock::new();
+    Maps {
+        atlas: atlas(),
+        history: DATA.get_or_init(|| {
+            HistoricalDataset::from_partition_json(
+                include_str!("../../../data/runtime/historical-sardinia-2026.json"),
+                atlas(),
+            )
+            .unwrap()
+        }),
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Page {
+    Home,
+    Setup,
+    Play,
+    End(bool),
+    Records,
+    Preferences,
+}
+#[derive(Clone, Copy)]
+struct Player {
+    page: Signal<Page>,
+    profile: Signal<Profile>,
+    scope: Signal<Scope>,
+    run: Signal<Option<Run<'static>>>,
+    blocked: Signal<bool>,
+    failed: Signal<bool>,
+    maps: Maps<'static>,
+    seed: Option<u64>,
+}
+impl Player {
+    fn go(mut self, page: Page) {
+        if page == Page::Setup && *self.page.peek() == Page::Play {
+            document::eval("player.finish()");
+            self.run.set(None);
+        }
+        self.page.set(page);
+        document::eval("window.scrollTo(0,0)");
+    }
+    fn start(mut self, review: bool) {
+        let errors = review.then(|| self.run.read().as_ref().unwrap().game.errors());
+        let mut bytes = [0; 8];
+        if getrandom::getrandom(&mut bytes).is_err() {
+            self.failed.set(true);
+            return;
+        }
+        let id = u64::from_le_bytes(bytes);
+        match Run::start(
+            self.maps,
+            (self.scope)(),
+            self.seed.unwrap_or(id),
+            errors.as_ref(),
+        ) {
+            Ok(mut run) => {
+                run.game.id = format!("{id:016x}");
+                self.run.set(Some(run));
+                self.failed.set(false);
+                document::eval("player.start()");
+                self.go(Page::Play)
+            }
+            Err(_) => self.failed.set(true),
+        }
+    }
+    fn save(mut self) {
+        if (self.blocked)() || self.seed.is_some() {
+            return;
+        }
+        let raw = self.profile.peek().encode();
+        // Keep the write alive when the game screen is replaced by the summary.
+        dioxus::core::spawn_forever(async move {
+            let write = document::eval("return player.save(await dioxus.recv())");
+            let sent = write.send(raw);
+            if sent.is_err() || !write.join::<bool>().await.unwrap_or(false) {
+                self.blocked.set(true);
+            }
+        });
+    }
+}
+
+// Fit the Android content container even on WebViews reporting zero CSS insets.
+#[cfg(target_os = "android")]
+fn fit_android() {
+    use dioxus::mobile::wry::WebViewExtAndroid;
+    dioxus::mobile::window()
+        .webview
+        .handle()
+        .exec(|env, activity, _| {
+            // android.R.id.content
+            let fitted = (|| {
+                let content = env
+                    .call_method(
+                        activity,
+                        "findViewById",
+                        "(I)Landroid/view/View;",
+                        &[16908290.into()],
+                    )
+                    .ok()?
+                    .l()
+                    .ok()?;
+                env.call_method(&content, "setFitsSystemWindows", "(Z)V", &[1u8.into()])
+                    .ok()?;
+                env.call_method(&content, "requestApplyInsets", "()V", &[])
+                    .ok()?;
+                Some(())
+            })();
+            if fitted.is_none() {
+                let _ = env.exception_clear();
+            }
+        });
 }
 
 #[component]
 fn App() -> Element {
+    #[cfg(target_os = "android")]
+    use_hook(fit_android);
     rsx! {
         style { {include_str!("style.css")} }
         {screen()}
     }
 }
-
-fn atlas() -> &'static GeographicDataset {
-    DATASET.get_or_init(|| GeographicDataset::from_json(ATLAS).expect("validated embedded atlas"))
-}
-
-fn historical_source() -> HistoricalSource {
-    static DATA: OnceLock<HistoricalDataset> = OnceLock::new();
-    let dataset = DATA.get_or_init(|| {
-        let json = include_str!("../../../data/runtime/historical-sardinia-2026.json");
-        HistoricalDataset::from_partition_json(json, atlas()).expect("validated historical dataset")
-    });
-    HistoricalSource {
-        dataset,
-        demo: false,
-    }
-}
-
-#[cfg(feature = "dev-fixtures")]
-fn historical_demo() -> HistoricalSource {
-    HistoricalSource {
-        dataset: historical_fixture::geography(),
-        demo: true,
-    }
-}
-
 fn screen() -> Element {
     #[cfg(feature = "dev-fixtures")]
     match development_mode().as_str() {
-        "m0" => return rsx! { main { fixture::SyntheticFixture {} } },
-        "m1" => return rsx! { preview::AtlasPreview {} },
-        "borders" => return rsx! { borders::BordersGame { seed: Some(2026) } },
-        "historical" => {
-            return rsx! { classic::ClassicGame { seed: Some(2026), historical: Some(historical_demo()) } };
+        "m0" => {
+            return rsx! {
+                main { fixture::SyntheticFixture {} }
+            };
         }
-        "subregions" => {
-            return rsx! { subregions::SubregionsGame { seed: Some(2026), geography: historical_demo() } };
+        "m1" => {
+            return rsx! {
+                main { preview::AtlasPreview {} }
+            };
         }
-        "seeded" => return rsx! { classic::ClassicGame { seed: Some(2026) } },
         _ => {}
     }
-    rsx! { GameNavigation {} }
+    rsx! {
+        GameNavigation {}
+    }
 }
 
 #[component]
 fn GameNavigation() -> Element {
-    use modes::Mode;
-    let mut mode = use_signal(|| None);
-    match mode() {
-        Some(selected) => rsx! {
-            nav { class: "mode-navigation", aria_label: "Modalità",
-                button { class: "secondary", onclick: move |_| mode.set(None), "Torna alle modalità" }
+    let mut ready = use_signal(|| false);
+    let mut profile = use_signal(Profile::default);
+    let mut blocked = use_signal(|| false);
+    let player = Player {
+        page: use_signal(|| Page::Home),
+        profile,
+        blocked,
+        scope: use_signal(|| Scope::new(Mode::Classic)),
+        run: use_signal(|| None),
+        failed: use_signal(|| false),
+        maps: maps(),
+        seed: None,
+    };
+    #[cfg(feature = "dev-fixtures")]
+    let player = use_hook(move || {
+        let mut player = player;
+        let route = development_mode();
+        if let Some(mode) = match route.as_str() {
+            "seeded" => Some(Mode::Classic),
+            "historical" => Some(Mode::Historical),
+            "subregions" => Some(Mode::Subregions),
+            "borders" => Some(Mode::Borders),
+            _ => None,
+        } {
+            player.seed = Some(2026);
+            if matches!(mode, Mode::Historical | Mode::Subregions) {
+                player.maps.history = historical_fixture::geography();
             }
-            match selected {
-                Mode::Classic => rsx! { classic::ClassicGame { seed: None } },
-                Mode::Historical => rsx! { classic::ClassicGame { seed: None, historical: Some(historical_source()) } },
-                Mode::Subregions => rsx! { subregions::SubregionsGame { seed: None, geography: historical_source() } },
-                Mode::Borders => rsx! { borders::BordersGame { seed: None } },
+            player.scope.set(Scope::new(mode));
+            player.page.set(Page::Setup);
+        }
+        player
+    });
+    use_context_provider(|| player);
+    use_future(move || async move {
+        match document::eval(include_str!("platform.js"))
+            .join::<Option<String>>()
+            .await
+        {
+            Ok(None) => {}
+            Ok(Some(raw)) => {
+                if let Some(p) = Profile::decode(&raw) {
+                    profile.set(p)
+                } else {
+                    blocked.set(true)
+                }
             }
-        },
-        None => rsx! { modes::ModeMenu { on_choose: move |choice| mode.set(Some(choice)) } },
+            Err(_) => blocked.set(true),
+        }
+        ready.set(true);
+    });
+    if !ready() {
+        return rsx! {
+            main { "Apertura atlante…" }
+        };
+    }
+    let s = profile.read().settings.clone();
+    let page = (player.page)();
+    rsx! {
+        div {
+            class: if cfg!(target_os = "android") { "shell android" } else { "shell" },
+            "data-sound": "{s.sound}",
+            "data-volume": "{s.volume}",
+            "data-motion": "{s.motion}",
+            if blocked() && page != Page::Play {
+                p { role: "alert",
+                    "Profilo locale non disponibile o incompatibile. Modifiche solo in memoria."
+                }
+            }
+            if (player.failed)() {
+                p { role: "alert", "Avvio non riuscito. Riprova." }
+            }
+            match page {
+                Page::Home => rsx! {
+                    Home {}
+                },
+                Page::Setup => rsx! {
+                    Setup {}
+                },
+                Page::Play => rsx! {
+                    play::Play {}
+                },
+                Page::End(record) => rsx! {
+                    profile::End { record }
+                },
+                Page::Records => rsx! {
+                    profile::Records {}
+                },
+                Page::Preferences => rsx! {
+                    profile::Preferences {}
+                },
+            }
+        }
     }
 }
 
